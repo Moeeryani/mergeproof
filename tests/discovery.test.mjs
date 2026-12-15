@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, symlinkSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { repo } from "../benchmark/fixtures.mjs";
@@ -222,4 +222,160 @@ test("CLI runs against bare histories and uses the same candidate", (t) => {
   const b = audit("feature", "main", { cwd: f.cwd + "/copy.git", deep: true });
   assert.equal(a.tree, b.tree);
   assert.deepEqual(a.discovery, b.discovery);
+});
+test("branches independently assign an existing product SKU", (t) => {
+  const a = "products/a.json",
+    b = "products/b.json";
+  for (const [sku, n] of [
+    ["x", 1],
+    ["z", 0],
+  ]) {
+    const r = fixture(
+      t,
+      { [a]: { sku: "red" }, [b]: { sku: "blue" } },
+      { [a]: { sku: "x" } },
+      { [b]: { sku } },
+    ).scan();
+    assert.equal(
+      r.findings.filter(
+        (f) => f.rule === "identifier-collision" && f.field === "sku",
+      ).length,
+      n,
+    );
+  }
+});
+test("a duplicate already in one parent is not a combined-only finding", (t) => {
+  const r = fixture(
+    t,
+    { "p/a.json": { slug: "old" }, "p/b.json": { slug: "new" } },
+    { "p/a.json": { slug: "new" } },
+    { "p/b.json": { slug: "new", active: true } },
+  ).scan();
+  assert.ok(!r.findings.some((f) => f.rule === "identifier-collision"));
+});
+test("YAML and JSON use the same reviewed rule", (t) => {
+  const data = { "cart.yml": "charge: 95", "shop.json": { limit: 100 } };
+  const f = fixture(
+    t,
+    data,
+    { "cart.yml": "charge: 99" },
+    { "shop.json": { limit: 97 } },
+  );
+  const r = f.scan();
+  assert.equal(r.discovery.suggestions[0].status, "combined-only");
+  const { left, right, op, id } = r.discovery.suggestions[0];
+  const policy = { rules: [{ left, right, op, id }] };
+  assert.equal(
+    fixture(
+      t,
+      { ...data, ".mergeproof.json": policy },
+      { "cart.yml": "charge: 99" },
+      { "shop.json": { limit: 97 } },
+    ).scan().verdict,
+    "BLOCK",
+  );
+});
+test("reordered records stay attached to stable keys, including enforced rules", (t) => {
+  const file = "catalog.json",
+    a = { id: "XL", min: 1, max: 4, default: 2 },
+    b = { id: "S", min: 6, max: 10, default: 7 };
+  const base = { [file]: [a, b] };
+  const incoming = { [file]: [b, { ...a, default: 5 }] };
+  const r = fixture(t, base, {}, incoming).scan();
+  const broken = r.discovery.suggestions.filter((x) => x.status === "incoming");
+  assert.equal(broken.length, 1);
+  const { id, left, right, op } = broken[0];
+  assert.equal(left.selectors[0].value, "XL");
+  const approved = {
+    ...base,
+    ".mergeproof.json": { rules: [{ id, left, right, op }] },
+  };
+  assert.equal(fixture(t, approved, {}, incoming).scan().verdict, "BLOCK");
+  assert.equal(
+    fixture(t, approved, {}, { [file]: [b, a] }).scan().verdict,
+    "REVIEW",
+  );
+  assert.equal(
+    fixture(t, approved, {}, { [file]: [b, b] }).scan().probes[0].states
+      .candidate,
+    "missing",
+  );
+});
+test("detect a graph split across different migration numbers, allow resolved forks", (t) => {
+  const py = (...parents) =>
+    "class Migration(migrations.Migration):\n    dependencies = [" +
+    parents.map((p) => "('sales', '" + p + "')").join(", ") +
+    "]\n    operations = []\n";
+  const file = (x) => "orders/migrations/" + x + ".py";
+  const base = { [file("0001_start")]: py() },
+    a = { [file("0002_one")]: py("0001_start") },
+    b = { [file("0003_two")]: py("0001_start") };
+  const f = fixture(t, base, a, b),
+    r = f.scan();
+  const warning = r.findings.find((x) => x.rule === "migration-leaves");
+  assert.deepEqual(warning.leaves.candidate, ["0002_one", "0003_two"]);
+  f.git("merge", "--no-edit", "feature");
+  f.commit("resolve", { [file("0004_merge")]: py("0002_one", "0003_two") });
+  assert.equal(audit("HEAD", "HEAD^", { cwd: f.cwd }).findings.length, 0);
+});
+test("scan reaches the last consumer in a 1600-script tree", (t) => {
+  const scripts = Object.fromEntries(
+    Array.from({ length: 1600 }, (_, i) => [
+      "app/m" + i + ".ts",
+      "export const x=1",
+    ]),
+  );
+  const r = fixture(
+    t,
+    {
+      ...scripts,
+      "z.ts": 'import { Cart } from "./types"',
+      "types.ts": "export interface Cart {}",
+    },
+    {},
+    { "types.ts": "export interface Invoice {}" },
+  ).scan();
+  assert.ok(
+    r.findings.some((f) => f.rule === "typed-consumer" && f.file === "z.ts"),
+  );
+  assert.deepEqual(r.importScan, { total: 1602, relevant: 2, loaded: 2 });
+  assert.equal(r.gaps.length, 0);
+});
+test(
+  "read tracked symlink targets only within the snapshot",
+  { skip: process.platform === "win32" },
+  (t) => {
+    const f = fixture(
+      t,
+      { "dir/item.json": { value: "x" }, "package.json": { name: "p" } },
+      {},
+      {},
+    );
+    f.git("switch", "feature");
+    symlinkSync("../package.json", f.cwd + "/dir/package.json");
+    f.commit("link", {});
+    assert.equal(f.scan().gaps.length, 0);
+    symlinkSync("../../../outside", f.cwd + "/dir/outside.json");
+    f.commit("unresolved", {});
+    assert.ok(f.scan().gaps.some((x) => x.includes("Unresolved Git link")));
+  },
+);
+test("review drafts keep hostile filenames inside a code block and never overwrite", (t) => {
+  const f = fixture(
+    t,
+    { "p/x.json": { sku: "a" }, "p/y\n# @team.json": { sku: "b" } },
+    { "p/x.json": { sku: "X" } },
+    { "p/y\n# @team.json": { sku: "X" } },
+  );
+  const run = () =>
+    spawnSync(
+      process.execPath,
+      [cli, "audit", "feature", "main", "--deep", "--draft", "review.md"],
+      { cwd: f.cwd },
+    );
+  assert.equal(run().status, 0);
+  const text = readFileSync(f.cwd + "/review.md", "utf8");
+  assert.match(text, /identifier-collision/);
+  assert.doesNotMatch(text, /\n# |@team/);
+  assert.equal(run().status, 3);
 });

@@ -1,6 +1,6 @@
 # What the benchmark measures
 
-See [public history replay and controlled storefront tests](PUBLIC.md) for v0.2.0 discovery results.
+See [historical conflicts and scale tests](SCALE.md) and [public history replay and controlled storefront tests](PUBLIC.md) for v0.2.0 discovery results.
 
 Run `npm run benchmark` with Git and Node on PATH. To compare a fresh run with the [recorded result](results.json), run from the repository root.
 

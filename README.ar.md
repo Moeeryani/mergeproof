@@ -1,14 +1,14 @@
 # MergeProof
 
-[English](README.md) · [الإصدار الأول](https://github.com/Moeeryani/mergeproof/releases/tag/v0.1.0)
+[English](README.md) · [الإصدار 0.2.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.2.0)
 
 قد ينجح الدمج في Git ويتعطل التطبيق. تخيّل أن فرعًا رفع مبلغ الدفع إلى 106، بينما خفّض فرع آخر الحد المسموح به إلى 102 في ملف مختلف. ينجح كل فرع بمفرده وتفشل عملية الدفع بعد الدمج.
 
 تقارن الأداة القاعدة التي تحددها في أربعة مواضع، وهي نقطة التفرع والفرع المستهدف والفرع الوارد ونتيجة الدمج المتوقعة. يمكنك [تجربة المثال](docs/contracts.md) محليًا.
 
-## تجربة الإصدار 0.2.0 قيد التطوير
+## الإصدار 0.2.0
 
-يكتشف الفحص العميق علاقات محتملة بين الحقول ويستفيد من سجل Git عندما تتغير قيمتان معًا عبر عدة مراجعات. يبقى الاقتراح للمراجعة إلى أن تعتمد القاعدة. الإصدار المستقر على npm هو 0.1.0.
+يكتشف الفحص العميق علاقات محتملة بين الحقول ويستفيد من سجل Git عندما تتغير قيمتان معًا عبر عدة مراجعات. يبقى الاقتراح للمراجعة إلى أن تعتمد القاعدة. يدعم الفحص ملفات JSON وYAML ويتتبّع السجلات بعد تغيّر ترتيبها. راجع [خمس عمليات دمج حقيقية وإصلاحاتها](benchmark/SCALE.md) في مشاريع التجارة الإلكترونية وإدارة المحتوى.
 
 ```sh
 mergeproof audit feature main --discover --suggest candidates.json --html evidence.html
@@ -30,7 +30,7 @@ mergeproof --version
 لتجربة مثال الدفع في مستودع مؤقت، نزّل الإصدار وشغّل المثال.
 
 ```sh
-git clone --branch feature/v0.2.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch v0.2.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo:discover
 ```
@@ -46,7 +46,7 @@ mergeproof audit feature main --deep --html report.html --output report.json
 ## تثبيت المهارة
 
 ```sh
-npx skills add . --skill mergeproof
+npx skills add Moeeryani/mergeproof --skill mergeproof
 ```
 
 اختر المساعد ونطاق التثبيت، ثم جرّب الطلب التالي.

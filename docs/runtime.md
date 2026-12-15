@@ -17,3 +17,5 @@ Containers cannot remove every risk. Avoid untrusted code on sensitive hosts. Re
 ## Local annotations
 
 `mergeproof pr 42 --deep --annotations warnings.txt` writes escaped GitHub workflow command lines to a fresh file. Inspect it locally before using it in a trusted workflow. The file includes gaps and conflicts. No comment, workflow or check is created automatically. File paths can refer to unchanged consumers.
+
+Use `--draft review.md` for an optional local PR review draft. It includes pinned commit IDs and a bounded summary. Review the content, internal paths, record keys and identifiers before sharing. MergeProof never posts it to GitHub automatically.

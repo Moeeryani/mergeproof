@@ -1,6 +1,6 @@
-# MergeProof v0.2.0 preview
+# MergeProof v0.2.0
 
-Discover JSON business rules from field relationships and shared history. Export advisory candidates, inspect YAML OpenAPI references, flag committed conflict markers and removed TypeScript exports, and compare an optional Node test across three Docker snapshots. See the [public benchmark](benchmark/PUBLIC.md) for measured limitations.
+Detect competing Django migration leaves and identifier collisions. Track reordered records by stable key. Discover JSON and YAML business rules from field relationships and shared history. Export advisory candidates, inspect YAML OpenAPI references, flag committed conflict markers and removed TypeScript exports, and compare an optional Node test across three Docker snapshots. Read the [historical conflict replays](benchmark/SCALE.md) and the [public benchmark](benchmark/PUBLIC.md) for measured limitations.
 
 # MergeProof v0.1.0
 

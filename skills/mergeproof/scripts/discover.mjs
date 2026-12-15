@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { posix as path } from "node:path";
-import { lookup, ops } from "./rules.mjs";
+import { checkCollections } from "./collections.mjs";
+import { lookup, anchor, parseData } from "./data.mjs";
+import { ops } from "./rules.mjs";
 
 const pointer = (s) => s.replaceAll("~", "~0").replaceAll("/", "~1");
 const normalize = (s) => s.toLowerCase().replace(/[_-]/g, "");
@@ -9,7 +11,8 @@ const array = (v) =>
   Array.isArray(v) && v.length > 0 && v.length <= 500 && v.every(scalar);
 const skip =
   /(^|\/)(?:node_modules|vendor|dist|build|\.git|fixtures|__fixtures__)(\/|$)|(?:^|\/)(?:\.mergeproof|tsconfig[^/]*|openapi[^/]*|swagger[^/]*)\.json$/i;
-const keyOf = ({ file, pointer }) => JSON.stringify([file, pointer]);
+const keyOf = ({ file, pointer, selectors }) =>
+  JSON.stringify([file, pointer, selectors]);
 const signature = ({ op, left, right }) =>
   JSON.stringify([op, keyOf(left), keyOf(right)]);
 const endpoint = (file, pointer) => ({ file, pointer });
@@ -47,16 +50,27 @@ export function discoverRules(r, { files, read, preload }, history) {
     ...r.sourceChanges,
   ]);
   const result = (r.discovery = { scanned: 0, skipped: 0, suggestions: [] });
+  const eligible = (f) =>
+    /\.(json|ya?ml)$/i.test(f) &&
+    !skip.test(f) &&
+    !/(^|\/)(?:\.github|\.yarn|\.circleci|__snapshots__)(\/|$)|(?:^|\/)(?:openapi|swagger)(?:[.-].*)?\.ya?ml$|(?:^|\/)pnpm-lock\.yaml$/i.test(
+      f,
+    );
+  const inputs = [...touched].filter(eligible);
+  if (!inputs.length) return;
+  const manifest = (f) => /(^|\/)package(-lock)?\.json$/.test(f);
+  const folders = new Set(inputs.filter(manifest).map((f) => path.dirname(f)));
+  const general = inputs.some((f) => !manifest(f) && files(r.base).has(f));
   const names = [...files(r.base)].filter(
-    (f) => f.endsWith(".json") && !skip.test(f),
+    (f) =>
+      eligible(f) && (manifest(f) ? folders.has(path.dirname(f)) : general),
   );
-  const priority = (f) =>
-    touched.has(f) ? 0 : /(^|\/)package(-lock)?\.json$/.test(f) ? 1 : 2;
+  const priority = (f) => (touched.has(f) ? 0 : manifest(f) ? 1 : 2);
   names.sort((a, b) => priority(a) - priority(b));
-  if (names.length > 120) {
-    result.skipped = names.length - 120;
-    names.length = 120;
-    r.gaps.push("Discovery limited to 120 base JSON files.");
+  if (names.length > 5000) {
+    result.skipped = names.length - 5000;
+    names.length = 5000;
+    r.gaps.push("Discovery limited to 5000 base documents.");
   }
   preload(r.base, names);
   const parsed = new Map(),
@@ -68,21 +82,24 @@ export function discoverRules(r, { files, read, preload }, history) {
       if (files(ref).has(f)) {
         const raw = read.optional(ref, f);
         try {
-          value = JSON.parse(raw);
+          value = parseData(f, raw);
         } catch {
           if (ref === r.base) result.skipped++;
           else if (raw !== undefined)
-            r.gaps.push("Invalid JSON for inferred comparison in " + f);
+            r.gaps.push("Invalid data for inferred comparison in " + f);
         }
       }
       parsed.set(k, value);
     }
     return parsed.get(k);
   }
-  const value = (ref, e) => lookup(doc(ref, e.file), e.pointer);
+  checkCollections(r, files, doc, preload, eligible);
+  const value = (ref, e) => lookup(doc(ref, e.file), e.pointer, e.selectors);
   let limited = false;
   function propose(op, left, right, reason) {
     if (!touched.has(left.file) && !touched.has(right.file)) return;
+    left = anchor(doc(r.base, left.file), left);
+    right = anchor(doc(r.base, right.file), right);
     const sig = signature({ op, left, right });
     if (seen.has(sig) || keyOf(left) === keyOf(right)) return;
     seen.add(sig);
@@ -269,16 +286,12 @@ export function discoverRules(r, { files, read, preload }, history) {
         );
       }
   }
-  result.suggestions.sort(
-    (a, b) =>
-      Number(a.status === "consistent") - Number(b.status === "consistent"),
-  );
   // A unique scalar shared by two files is only a seed. Demand repeated
   // matching changes on the first-parent lineage BEFORE looking at the candidate.
   const seeds = [];
   for (const group of candidates.values()) {
     if (group.length !== 2) continue;
-    const [l, h] = group;
+    const [l, h] = group.map((e) => anchor(doc(r.base, e.file), e));
     if (l.file === h.file || ![l, h].some((e) => touched.has(e.file))) continue;
     if (![l, h].some((e) => value(r.base, e) !== value(r.tree, e))) continue;
     if (seeds.length === 48) {
@@ -314,5 +327,9 @@ export function discoverRules(r, { files, read, preload }, history) {
       }
     }
   }
+  result.suggestions.sort(
+    (a, b) =>
+      Number(a.status === "consistent") - Number(b.status === "consistent"),
+  );
   if (limited) r.gaps.push("Discovery reached a field or pair limit.");
 }

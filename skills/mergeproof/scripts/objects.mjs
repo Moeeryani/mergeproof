@@ -1,3 +1,5 @@
+import { posix as path } from "node:path";
+import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 // Deduplicate by object ID across all four snapshots. Keep binary data intact.
@@ -48,7 +50,7 @@ export function snapshots(git, cwd, env, r) {
     const selected = [];
     for (const row of info) {
       const [id, type, n] = row.split(" ");
-      if (type !== "blob" || !(+n <= 2e6) || bytes + +n > 32e6) {
+      if (type !== "blob" || !(+n <= 4e6) || bytes + +n > 32e6) {
         cache.set(id, null);
         continue;
       }
@@ -78,8 +80,72 @@ export function snapshots(git, cwd, env, r) {
     return value;
   }
   function read(ref, f) {
+    // Follow only relative Git blob links, without filesystem resolution.
+    const original = f;
+    const visited = new Set();
+    while (tree(ref).get(f)?.mode === "120000") {
+      if (visited.has(f) || visited.size >= 12)
+        throw Error("Circular or deep Git link at " + original);
+      visited.add(f);
+      preload(ref, [f]);
+      const link = cache.get(tree(ref).get(f).id)?.toString("utf8");
+      if (!link || path.isAbsolute(link))
+        throw Error("Unsupported Git link at " + original);
+      f = path.join(path.dirname(f), link);
+      if (f.startsWith("../") || !tree(ref).has(f))
+        throw Error("Unresolved Git link at " + original);
+    }
     return blob(ref, f)?.toString("utf8");
   }
+  // Search the candidate tree in Git before materializing potentially large
+  // dependency graphs. Only importers of changed paths can introduce edges.
+  read.importers = (ref, changes, scripts) => {
+    const needles = new Set();
+    for (const file of changes) {
+      const removed = !tree(ref).has(file);
+      if (!removed && !/\.[cm]?tsx?$/.test(file)) continue;
+      const parts = file.split("/");
+      const stem = parts.pop().replace(/\.[cm]?[jt]sx?$/, "");
+      if (!stem || stem.includes("\n")) return scripts;
+      needles.add("/" + stem);
+      if (stem === "index") needles.add("/" + (parts.pop() ?? ""));
+    }
+    const selected = new Set(scripts.filter((f) => changes.has(f)));
+    if (needles.size) {
+      writeFileSync(cwd + "/patterns", [...needles].join("\n"));
+      try {
+        const rows = git(
+          "grep",
+          "--threads=4",
+          "--no-textconv",
+          "-l",
+          "-z",
+          "-F",
+          "-f",
+          cwd + "/patterns",
+          ref,
+          "--",
+          "*.ts",
+          "*.tsx",
+          "*.js",
+          "*.jsx",
+          "*.mjs",
+          "*.cjs",
+          "*.cts",
+          "*.mts",
+          "*.ctsx",
+          "*.mtsx",
+          "*.mjsx",
+          "*.cjsx",
+        );
+        for (const row of rows.split("\0"))
+          if (row) selected.add(row.slice(ref.length + 1));
+      } catch (e) {
+        if (e.status !== 1) return scripts;
+      }
+    }
+    return [...selected];
+  };
   read.preload = preload;
   read.optional = (ref, f) => {
     try {

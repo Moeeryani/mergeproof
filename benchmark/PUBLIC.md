@@ -13,7 +13,7 @@ These observations describe historical commits only. They establish no current d
 
 ## Reproduce
 
-Run from the preview checkout. Use a new directory with space for full Git histories. The first command downloads public Git objects, including a Recharts history exceeding 500 MB. The runner never installs dependencies or executes upstream project code.
+Run from the release checkout. Use a new directory with space for full Git histories. The first command downloads public Git objects, including a Recharts history exceeding 500 MB. The runner never installs dependencies or executes upstream project code.
 
 ```sh
 cache=$(mktemp -d)
@@ -23,7 +23,7 @@ node benchmark/storefront.mjs "$cache" > "$cache/storefront.json"
 diff -u benchmark/storefront-results.json "$cache/storefront.json"
 ```
 
-The published run used Node 24.22.3 and Git 2.56.1 on Linux. With the histories cached, all 191 deep audits and independent comparisons took approximately 73 seconds on this machine. Timings vary with hardware, repository size and Git version. If a project rewrites history, supply a bare mirror containing the pinned commits. No live branch names participate in scoring.
+The published run used Node 24.22.3 and Git 2.56.1 on Linux. With the histories cached, all 191 deep audits and independent comparisons took approximately 43 seconds on this machine. Timings vary with hardware, repository size and Git version. If a project rewrites history, supply a bare mirror containing the pinned commits. No live branch names participate in scoring.
 
 ## Sample and scoring
 
@@ -39,7 +39,7 @@ The independent checker reads Git blobs directly. It compares available npm root
 
 Development used Shopify Dawn, Commander.js, Axios, Express, Marked, i18next and Fastify. The initial run exposed malformed-manifest handling and an omission of nested lockfiles in the scoring code. Both were corrected before collecting the final results. The held-out projects were Chalk, ESLint, Got, JSON5, UUID and Recharts. The last three were included to increase lockfile coverage. There were no positive examples in the scored held-out set. Recall on new projects remains unknown.
 
-The CLI issued 165 REVIEW, 25 INCOMPLETE and one BLOCK verdict. Twenty-six cases have gaps, including the blocked merge. Express had two malformed baselines or candidates. ESLint, UUID and Recharts accounted for 24 further cases with inspection limits. A scored assertion can coexist with a gap elsewhere in the audit. No row crashed. A REVIEW result still needs manual validation.
+The CLI issued 189 REVIEW, one INCOMPLETE and one BLOCK verdict. Two Express cases have gaps, including the blocked merge. Both involve committed invalid manifests. The release resolved all 24 earlier inspection gaps in ESLint, UUID and Recharts. See [large-project and conflict checks](SCALE.md) for additional evidence. A scored assertion can coexist with a gap elsewhere in the audit. No row crashed. A REVIEW result still needs manual validation.
 
 ## Controlled storefront experiment
 

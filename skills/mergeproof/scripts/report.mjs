@@ -32,6 +32,17 @@ export function summary(r, contracts) {
             " skipped or truncated",
         ]
       : []),
+    ...(r.importScan
+      ? [
+          "Dependency scan · " +
+            r.importScan.loaded +
+            " of " +
+            r.importScan.relevant +
+            " relevant scripts loaded · " +
+            r.importScan.total +
+            " scripts in tree",
+        ]
+      : []),
     ...(r.runtime
       ? [
           "Node test · " +
@@ -96,7 +107,7 @@ ${
         "Inferred rules · advisory",
         list([
           r.discovery.scanned +
-            " JSON documents · " +
+            " data documents · " +
             r.discovery.skipped +
             " skipped or truncated. Confirm intent before promoting rules.",
         ]) +
@@ -199,4 +210,27 @@ export function annotations(r) {
         "\n",
     )
     .join("");
+}
+
+// Keep all repository-derived text in an indented Markdown code block.
+// A newline in a filename must never create a new heading or mention.
+export function draft(r) {
+  const lines = summary(r)
+    .split(/\r\n|\r|\n/)
+    .map(
+      (x) => "    " + x.replaceAll("@", "＠").replace(/[\x00-\x1f\x7f]/g, " "),
+    );
+  return [
+    "## MergeProof · " + r.verdict,
+    "",
+    "Source `" + r.source + "` → target `" + r.target + "`",
+    "",
+    ...lines.slice(0, 50).map((line) => line.slice(0, 500)),
+    "",
+    ...(lines.length > 50 || lines.some((line) => line.length > 500)
+      ? ["Output shortened. Inspect the full local report.", ""]
+      : []),
+    "Confirm the findings and outstanding checks before merging.",
+    "",
+  ].join("\n");
 }

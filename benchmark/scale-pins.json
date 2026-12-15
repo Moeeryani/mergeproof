@@ -1,0 +1,133 @@
+[
+  {
+    "project": "saleor/saleor",
+    "tip": "b53cd6818e1bfa31037f27285a248bd89aa1dd06",
+    "paths": 4743,
+    "updates": [
+      "7131a970fdf1170822d2a31ff88b7366e0ac6266",
+      "5af270941840bc0a857aff8bc22d0b785861d094",
+      "ada0e0c11acad62838753fa7efb52d9fec84aa1f",
+      "a500e153ff548eb7e197acbbce59a3aa42a86621"
+    ],
+    "merges": [
+      {
+        "merge": "b61ccff78d495d99520e960814adc67d0943796f",
+        "fix": "06dda574f7d8192003c388ec42f51a292d12ff39",
+        "directory": "saleor/order/migrations",
+        "app": "order"
+      },
+      {
+        "merge": "c62067bbf1f5e8b84eefec5d5b8201d75cf33bdc",
+        "fix": "e847d4d95353e85c5a39a944b22bbb5219194a7d",
+        "directory": "saleor/product/migrations",
+        "app": "product"
+      },
+      {
+        "merge": "2a4e8834c8599e2256f5830ea5df0219b8e6ee9d",
+        "fix": "6b72ebc3da5b2d972731c90f665e0952111fe13d",
+        "directory": "saleor/product/migrations",
+        "app": "product"
+      }
+    ]
+  },
+  {
+    "project": "wagtail/wagtail",
+    "tip": "c359f24741fbfd61362e926b32a5c193c0db29af",
+    "paths": 5281,
+    "updates": [
+      "50223a1d4cff387bede5b4f0467b24ec1b43161c",
+      "febbdfb865e1f87e623630d821440e13b9acc036",
+      "0da73a52f980adddd5c50324bc7b12f041b71ab6",
+      "8719768ee7a86107339bda14d1a66d3410248b61"
+    ],
+    "merges": [
+      {
+        "merge": "ee8eda83531fd3412263116f9e8e5e2c6cfb57d0",
+        "fix": "8c456a4e176998017dd52933149798b92c86498b",
+        "directory": "wagtail/core/migrations",
+        "app": "wagtailcore"
+      }
+    ]
+  },
+  {
+    "project": "pretix/pretix",
+    "tip": "273216bcca630f5a9357b65dd9408221918714a9",
+    "paths": 2790,
+    "updates": [
+      "273216bcca630f5a9357b65dd9408221918714a9",
+      "ab51e22fd3ccd03789a695841e78152072c4e2d7",
+      "4bc511ae72f757cfe937fcf125deae2a83fd6818",
+      "3965a62cb0a25429972a8f807f833b728c15827f"
+    ],
+    "merges": [
+      {
+        "merge": "ff7dd1b11a424e6f0da286761c7c56591a2c43a5",
+        "fix": "e283f2513da4ca81c144c92694da0093ff8059f8",
+        "directory": "src/pretix/base/migrations",
+        "app": "pretixbase"
+      }
+    ]
+  },
+  {
+    "project": "babel/babel",
+    "tip": "2b592bd6ab5e3a0cfe9589f7caa10871444158e1",
+    "paths": 30761,
+    "updates": [
+      "72a920cdb4d4f07bd9990840ac0b0280830967c1",
+      "bdd6eb91f5c99c92a20cf2c6f7ed046df37fb31a",
+      "e312edce3c013c5acc6b4421c779d75dbb4e71c0",
+      "cbe388068c014e991f98d52f4b013fef820527a5"
+    ],
+    "merges": []
+  },
+  {
+    "project": "angular/angular",
+    "tip": "8db6d22445a74d59b67c933110939db03a89847d",
+    "paths": 11767,
+    "updates": [
+      "8db6d22445a74d59b67c933110939db03a89847d",
+      "8af5ce7e4ca61e1fef02cd219465c81946773667",
+      "a089f2d203a34f3f66a82e84fb7b5a0634a53d4a",
+      "ada5922d59ab5e05ab2dc1997ba49a81cbe39436"
+    ],
+    "merges": []
+  },
+  {
+    "project": "netbox-community/netbox",
+    "tip": "3cbde692a8836a3443af418e701bc980c443ccf4",
+    "paths": 2331,
+    "updates": [
+      "3cbde692a8836a3443af418e701bc980c443ccf4",
+      "df61b185a9a15d1ad2b79013d4d90e032111f2f7",
+      "25407964f1652c8e3533d4f8934fdad9c897235a",
+      "d26f8b47a7712bd40bc2a28461969c911e6c9f33"
+    ],
+    "merges": []
+  },
+  {
+    "project": "ethereum-lists/chains",
+    "tip": "007c2bed8406eaaed2ccc7c62dd22b021786c7c1",
+    "paths": 4969,
+    "replays": [
+      {
+        "source": "7e1e947c53346676a35eaf29c4bca019f4d0cf4c",
+        "target": "0ee657e22938c153042eff88d9a2aaa45eb80544",
+        "pr": 3546,
+        "field": "name"
+      },
+      {
+        "source": "771a349543b3b6d8a146239b01b825525790a229",
+        "target": "753a6225e25514dd6ba70e26e6bb4c081f921f80",
+        "pr": 1399,
+        "field": "shortName"
+      },
+      {
+        "source": "7445c8b47cceae6b8e0bd95d40f59cae7309f5f6",
+        "target": "b274ba73d507ab44b415578d3b16f51934028510",
+        "pr": 555,
+        "field": "name"
+      }
+    ],
+    "merges": []
+  }
+]

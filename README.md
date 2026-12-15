@@ -2,7 +2,7 @@
 
 **Git merged it. Will it work?** Check how two branches behave together before merging. Run locally as a CLI or use the agent skill for a deeper review.
 
-[العربية](README.ar.md) · [Stable v0.1.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.1.0) · [Define a rule](docs/contracts.md) · [Benchmark](benchmark/README.md)
+[العربية](README.ar.md) · [Stable v0.2.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.2.0) · [Define a rule](docs/contracts.md) · [Benchmark](benchmark/README.md)
 
 ![Checkout demo. Both branches pass. Combining a charge of 106 with a limit of 102 breaks checkout.](assets/demo.gif)
 
@@ -15,16 +15,21 @@ One branch raises a charge from 100 to 106. Another lowers the provider limit fr
 | feature | 100 | 102 | Pass |
 | Combined | 106 | 102 | **Fails** |
 
-## Try the v0.2.0 preview
+## Install v0.2.0
 
-Requires Node.js 20+ and Git 2.38+. The standalone skill includes the YAML parser. The npm stable release remains v0.1.0 until this preview ships.
+Requires Node.js 20+ and Git 2.38+. The standalone skill includes the YAML parser. Install the [npm package](https://www.npmjs.com/package/@moeeryani/mergeproof) or try the example in a release checkout.
 
 ```sh
-git clone --branch feature/v0.2.0 https://github.com/Moeeryani/mergeproof.git
+npm install -g @moeeryani/mergeproof@0.2.0
+mergeproof --version
+```
+
+### Run a disposable demo
+
+```sh
+git clone --branch v0.2.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo:discover
-npm install -g .
-mergeproof --version
 ```
 
 ### Discover a rule in your own repository
@@ -46,10 +51,10 @@ The CLI reads committed revisions. It uses a disposable Git object store and lea
 ## Install the agent skill
 
 ```sh
-npx skills add . --skill mergeproof
+npx skills add Moeeryani/mergeproof --skill mergeproof
 ```
 
-Run from the preview checkout and select your agent and installation scope. Review the [skill](skills/mergeproof/SKILL.md) before installing.
+Select your agent and installation scope. Review the [skill](skills/mergeproof/SKILL.md) before installing.
 
 > $mergeproof Audit feature into main in deep mode. Show what breaks only after combining, give file evidence, and identify untested risks. Leave my checkout unchanged.
 
@@ -58,8 +63,8 @@ The skill guides an agent through [40 review checks](skills/mergeproof/reference
 ## What runs automatically?
 
 - Simulate a merge, identify textual conflicts and compare changes from both parents.
-- Evaluate [declared JSON rules](docs/contracts.md) across four versions. A new violation of a passing target rule blocks the merge recommendation.
-- Flag selected changes to JSON and YAML OpenAPI contracts and local references, package manifests, migration ordering and path casing for review.
+- Evaluate [declared rules for JSON and YAML](docs/contracts.md) across four versions. A new violation of a passing target rule blocks the merge recommendation.
+- Flag competing Django migration leaves, cross-branch identifier collisions and selected changes to JSON and YAML OpenAPI contracts and local references, package manifests, migration ordering and path casing for review.
 - Add `--deep` to discover business rules, inspect relative imports and trace removed TypeScript exports. Heuristics can miss dynamic references or flag custom resolution.
 - Use `--json` for stdout or `--changed-contracts` to narrow the text summary.
 
@@ -72,7 +77,7 @@ git fetch origin main refs/pull/42/head
 mergeproof pr 42 --deep
 ```
 
-The CLI reads GitHub metadata twice to detect revision changes. It does not publish comments. For an existing two-parent merge commit M, compare the recorded tree with the simulation using:
+Add `--draft review.md` for a local Markdown review or `--annotations warnings.txt` for workflow annotations. The CLI reads GitHub metadata twice to detect revision changes. It does not publish comments. For an existing two-parent merge commit M, compare the recorded tree with the simulation using:
 
 ```sh
 mergeproof audit M^2 M^1 --actual M --deep --json
@@ -85,9 +90,11 @@ mergeproof audit M^2 M^1 --actual M --deep --json
 | 2 | CONFLICT · Git needs a resolution |
 | 3 | INCOMPLETE or error · inspect gaps or stderr |
 
-**Limits.** A clean audit cannot establish application correctness. Without rules, business constraints require human or agent review. Only the optional `--check` mode executes project code. Validate custom merge drivers, deployment configuration and runtime behavior separately. Shallow history and ambiguous bases are unsupported. Inspection budgets include 2 MB per blob and 32 MB total.
+**Limits.** A clean audit cannot establish application correctness. Without rules, business constraints require human or agent review. Only the optional `--check` mode executes project code. Validate custom merge drivers, deployment configuration and runtime behavior separately. Shallow history and ambiguous bases are unsupported. Inspection budgets include 4 MB per blob and 32 MB total.
 
 ## Evidence and contribution
+
+[Five recorded merges and their repairs](benchmark/SCALE.md) show how independently valid changes split the migration sequence in Saleor, Wagtail and pretix. The same report separates three reconstructed identifier collisions and 24 additional scale checks. In those checks, the largest project contained over 30,000 tracked paths.
 
 [Public repository replay](benchmark/PUBLIC.md) covers historical merges and first-parent updates. A separate paired experiment modifies storefront settings from Shopify Dawn. Both datasets include immutable Git IDs and reproduction commands.
 

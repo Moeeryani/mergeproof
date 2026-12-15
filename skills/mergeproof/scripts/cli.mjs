@@ -3,7 +3,7 @@ import { parseArgs, stripVTControlCharacters } from "node:util";
 import { writeFileSync } from "node:fs";
 import { pullRequest } from "./pr.mjs";
 import { audit } from "./audit.mjs";
-import { html, summary, annotations } from "./report.mjs";
+import { html, summary, annotations, draft } from "./report.mjs";
 try {
   const { values: v, positionals: p } = parseArgs({
     allowPositionals: true,
@@ -11,6 +11,7 @@ try {
       discover: { type: "boolean" },
       suggest: { type: "string" },
       check: { type: "string" },
+      draft: { type: "string" },
       annotations: { type: "string" },
       deep: { type: "boolean" },
       json: { type: "boolean" },
@@ -25,7 +26,7 @@ try {
   if (v.version) console.log("0.2.0");
   else if (v.help || !p.length)
     console.log(
-      "mergeproof pr NUMBER [--deep]\nmergeproof audit SOURCE TARGET [--deep] [--discover] [--suggest rules.json] [--check test.mjs] [--annotations warnings.txt] [--json] [--output report.json] [--html report.html] [--actual MERGE] [--changed-contracts]\n--check explicitly executes a committed Node test in Docker. Read docs/runtime.md first.\nExit 0 review required, 1 breaking change, 2 Git conflict, 3 incomplete or error.",
+      "mergeproof pr NUMBER [--deep]\nmergeproof audit SOURCE TARGET [--deep] [--discover] [--suggest rules.json] [--check test.mjs] [--annotations warnings.txt] [--draft review.md] [--json] [--output report.json] [--html report.html] [--actual MERGE] [--changed-contracts]\n--check explicitly executes a committed Node test in Docker. Read docs/runtime.md first.\nExit 0 review required, 1 breaking change, 2 Git conflict, 3 incomplete or error.",
     );
   else {
     const pr = p[0] === "pr" && p.length === 2 ? pullRequest(p[1]) : null;
@@ -39,6 +40,7 @@ try {
     const r = audit(pr?.source ?? p[1], pr?.target ?? p[2], v);
     pr?.verify();
     const json = JSON.stringify(r, null, 2) + "\n";
+    if (v.draft) writeFileSync(v.draft, draft(r), { flag: "wx", mode: 0o600 });
     if (v.annotations)
       writeFileSync(v.annotations, annotations(r), { flag: "wx", mode: 0o600 });
     if (v.suggest && r.discovery) {

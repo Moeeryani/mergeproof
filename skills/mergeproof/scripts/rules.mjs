@@ -1,18 +1,9 @@
+import { parseData, lookup } from "./data.mjs";
+import { migrationGraphs } from "./migrations.mjs";
 import { apiFile, schemaReader } from "./schema.mjs";
 import { posix as path } from "node:path";
 import { isDeepStrictEqual as equal } from "node:util";
 
-export function lookup(obj, pointer) {
-  if (pointer === "") return obj;
-  if (typeof pointer !== "string" || !pointer.startsWith("/"))
-    throw Error("Expected JSON pointer");
-  for (const part of pointer.slice(1).split("/")) {
-    const key = part.replaceAll("~1", "/").replaceAll("~0", "~");
-    if (obj == null || !Object.hasOwn(obj, key)) return undefined;
-    obj = obj[key];
-  }
-  return obj;
-}
 export const ops = {
   equal,
   subset: (l, r) =>
@@ -53,15 +44,19 @@ export function analyze(r, files, read) {
         if (
           !side ||
           typeof side.file !== "string" ||
-          !side.file.endsWith(".json") ||
+          !/\.(json|ya?ml)$/i.test(side.file) ||
           typeof side.pointer !== "string"
         )
-          throw Error("Invalid JSON endpoint");
+          throw Error("Invalid data endpoint");
       r.edges.push({ from: left.file, to: right.file, kind: id });
       const probe = (ref) => {
         const val = (side) =>
           files(ref).has(side.file)
-            ? lookup(json(ref, side.file), side.pointer)
+            ? lookup(
+                parseData(side.file, read(ref, side.file)),
+                side.pointer,
+                side.selectors,
+              )
             : undefined;
         const x = val(left),
           y = val(right);
@@ -99,6 +94,7 @@ export function analyze(r, files, read) {
       }
     }
   }
+  const verifiedGraphs = migrationGraphs(r, files, read);
   const seen = new Map(),
     names = new Map();
   for (const f of files(t)) {
@@ -118,7 +114,15 @@ export function analyze(r, files, read) {
     if (m) {
       const k = m[1] + "/" + m[2],
         other = seen.get(k);
-      if (other && (changes.has(f) || changes.has(other)))
+      if (
+        other &&
+        !(
+          verifiedGraphs.has(m[1]) &&
+          f.endsWith(".py") &&
+          other.endsWith(".py")
+        ) &&
+        (changes.has(f) || changes.has(other))
+      )
         finding(
           "review",
           "migration-order",
@@ -318,12 +322,20 @@ export function analyze(r, files, read) {
   }
   if (r.mode !== "deep") return;
   const scripts = [...files(t)].filter((f) => /\.[cm]?[jt]sx?$/.test(f));
-  if (scripts.length > 1500)
-    r.gaps.push("Relative import scan limited to first 1500 JS/TS files.");
+  const relevant = read.importers(t, changes, scripts);
+  const indexed = relevant.slice(0, 10000);
+  r.importScan = {
+    total: scripts.length,
+    relevant: relevant.length,
+    loaded: 0,
+  };
+  if (indexed.length < relevant.length)
+    r.gaps.push("Dependency scan limited to 10,000 relevant scripts.");
   const all = new Set([...files(a), ...files(t), ...files(b)]);
-  read.preload(t, scripts.slice(0, 1500));
-  for (const f of scripts.slice(0, 1500)) {
+  read.preload(t, indexed);
+  for (const f of indexed) {
     const body = read.optional(t, f);
+    if (body !== undefined) r.importScan.loaded++;
     if (!body) continue;
     for (const m of body.matchAll(
       /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\(\s*)['"](\.{1,2}\/[^'"\n]+)['"]/g,
