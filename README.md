@@ -26,6 +26,12 @@ npm run demo
 npm install -g .
 ```
 
+To install only the CLI from the verified release archive, run
+
+```sh
+npm install -g https://raw.githubusercontent.com/Moeeryani/mergeproof/b0633b0bbf04ff50e328c4ce70f7ae7744c3be23/moeeryani-mergeproof-0.1.0.tgz
+```
+
 Open [docs/index.html](docs/index.html) locally to experiment with the limit. In a full clone of your own repository, fetch the revisions you intend to compare. Put the incoming branch first.
 
 ```sh
