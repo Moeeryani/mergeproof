@@ -1,0 +1,34 @@
+{
+  "name": "@moeeryani/mergeproof",
+  "version": "0.1.0",
+  "description": "Review the combined behavior of two Git branches, including clean merges.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mergeproof": "skills/mergeproof/scripts/cli.mjs"
+  },
+  "files": [
+    "skills/mergeproof",
+    "README.md",
+    "README.ar.md",
+    "LICENSE",
+    "docs/contracts.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "benchmark": "node benchmark/run.mjs",
+    "demo": "node benchmark/demo.mjs"
+  },
+  "repository": "github:Moeeryani/mergeproof",
+  "keywords": [
+    "git",
+    "merge",
+    "semantic-conflicts",
+    "agent-skills",
+    "code-review",
+    "codex"
+  ]
+}

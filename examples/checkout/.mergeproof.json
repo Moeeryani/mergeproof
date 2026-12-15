@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {
+      "id": "checkout",
+      "op": "lte",
+      "left": { "file": "consumer.json", "pointer": "/charge" },
+      "right": { "file": "provider.json", "pointer": "/limit" }
+    }
+  ]
+}

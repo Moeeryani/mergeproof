@@ -1,0 +1,4 @@
+interface:
+  display_name: "MergeProof"
+  short_description: "Find behavioral conflicts across Git branches"
+  default_prompt: "Use $mergeproof to audit the current branch against its integration target and report the evidence."

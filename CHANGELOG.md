@@ -1,0 +1,7 @@
+# MergeProof v0.1.0
+
+First public release. Compare two committed branches, inspect a GitHub PR locally or review a recorded two-parent merge. Includes a reusable agent skill, JSON contract checks, offline HTML reports, an interactive checkout demo and a reproducible synthetic benchmark.
+
+Start with the [quickstart](https://github.com/Moeeryani/mergeproof/tree/v0.1.0#try-it-locally). Install the downloaded CLI with `npm install -g ./moeeryani-mergeproof-0.1.0.tgz`. Unpack the skill ZIP into your agent's skills directory for manual installation. Open demo.html locally for a sample report.
+
+Review is always required. Business constraints need declared rules. The benchmark covers generated examples only.

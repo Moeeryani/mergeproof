@@ -1,0 +1,12 @@
+{
+  "cases": 100,
+  "gitConflicts": 0,
+  "bothParentsPassButCombinedFails": 64,
+  "sourceRegressions": 16,
+  "safe": 20,
+  "truePositive": 80,
+  "trueNegative": 20,
+  "falsePositive": 0,
+  "falseNegative": 0,
+  "repairsVerified": 80
+}

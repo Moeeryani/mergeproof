@@ -1,0 +1,40 @@
+01	History	Compare pinned ancestry, patch equivalents, reverted commits, missing cherry-picks and submodules. Explain exclusions.
+02	Text conflicts	Check merge-tree, renames, deleted files, mode bits, binary assets, whitespace and generated output.
+03	Semantic interactions	Write each parent's intent and test their conjunction, including independently edited files and config.
+04	Lost functionality	Replay target features, routes, data and side effects affected by removals. Verify substitutes.
+05	Business rules	Extract requirements and counterexamples from tickets, tests and decisions. Distinguish inferred assumptions.
+06	Signatures	Trace overloads, argument order, callbacks, exports, reflection and removed symbols to all consumers.
+07	Attributes	Compare missing, extra, renamed and nested fields in requests, persisted records and emitted responses.
+08	Serialization	Round-trip concrete values across codecs. Include units, precision, dates, timestamps, casing and Unicode.
+09	Nullability	Test absent, null, empty, false and zero independently through validation and storage.
+10	Defaults and enums	Enumerate old and new literals, fallback behavior, flags and unknown values.
+11	API contracts	Trace methods, headers, versioning, payloads, status codes, pagination and generated clients.
+12	Cross-language contracts	Replay identical wire fixtures against actual parsers in each language and inspect unknown-field rules.
+13	Paths	Exercise direct links, parameters, locale prefixes, renamed routes, redirects, emails and bookmarks.
+14	Schema	Compare ORM, constraints, indexes, triggers and application queries to migrated schema.
+15	Migrations	Compare numbering, ledger hashes, dependencies and concurrent DDL. Rehearse upgrade and replay on disposable data.
+16	Historical data	Load pre-change records and queues. Count backfill failures, preserve IDs and examine ambiguous rows.
+17	Integrity	Verify hashes, ownership, immutable history, deletion, money and revision identity before and after writes.
+18	State machines	List legal transitions and terminal states. Reject stale responses, invalid transitions and resurrection.
+19	Journeys	Follow real entry through retry, resume, completion and delivery for each persona and alternate path.
+20	Authentication	Check sign-in, sign-out, expiry, account switching, guest conversion and session refresh.
+21	Authorization	Trace tenant and resource ownership at every read, write, background job and download. Verify revocation.
+22	Concurrency	Interleave two tabs, workers and late responses at read/write boundaries. Verify version checks and locks.
+23	Idempotency	Replay accepted commands after lost replies, duplicate events and retries. Count durable effects.
+24	Transactions	Inject failures between writes, external effects and acknowledgements. Check rollback and compensation.
+25	Caches	Check keys, invalidation, stale pages, client storage, CDN and tenant isolation on changes.
+26	Workers	Replay old payloads, delayed jobs, lease expiry, duplicate deliveries, retries and poison messages.
+27	Environment	Compare required names, defaults, startup validation and build versus runtime values. Exclude secrets.
+28	Flags	Test supported on/off combinations and mismatched server/client rollout windows.
+29	Dependencies	Check manifests, lockfiles, runtime versions, transitive consumers, generated files and clean build.
+30	Recovery	Map each new failure to user guidance and safe retry. Check timeout, cancellation and offline behavior.
+31	UI	Render affected states on phone and desktop. Check layout, loading, overflow, focus and controls.
+32	Locale and accessibility	Check locale parity, RTL, formatting, keyboard access, labels and screen reader announcements.
+33	AI	Trace prompts through validators, citations, model selection, budgets, fallback and persisted output. Use synthetic fixtures.
+34	Analytics	Compare event schema, attribution, deduplication, consent, historical nulls and exports with fixed denominators.
+35	Privacy and security	Review data minimization, log redaction, consent, isolation, retention and safe failure behavior.
+36	Performance	Compare query and call counts, latency, memory, locks and cost at representative scale against baseline.
+37	Version skew	Exercise old tabs, clients, services, stored records and intermediate combinations in both directions.
+38	Deployment	Order migrations, receiving services, clients and flags. Verify health signals and pause conditions.
+39	Rollback	Rehearse compatible app rollback on upgraded data. Verify new writes survive. Document irreversible changes.
+40	Regression gaps	Map every preserved intent to an assertion. Identify untested combinations, skipped tests and false positives.
