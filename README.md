@@ -17,13 +17,21 @@ One branch raises a charge from 100 to 106. Another lowers the provider limit fr
 
 ## Try it locally
 
-Requires Node.js 20+ and Git 2.38+. No runtime npm dependencies. The demo uses a temporary repository.
+Requires Node.js 20+ and Git 2.38+. No runtime npm dependencies.
+
+Install the [CLI from npm](https://www.npmjs.com/package/@moeeryani/mergeproof).
+
+```sh
+npm install -g @moeeryani/mergeproof
+mergeproof --version
+```
+
+To try the checkout demo in a temporary repository, clone the release and run the demo script.
 
 ```sh
 git clone --branch v0.1.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo
-npm install -g .
 ```
 
 To install only the CLI from the verified release archive, run

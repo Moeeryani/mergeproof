@@ -10,11 +10,19 @@
 
 تحتاج إلى Node.js 20 أو أحدث وGit 2.38 أو أحدث.
 
+ثبّت [الأداة من npm](https://www.npmjs.com/package/@moeeryani/mergeproof).
+
+```sh
+npm install -g @moeeryani/mergeproof
+mergeproof --version
+```
+
+لتجربة مثال الدفع في مستودع مؤقت، نزّل الإصدار وشغّل المثال.
+
 ```sh
 git clone --branch v0.1.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo
-npm install -g .
 ```
 
 داخل مستودع مشروعك، حدّث الفروع أولًا ثم ضع الفرع الوارد قبل الفرع المستهدف.
