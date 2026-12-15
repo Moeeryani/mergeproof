@@ -15,6 +15,7 @@ export function schemaReader(r, read) {
       if (!raw) throw Error("Missing document");
       if (/\.ya?ml$/i.test(file)) {
         const yaml = parseDocument(raw, {
+          logLevel: "silent",
           schema: "core",
           strict: true,
           prettyErrors: false,

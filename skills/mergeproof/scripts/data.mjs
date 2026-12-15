@@ -2,6 +2,7 @@ import { parseDocument } from "./vendor/yaml.mjs";
 export function parseData(file, raw) {
   if (!/\.ya?ml$/i.test(file)) return JSON.parse(raw);
   const doc = parseDocument(raw, {
+    logLevel: "silent",
     schema: "core",
     strict: true,
     prettyErrors: false,

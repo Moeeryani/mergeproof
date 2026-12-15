@@ -1,0 +1,72 @@
+[
+  {
+    "project": "NetBSD/src",
+    "ref": "5cc2e82da5830cd91419a58adbda74e1b5548c6b",
+    "paths": 206670,
+    "changed": 1,
+    "caseAliases": 0
+  },
+  {
+    "project": "NixOS/nixpkgs",
+    "ref": "e57e20f27c4eb9780e885e28fddffd5deeddc31b",
+    "paths": 56330,
+    "changed": 1,
+    "caseAliases": 0
+  },
+  {
+    "project": "freebsd/freebsd-src",
+    "ref": "f474663c1eefa76f1ac7656006894156e850960d",
+    "paths": 115059,
+    "changed": 1,
+    "caseAliases": 0
+  },
+  {
+    "project": "golang/go",
+    "ref": "91c8fb16ec4157ab234ccc978f7f346ecbe01cb2",
+    "paths": 16813,
+    "changed": 4,
+    "caseAliases": 0
+  },
+  {
+    "project": "kubernetes/kubernetes",
+    "ref": "b63bb470f728d1215ebf2aa9c11c91ca3cdcd210",
+    "paths": 32119,
+    "changed": 1,
+    "caseAliases": 0
+  },
+  {
+    "project": "llvm/llvm-project",
+    "ref": "6577d941acb19531a6fee365f79eec03c2ade9f9",
+    "paths": 195168,
+    "changed": 6,
+    "caseAliases": 0
+  },
+  {
+    "project": "microsoft/TypeScript",
+    "ref": "fd280c228c37212a65c89369ed3df69e5c8214c6",
+    "paths": 70173,
+    "changed": 2,
+    "caseAliases": 0
+  },
+  {
+    "project": "nodejs/node",
+    "ref": "2a816a5a6d074651f1906548173193d9f52e7d1a",
+    "paths": 57442,
+    "changed": 2,
+    "caseAliases": 0
+  },
+  {
+    "project": "rust-lang/rust",
+    "ref": "2739ee4033048c25d0f8803ff664eae28663624d",
+    "paths": 65398,
+    "changed": 19,
+    "caseAliases": 0
+  },
+  {
+    "project": "torvalds/linux",
+    "ref": "9e74372f2d5d53703018ea93805f0f3315399193",
+    "paths": 97398,
+    "changed": 3,
+    "caseAliases": 13
+  }
+]

@@ -99,11 +99,22 @@ export function snapshots(git, cwd, env, r) {
   }
   // Search the candidate tree in Git before materializing potentially large
   // dependency graphs. Only importers of changed paths can introduce edges.
-  read.importers = (ref, changes, scripts) => {
+  read.importers = (ref, changes, scripts, mode = "legacy") => {
     const needles = new Set();
     for (const file of changes) {
+      if (mode === "python") {
+        if (!file.endsWith(".py")) continue;
+        const stem = path.basename(file, ".py");
+        if (!stem || stem.includes("\n")) return scripts;
+        const name =
+          stem === "__init__" ? path.basename(path.dirname(file)) : stem;
+        for (const prefix of ["from ", "from .", ".", "import "])
+          needles.add(prefix + name);
+        continue;
+      }
+      if (mode === "javascript" && file.endsWith(".py")) continue;
       const removed = !tree(ref).has(file);
-      if (!removed && !/\.[cm]?tsx?$/.test(file)) continue;
+      if (mode === "legacy" && !removed && !/\.[cm]?tsx?$/.test(file)) continue;
       const parts = file.split("/");
       const stem = parts.pop().replace(/\.[cm]?[jt]sx?$/, "");
       if (!stem || stem.includes("\n")) return scripts;
@@ -125,18 +136,22 @@ export function snapshots(git, cwd, env, r) {
           cwd + "/patterns",
           ref,
           "--",
-          "*.ts",
-          "*.tsx",
-          "*.js",
-          "*.jsx",
-          "*.mjs",
-          "*.cjs",
-          "*.cts",
-          "*.mts",
-          "*.ctsx",
-          "*.mtsx",
-          "*.mjsx",
-          "*.cjsx",
+          ...(mode === "python"
+            ? ["*.py"]
+            : [
+                "*.ts",
+                "*.tsx",
+                "*.js",
+                "*.jsx",
+                "*.mjs",
+                "*.cjs",
+                "*.cts",
+                "*.mts",
+                "*.ctsx",
+                "*.mtsx",
+                "*.mjsx",
+                "*.cjsx",
+              ]),
         );
         for (const row of rows.split("\0"))
           if (row) selected.add(row.slice(ref.length + 1));

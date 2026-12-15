@@ -1,0 +1,31 @@
+{
+  "name": "mergeproof-review",
+  "publisher": "moeeryani",
+  "displayName": "MergeProof Review",
+  "description": "Inspect the current committed branch with a locally installed MergeProof CLI.",
+  "version": "0.3.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./extension.cjs",
+  "categories": [
+    "Other"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "mergeproof.review",
+        "title": "MergeProof: Review Current Branch"
+      }
+    ]
+  }
+}

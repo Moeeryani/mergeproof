@@ -1,0 +1,8 @@
+mergeproof:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE == "detached"'
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - git fetch --no-tags origin "refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - mergeproof audit --deep -- "$CI_COMMIT_SHA" FETCH_HEAD

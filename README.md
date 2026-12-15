@@ -1,5 +1,13 @@
 # MergeProof
 
+> **Development branch · 0.3.0-alpha.1** — Try the [alpha guide](docs/alpha.md) and [replay benchmark](benchmark/bench/README.md). The stable install below still selects v0.2.0.
+
+```sh
+node skills/mergeproof/scripts/cli.mjs demo --html checkout.html
+```
+
+Open the [sample report](assets/checkout.html) offline to trace the checkout guard to both price and provider. The demo verifies the proposed repair in a second simulation.
+
 **Git merged it. Will it work?** Check how two branches behave together before merging. Run locally as a CLI or use the agent skill for a deeper review.
 
 [العربية](README.ar.md) · [Stable v0.2.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.2.0) · [Define a rule](docs/contracts.md) · [Benchmark](benchmark/README.md)

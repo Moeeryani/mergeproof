@@ -170,7 +170,9 @@ test(
     assert.equal(f.scan().runtime, undefined);
     assert.throws(() => f.scan({ check: "../test.cjs" }));
     const r = f.scan({ check: "test.cjs" });
+    assert.equal(r.runtime.classification,"integration");
     assert.deepEqual(r.runtime.states, {
+      base:"pass",
       target: "pass",
       source: "pass",
       candidate: "fail",

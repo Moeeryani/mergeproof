@@ -1,3 +1,7 @@
+# 0.3.0-alpha.1 • unreleased
+
+Add source analysis, cross-branch contract hints, interactive dependency browsing, SARIF and DOT exports, generated static regressions, local project detection, read-only MCP tools and optional CI and editor integrations. Docker execution now compares the common ancestor and both parents to the candidate and records repeated attempts. See the [alpha guide](docs/alpha.md) for scope and compatibility.
+
 # MergeProof v0.2.0
 
 Detect competing Django migration leaves and identifier collisions. Track reordered records by stable key. Discover JSON and YAML business rules from field relationships and shared history. Export advisory candidates, inspect YAML OpenAPI references, flag committed conflict markers and removed TypeScript exports, and compare an optional Node test across three Docker snapshots. Read the [historical conflict replays](benchmark/SCALE.md) and the [public benchmark](benchmark/PUBLIC.md) for measured limitations.

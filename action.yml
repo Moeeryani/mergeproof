@@ -1,0 +1,24 @@
+name: MergeProof
+description: Compare two local revisions with the bundled static analyzer
+inputs:
+  source:
+    description: Incoming commit or ref
+    required: true
+  target:
+    description: Integration commit or ref
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MP_SOURCE: ${{ inputs.source }}
+        MP_TARGET: ${{ inputs.target }}
+      run: |
+        set -eu
+        dir=$(mktemp -d "$RUNNER_TEMP/mergeproof.XXXXXXXX")
+        status=0
+        node "$GITHUB_ACTION_PATH/skills/mergeproof/scripts/cli.mjs" audit --deep --draft "$dir/review.md" --sarif "$dir/report.sarif" -- "$MP_SOURCE" "$MP_TARGET" >"$dir/output" 2>&1 || status=$?
+        if test -f "$dir/review.md"; then cat "$dir/review.md" >>"$GITHUB_STEP_SUMMARY"; fi
+        echo "MergeProof reports in $dir"
+        exit "$status"

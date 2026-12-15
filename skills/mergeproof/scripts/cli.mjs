@@ -4,10 +4,19 @@ import { writeFileSync } from "node:fs";
 import { pullRequest } from "./pr.mjs";
 import { audit } from "./audit.mjs";
 import { html, summary, annotations, draft } from "./report.mjs";
+import { project, defaultRefs } from "./project.mjs";
+import { demo } from "./demo.mjs";
+import { dot, regression, risk, sarif } from "./outputs.mjs";
 try {
   const { values: v, positionals: p } = parseArgs({
     allowPositionals: true,
     options: {
+      sarif: { type: "string" },
+      dot: { type: "string" },
+      "generate-tests": { type: "string" },
+      runner: { type: "string" },
+      repeat: { type: "string" },
+      image: { type: "string" },
       discover: { type: "boolean" },
       suggest: { type: "string" },
       check: { type: "string" },
@@ -23,23 +32,57 @@ try {
       "changed-contracts": { type: "boolean" },
     },
   });
-  if (v.version) console.log("0.2.0");
-  else if (v.help || !p.length)
+  if (v.version) console.log("0.3.0-alpha.1");
+  else if (v.help)
+    console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
+mergeproof pr NUMBER | demo | doctor
+Reports: --json --html FILE --output FILE --draft FILE --annotations FILE --sarif FILE --dot FILE --generate-tests FILE
+Comparison: --actual SHA --discover --suggest FILE --changed-contracts
+Opt-in execution: --check FILE [--repeat 1..3] [--runner node|unittest|jest|vitest|pytest|phpunit] [--image DIGEST]
+Exit 0 review required, 1 break, 2 conflict, 3 incomplete or error.`);
+  else if (p[0] === "doctor") {
+    const result = project();
     console.log(
-      "mergeproof pr NUMBER [--deep]\nmergeproof audit SOURCE TARGET [--deep] [--discover] [--suggest rules.json] [--check test.mjs] [--annotations warnings.txt] [--draft review.md] [--json] [--output report.json] [--html report.html] [--actual MERGE] [--changed-contracts]\n--check explicitly executes a committed Node test in Docker. Read docs/runtime.md first.\nExit 0 review required, 1 breaking change, 2 Git conflict, 3 incomplete or error.",
+      v.json
+        ? JSON.stringify(result, null, 2)
+        : Object.entries(result)
+            .map(([k, val]) => k + "  " + JSON.stringify(val))
+            .join("\n"),
     );
-  else {
-    const pr = p[0] === "pr" && p.length === 2 ? pullRequest(p[1]) : null;
-    if (!pr && (p.length !== 3 || p[0] !== "audit"))
-      throw Error("Expected audit SOURCE TARGET");
+    if (!result.git || !result.head || result.shallow) process.exitCode = 3;
+  } else {
+    const cmd = p[0] ?? "audit";
+    if (!["audit", "graph", "discover", "demo", "pr"].includes(cmd))
+      throw Error("Unknown command. Run mergeproof --help");
+    if (cmd === "demo" && (p.length > 1 || v.check || v.actual))
+      throw Error("demo accepts output flags only");
+    if (cmd === "pr" && p.length !== 2)
+      throw Error("Expected a pull request number");
+    if (!v.check && (v.runner || v.repeat || v.image))
+      throw Error("Runner options require --check");
+    if (cmd === "discover") v.discover = true;
+    if (cmd === "graph" || !p.length || v.dot || v["generate-tests"])
+      v.deep = true;
+    const pr = cmd === "pr" ? pullRequest(p[1]) : null;
+    const refs = pr
+      ? [pr.source, pr.target]
+      : cmd === "demo"
+        ? []
+        : defaultRefs(p.slice(1));
     if (v.suggest) {
       if (/(^|[\\/])\.mergeproof\.json$/i.test(v.suggest))
         throw Error("Write suggestions outside the active policy");
       v.discover = true;
     }
-    const r = audit(pr?.source ?? p[1], pr?.target ?? p[2], v);
+    const r = cmd === "demo" ? demo() : audit(...refs, v);
+    r.risk = risk(r);
     pr?.verify();
     const json = JSON.stringify(r, null, 2) + "\n";
+    const save = (file, contents) =>
+      writeFileSync(file, contents, { flag: "wx", mode: 0o600 });
+    if (v.sarif) save(v.sarif, JSON.stringify(sarif(r), null, 2) + "\n");
+    if (v.dot) save(v.dot, dot(r));
+    if (v["generate-tests"]) save(v["generate-tests"], regression(r));
     if (v.draft) writeFileSync(v.draft, draft(r), { flag: "wx", mode: 0o600 });
     if (v.annotations)
       writeFileSync(v.annotations, annotations(r), { flag: "wx", mode: 0o600 });
@@ -58,7 +101,22 @@ try {
     console.log(
       v.json
         ? json
-        : stripVTControlCharacters(summary(r, v["changed-contracts"])),
+        : cmd === "graph"
+          ? dot(r)
+          : stripVTControlCharacters(
+              summary(r, v["changed-contracts"]) +
+                (cmd === "discover"
+                  ? "\n" +
+                    JSON.stringify(
+                      {
+                        suggestions: r.discovery?.suggestions,
+                        sourceRules: r.semantic?.rules,
+                      },
+                      null,
+                      2,
+                    )
+                  : ""),
+            ),
     );
     process.exitCode = { BLOCK: 1, CONFLICT: 2, INCOMPLETE: 3, REVIEW: 0 }[
       r.verdict

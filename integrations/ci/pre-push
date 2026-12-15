@@ -1,0 +1,9 @@
+#!/bin/sh
+# Optional review of updates to existing remote branches. No network calls.
+set -eu
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+  case "$remote_sha" in *[!0]*) ;; *) continue ;; esac
+  mergeproof audit --deep -- "$local_sha" "$remote_sha" </dev/null
+done

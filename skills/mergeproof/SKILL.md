@@ -17,9 +17,11 @@ Exit 1 means a rule broke, 2 means conflicts, 3 indicates incomplete evidence or
 
 ## Evaluate discovered rules
 
+Read semantic.rules, semantic.impacted, semantic.skipped and the importer prefilter flag. Inspect direct and transitive consumers in the extracted graph. Recheck source-constraint, return-field and call-arity against actual scope and control flow. Treat lexical SQL and Go/PHP matches as hypotheses. Distinguish missing evidence from passing versions. Static regression drafts compare rule IDs and paths against a pinned target. Validate with a clean checkout before and after a committed repair.
+
 Deep mode includes automatic discovery. Read discovery.suggestions, states, status, reason and historical evidence when present. Review migration-leaves against the application graph and identifier-collision against the actual uniqueness requirement. Recheck array identities, units, ownership and whether an apparent relationship is intentional. Keep incoming violations separate from combined-only failures. A consistent suggestion does not prove a guarantee. Use --suggest with a fresh path under TMP to export a review draft. Never silently add inferred rules to a project policy. Check skipped documents and unresolved references. Use --draft to prepare a local Markdown review. Keep selectors and internal identifiers private. Use --annotations only for local review unless the user requests external publication.
 
-When the user explicitly authorizes running the specific project test, inspect the committed test, imported code, tracked data, local Docker context and pinned image in scripts/runtime.mjs first. Only then consider --check path/to/test.cjs. This sends regular tracked files into disposable containers. Never use a remote Docker context for private data. Compare runtime.states and rerun any suspected flaky result. Otherwise keep the audit static and list outstanding checks.
+When the user explicitly authorizes running the specific project test, inspect the committed test, imported code, tracked data, local Docker context and pinned image in scripts/runtime.mjs first. Only then consider --check path/to/test.cjs. This sends regular tracked files into disposable containers. Never use a remote Docker context for private data. Compare the base, target, source and candidate using runtime.states and runtime.attempts. Treat unstable or incomplete runs as unresolved. Otherwise keep the audit static and list outstanding checks.
 
 ## Choose depth
 

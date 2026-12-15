@@ -12,3 +12,18 @@ JS
 node "$d/build.mjs"
 cp "$d/node_modules/yaml/LICENSE" skills/mergeproof/scripts/vendor/LICENSE-yaml
 ```
+
+# Babel parser
+
+The standalone JavaScript and TypeScript parser uses @babel/parser 7.28.5 under MIT. Rebuild from the repository root with Node 22+.
+
+```sh
+d=$(mktemp -d)
+npm install --prefix "$d" --ignore-scripts --no-audit --no-fund --save-exact @babel/parser@7.28.5 esbuild@0.28.2
+cat > "$d/build.mjs" <<'JS'
+import {build} from 'esbuild'
+await build({stdin:{contents:'export {parse} from "@babel/parser"',resolveDir:import.meta.dirname},outfile:'skills/mergeproof/scripts/vendor/babel.mjs',minify:true,format:'esm',platform:'node',bundle:true})
+JS
+node "$d/build.mjs"
+cp "$d/node_modules/@babel/parser/LICENSE" skills/mergeproof/scripts/vendor/LICENSE-babel
+```

@@ -1,0 +1,23 @@
+{
+  "projects": 108,
+  "attempted": 2000,
+  "verifiedTrees": 1997,
+  "unsupported": 3,
+  "verdicts": {
+    "REVIEW": 1937,
+    "INCOMPLETE": 59,
+    "BLOCK": 1
+  },
+  "withConflicts": 270,
+  "withGaps": 59,
+  "withSyntaxSkips": 50,
+  "resolutionChanges": 25,
+  "rules": {
+    "package-contract": 9,
+    "migration-edit": 7,
+    "inferred-equal": 30,
+    "deleted-import": 2,
+    "committed-conflict": 1,
+    "manifest-removed": 15
+  }
+}

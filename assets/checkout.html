@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-sPHfZlgO5lnaKWkyY2uoLNGWzzQrKOcZ9+aLpb/oXeo='"><title>MergeProof · REVIEW</title>
+<style>body{font:16px/1.5 system-ui;background:#0b1920;color:#eefafa;margin:0 auto;max-width:960px;padding:4vw}header,aside{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}b{color:#62e6bd}strong{color:#ffbc86}h1{font-size:clamp(32px,6vw,66px);letter-spacing:-.05em;line-height:1.1}section,details{background:#122831;padding:20px;margin:15px 0;border-radius:12px}summary{cursor:pointer}h2{font-size:18px;margin:0 0 10px}p,td{overflow-wrap:anywhere}p{color:#bdd4d9}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.scroll{overflow:auto;max-height:480px}th,td{padding:10px;border-bottom:1px solid #2a454d}th{color:#79e6c6}td:last-child{color:#ffcc9e}code{overflow-wrap:anywhere}a{color:#84efca}input{background:#122831;color:white;padding:12px;border:1px solid #5cae99;border-radius:6px;font:inherit;max-width:90%}output{color:#79e6c6;margin-left:12px}th{position:sticky;top:0;background:#122831}section{border:1px solid #25424c}label{display:block;margin:20px 0 6px}select,button{padding:9px;color:#bbf6e1;background:#0b1920;border:1px solid #37665d;border-radius:6px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}button{margin:3px}button:hover{border-color:#62e6bd}.graph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:20px 0}.graph article{min-width:0;background:#10242c;padding:12px;border-radius:8px}</style>
+<header><b>⑂ &nbsp; MergeProof / 0.3 alpha</b><code>228bd0c212 → 33ccbaca67</code></header>
+<h1>REVIEW <strong>·</strong> 1 findings</h1>
+<aside>1 candidate paths &nbsp; / &nbsp; 0 shared paths &nbsp; / &nbsp; 0 Git conflicts</aside>
+<section><h2>Checkout · verified repair</h2><p>Cart charge 100 → 106, provider limit 108 → 102</p><p>Restore the provider limit to 108 · the combined guard now passes static analysis.</p></section>
+<label for="filter">Filter evidence by file, rule or outcome</label>
+<input type="search" id="filter" placeholder="Try checkout.ts"><output aria-live="polite"></output>
+<section><h2>Source analysis · advisory</h2><p>5 parsed versions · 0 skipped · 1 downstream modules</p><div class="scroll"><table><thead><tr><th>Guard or assertion</th><th>Base</th><th>Target</th><th>Source</th><th>Candidate</th></tr></thead><tbody><tr><td>checkout.ts:2 · charge &lt;= limit</td><td>pass</td><td>pass</td><td>pass</td><td>fail</td></tr></tbody></table></div></section>
+<section><h2>Findings across revisions</h2><div class="scroll"><table><thead><tr><th>Location</th><th>Origin</th><th>Base</th><th>Target</th><th>Source</th><th>Candidate</th><th>Suggested action</th></tr></thead><tbody><tr><td>checkout.ts</td><td>combined-only</td><td>pass</td><td>pass</td><td>pass</td><td>fail</td><td>Confirm units and reconcile the values with the guard or test.</td></tr></tbody></table></div></section>
+<section><h2>Evidence</h2><div class="scroll"><table><thead><tr><th>Rule</th><th>Location</th><th>Evidence</th></tr></thead><tbody><tr><td>source-constraint</td><td>checkout.ts:2</td><td>charge &lt;= limit violated by the combined constants</td></tr></tbody></table></div></section>
+<section><h2>Inferred rules · advisory</h2><p>0 data documents · 0 skipped or truncated. Confirm intent before promoting rules.</p><div class="scroll"><table><thead><tr><th>Relationship</th><th>Evidence</th><th>Base</th><th>Target</th><th>Source</th><th>Candidate</th></tr></thead><tbody></tbody></table></div></section>
+
+
+<section><h2>Dependencies</h2><label for="focus">Explore a module</label><select id="focus"></select><div class="graph"><article><b>Used by</b><div id="down"></div></article><article><b>Depends on</b><div id="up"></div></article></div><div id="edges"><div class="scroll"><table><thead><tr><th>Consumer</th><th>Depends on →</th><th>Provider</th></tr></thead><tbody><tr><td>checkout.ts</td><td>import</td><td>provider.ts</td></tr><tr><td>checkout.ts</td><td>import</td><td>cart.ts</td></tr></tbody></table></div></div></section>
+<details><summary>Revision evidence and changed paths</summary><div class="scroll"><table><thead><tr><th>Revision</th><th>Object</th></tr></thead><tbody><tr><td>base</td><td>bad7606aadd15062e39f221f4d639a200e346e0e</td></tr><tr><td>target</td><td>33ccbaca67b7230d9dc21b3d75a7a936317e78b3</td></tr><tr><td>source</td><td>228bd0c212890ec1d66105e0fdf3d1ba4eeeed28</td></tr><tr><td>tree</td><td>027f49230a88dfb2c7dd60cc19f2b6cbfd5aa39a</td></tr><tr><td>recorded</td><td>—</td></tr></tbody></table></div><p>provider.ts</p></details>
+<details><summary>40 outstanding manual checks</summary><div class="scroll"><table><thead><tr><th>ID</th><th>Area</th><th>Review</th></tr></thead><tbody><tr><td>01</td><td>History</td><td>Compare pinned ancestry, patch equivalents, reverted commits, missing cherry-picks and submodules. Explain exclusions.</td></tr><tr><td>02</td><td>Text conflicts</td><td>Check merge-tree, renames, deleted files, mode bits, binary assets, whitespace and generated output.</td></tr><tr><td>03</td><td>Semantic interactions</td><td>Write each parent's intent and test their conjunction, including independently edited files and config.</td></tr><tr><td>04</td><td>Lost functionality</td><td>Replay target features, routes, data and side effects affected by removals. Verify substitutes.</td></tr><tr><td>05</td><td>Business rules</td><td>Extract requirements and counterexamples from tickets, tests and decisions. Distinguish inferred assumptions.</td></tr><tr><td>06</td><td>Signatures</td><td>Trace overloads, argument order, callbacks, exports, reflection and removed symbols to all consumers.</td></tr><tr><td>07</td><td>Attributes</td><td>Compare missing, extra, renamed and nested fields in requests, persisted records and emitted responses.</td></tr><tr><td>08</td><td>Serialization</td><td>Round-trip concrete values across codecs. Include units, precision, dates, timestamps, casing and Unicode.</td></tr><tr><td>09</td><td>Nullability</td><td>Test absent, null, empty, false and zero independently through validation and storage.</td></tr><tr><td>10</td><td>Defaults and enums</td><td>Enumerate old and new literals, fallback behavior, flags and unknown values.</td></tr><tr><td>11</td><td>API contracts</td><td>Trace methods, headers, versioning, payloads, status codes, pagination and generated clients.</td></tr><tr><td>12</td><td>Cross-language contracts</td><td>Replay identical wire fixtures against actual parsers in each language and inspect unknown-field rules.</td></tr><tr><td>13</td><td>Paths</td><td>Exercise direct links, parameters, locale prefixes, renamed routes, redirects, emails and bookmarks.</td></tr><tr><td>14</td><td>Schema</td><td>Compare ORM, constraints, indexes, triggers and application queries to migrated schema.</td></tr><tr><td>15</td><td>Migrations</td><td>Compare numbering, ledger hashes, dependencies and concurrent DDL. Rehearse upgrade and replay on disposable data.</td></tr><tr><td>16</td><td>Historical data</td><td>Load pre-change records and queues. Count backfill failures, preserve IDs and examine ambiguous rows.</td></tr><tr><td>17</td><td>Integrity</td><td>Verify hashes, ownership, immutable history, deletion, money and revision identity before and after writes.</td></tr><tr><td>18</td><td>State machines</td><td>List legal transitions and terminal states. Reject stale responses, invalid transitions and resurrection.</td></tr><tr><td>19</td><td>Journeys</td><td>Follow real entry through retry, resume, completion and delivery for each persona and alternate path.</td></tr><tr><td>20</td><td>Authentication</td><td>Check sign-in, sign-out, expiry, account switching, guest conversion and session refresh.</td></tr><tr><td>21</td><td>Authorization</td><td>Trace tenant and resource ownership at every read, write, background job and download. Verify revocation.</td></tr><tr><td>22</td><td>Concurrency</td><td>Interleave two tabs, workers and late responses at read/write boundaries. Verify version checks and locks.</td></tr><tr><td>23</td><td>Idempotency</td><td>Replay accepted commands after lost replies, duplicate events and retries. Count durable effects.</td></tr><tr><td>24</td><td>Transactions</td><td>Inject failures between writes, external effects and acknowledgements. Check rollback and compensation.</td></tr><tr><td>25</td><td>Caches</td><td>Check keys, invalidation, stale pages, client storage, CDN and tenant isolation on changes.</td></tr><tr><td>26</td><td>Workers</td><td>Replay old payloads, delayed jobs, lease expiry, duplicate deliveries, retries and poison messages.</td></tr><tr><td>27</td><td>Environment</td><td>Compare required names, defaults, startup validation and build versus runtime values. Exclude secrets.</td></tr><tr><td>28</td><td>Flags</td><td>Test supported on/off combinations and mismatched server/client rollout windows.</td></tr><tr><td>29</td><td>Dependencies</td><td>Check manifests, lockfiles, runtime versions, transitive consumers, generated files and clean build.</td></tr><tr><td>30</td><td>Recovery</td><td>Map each new failure to user guidance and safe retry. Check timeout, cancellation and offline behavior.</td></tr><tr><td>31</td><td>UI</td><td>Render affected states on phone and desktop. Check layout, loading, overflow, focus and controls.</td></tr><tr><td>32</td><td>Locale and accessibility</td><td>Check locale parity, RTL, formatting, keyboard access, labels and screen reader announcements.</td></tr><tr><td>33</td><td>AI</td><td>Trace prompts through validators, citations, model selection, budgets, fallback and persisted output. Use synthetic fixtures.</td></tr><tr><td>34</td><td>Analytics</td><td>Compare event schema, attribution, deduplication, consent, historical nulls and exports with fixed denominators.</td></tr><tr><td>35</td><td>Privacy and security</td><td>Review data minimization, log redaction, consent, isolation, retention and safe failure behavior.</td></tr><tr><td>36</td><td>Performance</td><td>Compare query and call counts, latency, memory, locks and cost at representative scale against baseline.</td></tr><tr><td>37</td><td>Version skew</td><td>Exercise old tabs, clients, services, stored records and intermediate combinations in both directions.</td></tr><tr><td>38</td><td>Deployment</td><td>Order migrations, receiving services, clients and flags. Verify health signals and pause conditions.</td></tr><tr><td>39</td><td>Rollback</td><td>Rehearse compatible app rollback on upgraded data. Verify new writes survive. Document irreversible changes.</td></tr><tr><td>40</td><td>Regression gaps</td><td>Map every preserved intent to an assertion. Identify untested combinations, skipped tests and false positives.</td></tr></tbody></table></div></details>
+<p>Local simulation · No merge approval implied. Verify the combined behavior.</p><script type="module">const search=document.querySelector('#filter')
+const rows=[...document.querySelectorAll('section tbody tr')]
+search.addEventListener('input',()=>{
+ const query=search.value.toLowerCase().trim()
+ let visible=0
+ for(const row of rows){
+ row.hidden=!row.textContent.toLowerCase().includes(query)
+ if(!row.hidden)visible++
+ }
+ document.querySelector('output').textContent=visible+' of '+rows.length+' rows'
+})
+const graph=document.getElementById('focus')
+if(graph){
+ const up=new Map(),down=new Map()
+ function add(m,k,v){if(!m.has(k))m.set(k,new Set());m.get(k).add(v)}
+ for(const row of document.querySelectorAll('#edges tbody tr')){
+ const a=row.cells[0].textContent,b=row.cells[2].textContent
+ add(up,a,b);add(down,b,a)
+ }
+ const options=new Set([...down.keys(),...up.keys()])
+ for(const name of options)graph.add(new Option(name,name))
+ function render(){
+ for(const [m,id] of [[down,'down'],[up,'up']]){
+ const box=document.getElementById(id)
+ box.replaceChildren()
+ const visited=new Set([graph.value])
+ let frontier=[graph.value],depth=0
+ while(frontier.length && visited.size<101){
+ const next=[]
+ for(const name of frontier){
+ for(const other of m.get(name)||[]){
+ if(visited.has(other)||visited.size>100)continue
+ visited.add(other);next.push(other)
+ }
+ }
+ if(next.length){
+ const label=document.createElement('p')
+ label.textContent=++depth===1?'Direct':'Distance '+depth
+ box.append(label)
+ for(const name of next){
+ const button=document.createElement('button')
+ button.textContent=name
+ button.onclick=()=>{graph.value=name;render()}
+ box.append(button)
+ }
+ }
+ frontier=next
+ }
+ if(visited.size===1)box.textContent='None observed'
+ if(visited.size>=101)box.append(' Display limited to 100 nodes.')
+ }
+ }
+ graph.onchange=render
+ render()
+}</script></html>

@@ -1,0 +1,226 @@
+// Pure AST extraction. No imports or project configuration are evaluated.
+import { parse } from "./vendor/babel.mjs";
+const functions = new Set([
+  "FunctionDeclaration",
+  "FunctionExpression",
+  "ArrowFunctionExpression",
+]);
+const unwrap = (n) =>
+  [
+    "TSAsExpression",
+    "TSNonNullExpression",
+    "AwaitExpression",
+    "TSSatisfiesExpression",
+  ].includes(n?.type)
+    ? unwrap(n.expression ?? n.argument)
+    : n;
+function walk(n, fn) {
+  if (!n || typeof n !== "object" || fn(n) === false) return;
+  for (const [k, v] of Object.entries(n)) {
+    if (
+      [
+        "loc",
+        "tokens",
+        "errors",
+        "comments",
+        "extra",
+        "leadingComments",
+        "trailingComments",
+      ].includes(k)
+    )
+      continue;
+    if (Array.isArray(v)) for (const item of v) walk(item, fn);
+    else if (v?.type) walk(v, fn);
+  }
+}
+function symbol(n) {
+  n = unwrap(n);
+  if (n?.type === "Identifier") return n.name;
+  if (n?.type === "MemberExpression" && !n.computed) {
+    const parent = symbol(n.object);
+    if (parent) return parent + "." + n.property.name;
+  }
+}
+function shape(n) {
+  n = unwrap(n);
+  if (
+    n?.type !== "ObjectExpression" ||
+    n.properties.some((p) => p.computed || p.type === "SpreadElement")
+  )
+    return null;
+  return n.properties
+    .map((p) => p.key.name ?? p.key.value)
+    .filter((x) => typeof x === "string");
+}
+function contract(n) {
+  const results = [];
+  if (n.body.type === "BlockStatement")
+    walk(n.body, (x) => {
+      if (functions.has(x.type)) return false;
+      if (x.type === "ReturnStatement") results.push(shape(x.argument));
+    });
+  else results.push(shape(n.body));
+  const required = n.params.reduce(
+    (m, p, i) =>
+      p.optional || ["AssignmentPattern", "RestElement"].includes(p.type)
+        ? m
+        : i + 1,
+    0,
+  );
+  return {
+    required,
+    keys: results.length === 1 ? results[0] : null,
+    line: n.loc.start.line,
+  };
+}
+const inverse = {
+  "<": ">=",
+  ">": "<=",
+  ">=": "<",
+  "<=": ">",
+  "!==": "===",
+  "===": "!==",
+};
+export function javascript(file, source) {
+  const ts = /\.[cm]?tsx?$/.test(file);
+  const tree = parse(source, {
+    sourceType: "unambiguous",
+    attachComment: false,
+    plugins: [
+      "decorators-legacy",
+      ...(ts ? ["typescript"] : []),
+      ...(!ts || file.endsWith("x") ? ["jsx"] : []),
+    ],
+  }).program;
+  const record = () => Object.create(null);
+  const bindings = record(),
+    defs = record(),
+    values = record(),
+    aliases = record(),
+    calls = [],
+    rules = [],
+    exports = record(),
+    forward = record();
+  const callOf = (n) =>
+    unwrap(n)?.type === "CallExpression" ? unwrap(n) : null;
+  function literal(name, v) {
+    v = unwrap(v);
+    if (["NumericLiteral", "StringLiteral", "BooleanLiteral"].includes(v?.type))
+      values[name] = v.value;
+    if (v?.type === "ObjectExpression")
+      for (const p of v.properties)
+        if (!p.computed && p.key?.name)
+          literal(name + "." + p.key.name, p.value);
+  }
+  for (const stmt of tree.body) {
+    const n = stmt.declaration ?? stmt;
+    if (n.type === "ImportDeclaration" && n.importKind !== "type") {
+      for (const spec of n.specifiers)
+        if (spec.importKind !== "type")
+          bindings[spec.local.name] = [
+            n.source.value,
+            spec.imported?.name ??
+              (spec.type === "ImportNamespaceSpecifier" ? "*" : "default"),
+          ];
+    }
+    if (stmt.type === "ExportNamedDeclaration")
+      for (const spec of stmt.specifiers ?? []) {
+        if (stmt.source)
+          forward[spec.exported.name] = [stmt.source.value, spec.local?.name];
+        else exports[spec.exported.name] = spec.local?.name;
+      }
+    const expose = (name) => {
+      if (stmt.type === "ExportNamedDeclaration") exports[name] = name;
+      if (stmt.type === "ExportDefaultDeclaration") exports.default = name;
+    };
+    if (n.type === "FunctionDeclaration") {
+      const key = n.id?.name ?? "default";
+      defs[key] = contract(n);
+      expose(key);
+    }
+    if (n.type === "VariableDeclaration")
+      for (const d of n.declarations) {
+        const key = d.id.name,
+          v = unwrap(d.init);
+        if (key) {
+          if (functions.has(v?.type)) defs[key] = contract(v);
+          if (n.kind === "const") literal(key, v);
+          expose(key);
+        }
+        if (
+          symbol(v?.callee) === "require" &&
+          v.arguments[0]?.type === "StringLiteral"
+        ) {
+          const mod = v.arguments[0].value;
+          if (key) bindings[key] = [mod, "*"];
+          for (const p of d.id.properties ?? [])
+            if (p.value?.name) bindings[p.value.name] = [mod, p.key.name];
+        }
+      }
+    if (stmt.type === "ExportDefaultDeclaration" && n.type === "Identifier")
+      exports.default = n.name;
+    const assign = n.expression;
+    if (assign?.type === "AssignmentExpression") {
+      const key = symbol(assign.left);
+      if (
+        key === "module.exports" &&
+        assign.right.type === "ObjectExpression"
+      ) {
+        for (const prop of assign.right.properties)
+          if (prop.value?.type === "Identifier")
+            exports[prop.key.name] = prop.value.name;
+      } else if (
+        key?.startsWith("exports.") ||
+        key?.startsWith("module.exports.")
+      ) {
+        const name = key.split(".").at(-1);
+        if (functions.has(assign.right.type))
+          defs[name] = contract(assign.right);
+        exports[name] = assign.right.name ?? name;
+      }
+    }
+  }
+  function addCall(call, member, line) {
+    const name = symbol(call.callee);
+    if (!name || call.arguments.some((x) => x.type === "SpreadElement")) return;
+    calls.push({ name, argc: call.arguments.length, member, line });
+  }
+  function rule(n, negate, kind) {
+    if (n?.type !== "BinaryExpression" || !Object.hasOwn(inverse, n.operator))
+      return;
+    const left = symbol(n.left),
+      right = symbol(n.right);
+    if (!left || !right) return;
+    rules.push({
+      left,
+      right,
+      op: negate ? inverse[n.operator] : n.operator,
+      kind,
+      line: n.loc.start.line,
+    });
+  }
+  walk(tree, (n) => {
+    const line = n.loc?.start.line;
+    if (
+      n.type === "IfStatement" &&
+      (n.consequent.type === "ThrowStatement" ||
+        n.consequent.body?.[0]?.type === "ThrowStatement")
+    )
+      rule(n.test, true, "guard");
+    if (n.type === "CallExpression") {
+      if (["assert", "assert.ok"].includes(symbol(n.callee)))
+        rule(n.arguments[0], false, "assertion");
+      addCall(n, null, line);
+    }
+    if (n.type === "VariableDeclarator" && callOf(n.init)) {
+      if (n.id.name) aliases[n.id.name] = callOf(n.init);
+      for (const p of n.id.properties ?? [])
+        if (p.key?.name) addCall(callOf(n.init), p.key.name, line);
+    }
+    if (n.type === "MemberExpression" && !n.computed) {
+      const call = callOf(n.object) ?? aliases[symbol(n.object)];
+      if (call) addCall(call, n.property.name, line);
+    }
+  });
+  return { bindings, defs, exports, forward, calls, values, rules };
+}

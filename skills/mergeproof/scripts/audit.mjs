@@ -5,10 +5,11 @@ import path from "node:path";
 import { snapshots } from "./objects.mjs";
 import { discoverRules } from "./discover.mjs";
 import { runtime } from "./runtime.mjs";
+import { semantics } from "./semantic.mjs";
 import { analyze } from "./rules.mjs";
 
 const list = (text) => text.split("\0").filter(Boolean);
-function runner(cwd, env) {
+function gitRunner(cwd, env) {
   return (...args) =>
     execFileSync(
       "git",
@@ -25,9 +26,18 @@ function runner(cwd, env) {
 export function audit(
   source,
   target,
-  { cwd = process.cwd(), deep = false, actual, discover = false, check } = {},
+  {
+    cwd = process.cwd(),
+    deep = false,
+    actual,
+    discover = false,
+    check,
+    repeat,
+    runner,
+    image,
+  } = {},
 ) {
-  const local = runner(cwd, {
+  const local = gitRunner(cwd, {
     ...process.env,
     GIT_OPTIONAL_LOCKS: "0",
     GIT_NO_LAZY_FETCH: "1",
@@ -67,7 +77,7 @@ export function audit(
       GIT_NO_LAZY_FETCH: "1",
       GIT_ALTERNATE_OBJECT_DIRECTORIES: objects,
     });
-    const git = runner(temp, env);
+    const git = gitRunner(temp, env);
     git(
       "init",
       "--bare",
@@ -84,7 +94,7 @@ export function audit(
       right = changes(base, b),
       set = new Set(left);
     const report = {
-      version: "0.2.0",
+      version: "0.3.0-alpha.1",
       source: b,
       target: a,
       base,
@@ -133,7 +143,9 @@ export function audit(
             .split("\n")
             .slice(1),
         );
-      if (check !== undefined) runtime(report, store, check);
+      if (deep || discover) semantics(report, store);
+      if (check !== undefined)
+        runtime(report, store, check, { repeat, runner, image });
       report.changes = report.changes.sort();
     }
     report.verdict = !report.tree

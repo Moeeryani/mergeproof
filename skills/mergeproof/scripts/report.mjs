@@ -1,3 +1,60 @@
+import { createHash } from "node:crypto";
+const script = `const search=document.querySelector('#filter')
+const rows=[...document.querySelectorAll('section tbody tr')]
+search.addEventListener('input',()=>{
+ const query=search.value.toLowerCase().trim()
+ let visible=0
+ for(const row of rows){
+ row.hidden=!row.textContent.toLowerCase().includes(query)
+ if(!row.hidden)visible++
+ }
+ document.querySelector('output').textContent=visible+' of '+rows.length+' rows'
+})
+const graph=document.getElementById('focus')
+if(graph){
+ const up=new Map(),down=new Map()
+ function add(m,k,v){if(!m.has(k))m.set(k,new Set());m.get(k).add(v)}
+ for(const row of document.querySelectorAll('#edges tbody tr')){
+ const a=row.cells[0].textContent,b=row.cells[2].textContent
+ add(up,a,b);add(down,b,a)
+ }
+ const options=new Set([...down.keys(),...up.keys()])
+ for(const name of options)graph.add(new Option(name,name))
+ function render(){
+ for(const [m,id] of [[down,'down'],[up,'up']]){
+ const box=document.getElementById(id)
+ box.replaceChildren()
+ const visited=new Set([graph.value])
+ let frontier=[graph.value],depth=0
+ while(frontier.length && visited.size<101){
+ const next=[]
+ for(const name of frontier){
+ for(const other of m.get(name)||[]){
+ if(visited.has(other)||visited.size>100)continue
+ visited.add(other);next.push(other)
+ }
+ }
+ if(next.length){
+ const label=document.createElement('p')
+ label.textContent=++depth===1?'Direct':'Distance '+depth
+ box.append(label)
+ for(const name of next){
+ const button=document.createElement('button')
+ button.textContent=name
+ button.onclick=()=>{graph.value=name;render()}
+ box.append(button)
+ }
+ }
+ frontier=next
+ }
+ if(visited.size===1)box.textContent='None observed'
+ if(visited.size>=101)box.append(' Display limited to 100 nodes.')
+ }
+ }
+ graph.onchange=render
+ render()
+}`;
+const hash = createHash("sha256").update(script).digest("base64");
 const esc = (x) =>
   String(x)
     .replaceAll("&", "&amp;")
@@ -21,6 +78,23 @@ export function summary(r, contracts) {
       " Git conflicts · " +
       r.findings.length +
       " total findings",
+    ...(r.demo
+      ? [
+          r.demo.scenario,
+          r.demo.repair + " · repair verified by static analysis",
+        ]
+      : []),
+    ...(r.semantic
+      ? [
+          "Source analysis · " +
+            r.semantic.parsed +
+            " parsed · " +
+            r.semantic.skipped +
+            " skipped · " +
+            r.semantic.impacted.length +
+            " downstream modules",
+        ]
+      : []),
     ...(r.discovery
       ? [
           "Discovery · " +
@@ -45,7 +119,10 @@ export function summary(r, contracts) {
       : []),
     ...(r.runtime
       ? [
-          "Node test · " +
+          (r.runtime.runner ?? "node") +
+            " test · " +
+            r.runtime.classification +
+            " · " +
             r.runtime.test +
             " · " +
             JSON.stringify(r.runtime.states),
@@ -61,7 +138,8 @@ export function summary(r, contracts) {
         x.file +
         (x.line ? ":" + x.line : "") +
         "  " +
-        x.message,
+        x.message +
+        (x.origin ? " [" + x.origin + "]" : ""),
     ),
     ...r.gaps.map((g) => "Gap: " + g),
     "Review the remaining 40 behavioral checks before deciding.",
@@ -82,11 +160,77 @@ export function html(r) {
   const section = (name, body) =>
     "<section><h2>" + name + "</h2>" + body + "</section>";
   const list = (arr) => arr.map((x) => "<p>" + esc(x) + "</p>").join("");
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>MergeProof · ${esc(r.verdict)}</title>
-<style>body{font:16px/1.5 system-ui;background:#0b1920;color:#eefafa;margin:0 auto;max-width:960px;padding:4vw}header,aside{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}b{color:#62e6bd}strong{color:#ffbc86}h1{font-size:clamp(32px,6vw,66px);letter-spacing:-.05em;line-height:1.1}section,details{background:#122831;padding:20px;margin:15px 0;border-radius:12px}summary{cursor:pointer}h2{font-size:18px;margin:0 0 10px}p,td{overflow-wrap:anywhere}p{color:#bdd4d9}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.scroll{overflow:auto;max-height:480px}th,td{padding:10px;border-bottom:1px solid #2a454d}th{color:#79e6c6}td:last-child{color:#ffcc9e}code{overflow-wrap:anywhere}a{color:#84efca}</style>
-<header><b>⑂ &nbsp; MergeProof / 0.2</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${hash}'"><title>MergeProof · ${esc(r.verdict)}</title>
+<style>body{font:16px/1.5 system-ui;background:#0b1920;color:#eefafa;margin:0 auto;max-width:960px;padding:4vw}header,aside{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}b{color:#62e6bd}strong{color:#ffbc86}h1{font-size:clamp(32px,6vw,66px);letter-spacing:-.05em;line-height:1.1}section,details{background:#122831;padding:20px;margin:15px 0;border-radius:12px}summary{cursor:pointer}h2{font-size:18px;margin:0 0 10px}p,td{overflow-wrap:anywhere}p{color:#bdd4d9}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.scroll{overflow:auto;max-height:480px}th,td{padding:10px;border-bottom:1px solid #2a454d}th{color:#79e6c6}td:last-child{color:#ffcc9e}code{overflow-wrap:anywhere}a{color:#84efca}input{background:#122831;color:white;padding:12px;border:1px solid #5cae99;border-radius:6px;font:inherit;max-width:90%}output{color:#79e6c6;margin-left:12px}th{position:sticky;top:0;background:#122831}section{border:1px solid #25424c}label{display:block;margin:20px 0 6px}select,button{padding:9px;color:#bbf6e1;background:#0b1920;border:1px solid #37665d;border-radius:6px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}button{margin:3px}button:hover{border-color:#62e6bd}.graph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:20px 0}.graph article{min-width:0;background:#10242c;padding:12px;border-radius:8px}</style>
+<header><b>⑂ &nbsp; MergeProof / 0.3 alpha</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
 <h1>${esc(r.verdict)} <strong>·</strong> ${r.findings.length} findings</h1>
 <aside>${r.changes.length} candidate paths &nbsp; / &nbsp; ${r.overlap.length} shared paths &nbsp; / &nbsp; ${r.conflicts.length} Git conflicts</aside>
+${r.demo ? section("Checkout · verified repair", list([r.demo.scenario, r.demo.repair + " · the combined guard now passes static analysis."])) : ""}
+<label for="filter">Filter evidence by file, rule or outcome</label>
+<input type="search" id="filter" placeholder="Try checkout.ts"><output aria-live="polite"></output>
+${
+  r.semantic
+    ? section(
+        "Source analysis · advisory",
+        list([
+          r.semantic.parsed +
+            " parsed versions · " +
+            r.semantic.skipped +
+            " skipped · " +
+            r.semantic.impacted.length +
+            " downstream modules",
+          ...(r.semantic.rules.length >= 200
+            ? ["Showing up to 200 rules."]
+            : []),
+        ]) +
+          (r.semantic.rules.length
+            ? table(
+                ["Guard or assertion", "Base", "Target", "Source", "Candidate"],
+                r.semantic.rules.map((x) => [
+                  x.file +
+                    ":" +
+                    x.line +
+                    " · " +
+                    x.left +
+                    " " +
+                    x.op +
+                    " " +
+                    x.right,
+                  ...Object.values(x.states),
+                ]),
+              )
+            : ""),
+      )
+    : ""
+}
+${
+  r.findings.some((x) => x.states)
+    ? section(
+        "Findings across revisions",
+        table(
+          [
+            "Location",
+            "Origin",
+            "Base",
+            "Target",
+            "Source",
+            "Candidate",
+            "Suggested action",
+          ],
+          r.findings
+            .filter((x) => x.states)
+            .map((x) => [
+              x.file,
+              x.origin ?? x.rule,
+              ...["base", "target", "source", "candidate"].map(
+                (k) => x.states[k] ?? "—",
+              ),
+              x.remedy ?? x.message,
+            ]),
+        ),
+      )
+    : ""
+}
 ${section(
   "Evidence",
   list([...r.conflicts, ...r.gaps]) +
@@ -137,7 +281,7 @@ ${
       )
     : ""
 }
-${r.runtime ? section("Isolated Node test", table(["Test", "Target", "Source", "Candidate"], [[r.runtime.test, ...Object.values(r.runtime.states)]])) : ""}
+${r.runtime ? section("Isolated test · " + esc(r.runtime.classification), table(["Test", "Base", "Target", "Source", "Candidate"], [[r.runtime.test, ...Object.values(r.runtime.states)]])) : ""}
 ${
   r.probes
     ? section(
@@ -153,10 +297,12 @@ ${
   r.edges.length
     ? section(
         "Dependencies",
-        table(
-          ["From", "Relationship", "To"],
-          r.edges.map((e) => [e.from, e.kind, e.to]),
-        ),
+        '<label for="focus">Explore a module</label><select id="focus"></select><div class="graph"><article><b>Used by</b><div id="down"></div></article><article><b>Depends on</b><div id="up"></div></article></div><div id="edges">' +
+          table(
+            ["Consumer", "Depends on →", "Provider"],
+            r.edges.map((e) => [e.from, e.kind, e.to]),
+          ) +
+          "</div>",
       )
     : ""
 }
@@ -173,7 +319,7 @@ ${
     ["ID", "Area", "Review"],
     r.checks.map((c) => [c.id, c.title, c.action]),
   )}</details>
-<p>Local simulation · No merge approval implied. Verify the combined behavior.</p></html>`;
+<p>Local simulation · No merge approval implied. Verify the combined behavior.</p><script type="module">${script}</script></html>`;
 }
 
 // The output is local. Escape fields before use in workflow command syntax.
