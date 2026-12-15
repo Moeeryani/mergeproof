@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MergeProof | Try a clean merge</title>
+    <link rel="icon" href="mark.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #091819;
+        color: #f1f6ec;
+        font: 17px/1.5 system-ui;
+      }
+      main {
+        max-width: 1240px;
+        margin: auto;
+        padding: 32px 5%;
+      }
+      header,
+      footer,
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      header {
+        padding-bottom: 25px;
+        border-bottom: 1px solid #2d4240;
+      }
+      a {
+        color: #bcf98a;
+        text-decoration: none;
+      }
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 22px;
+        letter-spacing: -1px;
+      }
+      header img {
+        width: 36px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.12fr 1fr;
+        gap: 6%;
+        align-items: center;
+        padding: 68px 0;
+      }
+      h1 {
+        font-size: clamp(44px, 5vw, 72px);
+        line-height: 1.04;
+        letter-spacing: -0.062em;
+        margin: 18px 0 24px;
+      }
+      h1 span {
+        color: #bcf98a;
+      }
+      p {
+        color: #adc2bc;
+        max-width: 46ch;
+      }
+      small,
+      .tag {
+        font: 600 12px monospace;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #9db9af;
+      }
+      code {
+        font: 15px monospace;
+        color: #bcf98a;
+        overflow-wrap: anywhere;
+      }
+      .panel {
+        background: #112929;
+        border: 1px solid #34514c;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 22px 65px #0003;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 24px;
+      }
+      .card {
+        border: 1px solid #344e4b;
+        border-radius: 12px;
+        padding: 16px;
+        background: #173231;
+      }
+      .card b {
+        display: block;
+        color: #bcf98a;
+        font: 600 13px monospace;
+      }
+      .card div {
+        margin-top: 12px;
+        font: 16px monospace;
+      }
+      .result {
+        border-radius: 12px;
+        background: #442d27;
+        color: #ffb48e;
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .good {
+        color: #bcf98a;
+        background: #243d2d;
+      }
+      input {
+        width: 100%;
+        accent-color: #bcf98a;
+      }
+      button {
+        background: #bcf98a;
+        border: 0;
+        color: #0b2221;
+        font-weight: 700;
+        cursor: pointer;
+        border-radius: 8px;
+        padding: 11px 17px;
+      }
+      footer {
+        border-top: 1px solid #2d4240;
+        padding: 26px 0;
+        flex-wrap: wrap;
+      }
+      svg {
+        display: block;
+        margin: auto;
+      }
+      .install {
+        background: #102524;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 28px;
+      }
+      output {
+        font: bold 18px monospace;
+      }
+      @media (max-width: 780px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding: 30px 0;
+          gap: 32px;
+        }
+        .panel {
+          padding: 15px;
+        }
+        .card {
+          padding: 10px;
+        }
+        .card div {
+          font-size: 14px;
+        }
+        header b {
+          font-size: 18px;
+        }
+        .install {
+          padding: 10px;
+        }
+        code {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b><img alt="" src="mark.svg" />MergeProof</b
+        ><a href="https://github.com/Moeeryani/mergeproof">GitHub</a>
+      </header>
+      <div class="hero">
+        <section>
+          <small>Git merge audit &nbsp; / &nbsp; v0.1.0</small>
+          <h1>Git merged it.<br /><span>Will it work?</span></h1>
+          <p>
+            One branch raises a charge. Another lowers the limit. Each passes on
+            its own. Slide the limit to see what breaks when they meet.
+          </p>
+          <div class="install">
+            <code>npx skills add Moeeryani/mergeproof</code>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="line">
+            <small>01 &nbsp; Checkout</small><code>0 Git conflicts</code>
+          </div>
+          <div class="pair">
+            <div class="card">
+              <b>MAIN · PASS</b>
+              <div>106 ≤ 108</div>
+            </div>
+            <div class="card">
+              <b>FEATURE · PASS</b>
+              <div>100 ≤ <span id="feature">102</span></div>
+            </div>
+          </div>
+          <svg width="80%" height="62" viewBox="0 0 320 62" aria-hidden="true">
+            <path
+              d="M60 0v10q0 20 24 20h52q24 0 24 20v12M260 0v10q0 20-24 20h-52q-24 0-24 20v12"
+              fill="none"
+              stroke="#739e8c"
+              stroke-width="2"
+            />
+          </svg>
+          <div class="result line" aria-live="polite">
+            <b id="status">BLOCK</b><output id="combined">106 &gt; 102</output>
+          </div>
+          <div class="line">
+            <label for="limit">Feature limit</label
+            ><output id="amount">102</output>
+          </div>
+          <input type="range" id="limit" min="100" max="110" value="102" />
+          <div class="line">
+            <small>Declared rule</small><button id="reset">Raise limit</button>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <code>charge ≤ limit</code
+        ><a
+          href="https://github.com/Moeeryani/mergeproof/blob/main/benchmark/README.md"
+          >Explore 100 synthetic cases →</a
+        >
+      </footer>
+    </main>
+    <script>
+      const get = (id) => document.getElementById(id),
+        slider = get("limit");
+      function sync() {
+        const value = Number(slider.value),
+          ok = value >= 106;
+        get("amount").textContent = get("feature").textContent = value;
+        get("combined").textContent = "106 " + (ok ? "≤" : ">") + " " + value;
+        get("status").textContent = ok ? "RULE PASSES" : "BLOCK";
+        document.querySelector(".result").classList.toggle("good", ok);
+        get("reset").textContent = ok ? "Reset" : "Raise limit";
+      }
+      slider.oninput = sync;
+      get("reset").onclick = () => {
+        slider.value = slider.value >= 106 ? 102 : 108;
+        sync();
+      };
+      sync();
+    </script>
+  </body>
+</html>
