@@ -183,7 +183,7 @@
       </header>
       <div class="hero">
         <section>
-          <small>Git merge audit &nbsp; / &nbsp; v0.1.0</small>
+          <small>Git merge audit &nbsp; / &nbsp; v0.2.0</small>
           <h1>Git merged it.<br /><span>Will it work?</span></h1>
           <p>
             One branch raises a charge. Another lowers the limit. Each passes on
@@ -216,7 +216,7 @@
             />
           </svg>
           <div class="result line" aria-live="polite">
-            <b id="status">BLOCK</b><output id="combined">106 &gt; 102</output>
+            <b id="status">REVIEW</b><output id="combined">106 &gt; 102</output>
           </div>
           <div class="line">
             <label for="limit">Feature limit</label
@@ -224,7 +224,14 @@
           </div>
           <input type="range" id="limit" min="100" max="110" value="102" />
           <div class="line">
-            <small>Declared rule</small><button id="reset">Raise limit</button>
+            <label
+              ><input
+                id="policy"
+                type="checkbox"
+                style="width: auto; vertical-align: middle; margin: 0"
+              />
+              Declared rule</label
+            ><button id="reset">Raise limit</button>
           </div>
         </section>
       </div>
@@ -232,7 +239,7 @@
         <code>charge ≤ limit</code
         ><a
           href="https://github.com/Moeeryani/mergeproof/blob/main/benchmark/README.md"
-          >Explore 100 synthetic cases →</a
+          >Explore benchmarks →</a
         >
       </footer>
     </main>
@@ -244,10 +251,15 @@
           ok = value >= 106;
         get("amount").textContent = get("feature").textContent = value;
         get("combined").textContent = "106 " + (ok ? "≤" : ">") + " " + value;
-        get("status").textContent = ok ? "RULE PASSES" : "BLOCK";
+        get("status").textContent = ok
+          ? "RULE PASSES"
+          : get("policy").checked
+            ? "BLOCK"
+            : "REVIEW";
         document.querySelector(".result").classList.toggle("good", ok);
         get("reset").textContent = ok ? "Reset" : "Raise limit";
       }
+      get("policy").onchange = sync;
       slider.oninput = sync;
       get("reset").onclick = () => {
         slider.value = slider.value >= 106 ? 102 : 108;

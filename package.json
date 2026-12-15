@@ -1,6 +1,6 @@
 {
   "name": "@moeeryani/mergeproof",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Review the combined behavior of two Git branches, including clean merges.",
   "license": "MIT",
   "type": "module",
@@ -15,12 +15,17 @@
     "README.md",
     "README.ar.md",
     "LICENSE",
-    "docs/contracts.md"
+    "docs/contracts.md",
+    "docs/discovery.md",
+    "docs/runtime.md"
   ],
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "benchmark": "node benchmark/run.mjs",
-    "demo": "node benchmark/demo.mjs"
+    "demo": "node benchmark/demo.mjs",
+    "demo:discover": "node benchmark/discovery-demo.mjs",
+    "benchmark:public": "node benchmark/public.mjs",
+    "benchmark:storefront": "node benchmark/storefront.mjs"
   },
   "repository": "github:Moeeryani/mergeproof",
   "keywords": [

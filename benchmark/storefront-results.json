@@ -1,0 +1,127 @@
+{
+  "project": "Shopify/dawn",
+  "tip": "ff017e5e8e628baecea4dd43fc94b6c1116fee3e",
+  "file": "config/settings_schema.json",
+  "cases": [
+    {
+      "id": "logo_width",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "logo_width",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    },
+    {
+      "id": "page_width",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "page_width",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    },
+    {
+      "id": "buttons_border_opacity",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "buttons_border_opacity",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    },
+    {
+      "id": "buttons_shadow_horizontal_offset",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "buttons_shadow_horizontal_offset",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    },
+    {
+      "id": "buttons_shadow_vertical_offset",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "buttons_shadow_vertical_offset",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    },
+    {
+      "id": "variant_pills_border_opacity",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "variant_pills_border_opacity",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    },
+    {
+      "id": "variant_pills_radius",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "variant_pills_radius",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    },
+    {
+      "id": "variant_pills_shadow_horizontal_offset",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "variant_pills_shadow_horizontal_offset",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    },
+    {
+      "id": "variant_pills_shadow_vertical_offset",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "variant_pills_shadow_vertical_offset",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    },
+    {
+      "id": "inputs_border_opacity",
+      "safe": false,
+      "found": true,
+      "warnings": 1
+    },
+    {
+      "id": "inputs_border_opacity",
+      "safe": true,
+      "found": false,
+      "warnings": 0
+    }
+  ]
+}

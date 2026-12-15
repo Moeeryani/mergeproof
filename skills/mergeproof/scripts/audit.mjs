@@ -2,6 +2,9 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { snapshots } from "./objects.mjs";
+import { discoverRules } from "./discover.mjs";
+import { runtime } from "./runtime.mjs";
 import { analyze } from "./rules.mjs";
 
 const list = (text) => text.split("\0").filter(Boolean);
@@ -22,7 +25,7 @@ function runner(cwd, env) {
 export function audit(
   source,
   target,
-  { cwd = process.cwd(), deep = false, actual } = {},
+  { cwd = process.cwd(), deep = false, actual, discover = false, check } = {},
 ) {
   const local = runner(cwd, {
     ...process.env,
@@ -50,11 +53,9 @@ export function audit(
   if (objects.includes(path.delimiter))
     throw Error("Unsupported object directory separator");
   const format = local("rev-parse", "--show-object-format").trim();
-  const dirty = !!local(
-    "status",
-    "--porcelain",
-    "--ignore-submodules=all",
-  ).trim();
+  const dirty =
+    local("rev-parse", "--is-bare-repository").trim() !== "true" &&
+    !!local("status", "--porcelain", "--ignore-submodules=all").trim();
   const temp = mkdtempSync(path.join(tmpdir(), "mergeproof-"));
   try {
     const env = { ...process.env };
@@ -83,7 +84,7 @@ export function audit(
       right = changes(base, b),
       set = new Set(left);
     const report = {
-      version: "0.1.0",
+      version: "0.2.0",
       source: b,
       target: a,
       base,
@@ -123,29 +124,16 @@ export function audit(
     }
     if (report.tree) {
       report.changes = changes(a, report.tree);
-      const cache = new Map(),
-        trees = new Map();
-      const files = (ref) => {
-        if (!trees.has(ref))
-          trees.set(
-            ref,
-            new Set(list(git("ls-tree", "-r", "--name-only", "-z", ref))),
-          );
-        return trees.get(ref);
-      };
-      let bytes = 0;
-      const read = (ref, file) => {
-        if (!files(ref).has(file)) return undefined;
-        const key = ref + ":" + file;
-        if (!cache.has(key)) {
-          const size = Number(git("cat-file", "-s", key));
-          if (!Number.isFinite(size) || size > 2e6 || (bytes += size) > 32e6)
-            throw Error("Inspection budget exceeded at " + file);
-          cache.set(key, git("cat-file", "blob", key));
-        }
-        return cache.get(key);
-      };
-      analyze(report, files, read);
+      const store = snapshots(git, temp, env, report);
+      analyze(report, store.files, store.read);
+      if (deep || discover)
+        discoverRules(report, store, () =>
+          git("rev-list", "--first-parent", "--max-count=9", base)
+            .trim()
+            .split("\n")
+            .slice(1),
+        );
+      if (check !== undefined) runtime(report, store, check);
       report.changes = report.changes.sort();
     }
     report.verdict = !report.tree

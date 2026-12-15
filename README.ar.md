@@ -6,6 +6,16 @@
 
 تقارن الأداة القاعدة التي تحددها في أربعة مواضع، وهي نقطة التفرع والفرع المستهدف والفرع الوارد ونتيجة الدمج المتوقعة. يمكنك [تجربة المثال](docs/contracts.md) محليًا.
 
+## تجربة الإصدار 0.2.0 قيد التطوير
+
+يكتشف الفحص العميق علاقات محتملة بين الحقول ويستفيد من سجل Git عندما تتغير قيمتان معًا عبر عدة مراجعات. يبقى الاقتراح للمراجعة إلى أن تعتمد القاعدة. الإصدار المستقر على npm هو 0.1.0.
+
+```sh
+mergeproof audit feature main --discover --suggest candidates.json --html evidence.html
+```
+
+راجع [منهجية الاكتشاف](docs/discovery.md) و[التجارب على مستودعات عامة](benchmark/PUBLIC.md). يتيح الخيار `--check` تشغيل اختبار محدد داخل Docker بعد مراجعة الشيفرة والموافقة على تنفيذها.
+
 ## التثبيت والتجربة
 
 تحتاج إلى Node.js 20 أو أحدث وGit 2.38 أو أحدث.
@@ -20,9 +30,9 @@ mergeproof --version
 لتجربة مثال الدفع في مستودع مؤقت، نزّل الإصدار وشغّل المثال.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch feature/v0.2.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
-npm run demo
+npm run demo:discover
 ```
 
 داخل مستودع مشروعك، حدّث الفروع أولًا ثم ضع الفرع الوارد قبل الفرع المستهدف.
@@ -36,7 +46,7 @@ mergeproof audit feature main --deep --html report.html --output report.json
 ## تثبيت المهارة
 
 ```sh
-npx skills add Moeeryani/mergeproof --skill mergeproof
+npx skills add . --skill mergeproof
 ```
 
 اختر المساعد ونطاق التثبيت، ثم جرّب الطلب التالي.
@@ -46,7 +56,7 @@ npx skills add Moeeryani/mergeproof --skill mergeproof
 ## قراءة النتيجة
 
 - **0 REVIEW** راجع التحذيرات والفحوص المتبقية قبل اتخاذ القرار.
-- **1 BLOCK** فشلت قاعدة كانت ناجحة في الفرع المستهدف.
+- **1 BLOCK** فشل فحص حاسم مثل قاعدة معتمدة أو اختبار، أو ظهرت علامات تعارض متبقية.
 - **2 CONFLICT** يحتاج Git إلى حل تعارض.
 - **3 INCOMPLETE** تعذّر إكمال الفحص أو حدث خطأ.
 

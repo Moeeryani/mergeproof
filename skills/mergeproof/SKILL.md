@@ -15,6 +15,12 @@ Set SKILL to this directory and TMP to a fresh directory outside the project. In
 
 Exit 1 means a rule broke, 2 means conflicts, 3 indicates incomplete evidence or an error. Exit 0 still requires judgment. The helper simulates default Git behavior in an isolated object store. Custom drivers and strategy options require separate validation. Without the helper inspect the merge base, both diffs and candidate using available native tools and record gaps.
 
+## Evaluate discovered rules
+
+Deep mode includes automatic discovery. Read discovery.suggestions, states, status, reason and historical evidence when present. Recheck array identities, units, ownership and whether an apparent relationship is intentional. Keep incoming violations separate from combined-only failures. A consistent suggestion does not prove a guarantee. Use --suggest with a fresh path under TMP to export a review draft. Never silently add inferred rules to a project policy. Check skipped documents and unresolved references. Use --annotations only for local review unless the user requests external publication.
+
+When the user explicitly authorizes running the specific project test, inspect the committed test, imported code, tracked data, local Docker context and pinned image in scripts/runtime.mjs first. Only then consider --check path/to/test.cjs. This sends regular tracked files into disposable containers. Never use a remote Docker context for private data. Compare runtime.states and rerun any suspected flaky result. Otherwise keep the audit static and list outstanding checks.
+
 ## Choose depth
 
 - Quick prioritizes high-impact interactions. List deferred checks.

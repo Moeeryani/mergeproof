@@ -1,7 +1,8 @@
+import { apiFile, schemaReader } from "./schema.mjs";
 import { posix as path } from "node:path";
 import { isDeepStrictEqual as equal } from "node:util";
 
-function lookup(obj, pointer) {
+export function lookup(obj, pointer) {
   if (pointer === "") return obj;
   if (typeof pointer !== "string" || !pointer.startsWith("/"))
     throw Error("Expected JSON pointer");
@@ -12,7 +13,7 @@ function lookup(obj, pointer) {
   }
   return obj;
 }
-const ops = {
+export const ops = {
   equal,
   subset: (l, r) =>
     Array.isArray(l) &&
@@ -134,7 +135,42 @@ export function analyze(r, files, read) {
         );
     }
   }
-  for (const f of changes) {
+  const inspect = [...changes].filter(
+    (f) =>
+      files(t).has(f) &&
+      /\.(?:[cm]?[jt]sx?|json|ya?ml|go|rs|py|rb|php|java|sql|css|html)$/.test(
+        f,
+      ),
+  );
+  if (inspect.length > 500)
+    r.gaps.push("Conflict marker scan limited to 500 changed files.");
+  read.preload(t, inspect.slice(0, 500));
+  for (const f of inspect.slice(0, 500)) {
+    const text = read.optional(t, f);
+    if (!text) continue;
+    const start = text.search(/^<{7} /m);
+    if (
+      start >= 0 &&
+      /^={7}\r?$/m.test(text.slice(start)) &&
+      /^>{7} /m.test(text.slice(start))
+    )
+      finding(
+        "break",
+        "committed-conflict",
+        f,
+        "Unresolved Git markers in candidate",
+        { line: text.slice(0, start).split("\n").length },
+      );
+  }
+  const schema = schemaReader(r, read);
+  const manifests = new Set(changes);
+  if ([...changes].some((f) => /\.(json|ya?ml)$/i.test(f))) {
+    const roots = [...files(a)].filter((f) => apiFile.test(f));
+    if (roots.length > 40)
+      r.gaps.push("Reference scan limited to 40 additional OpenAPI roots.");
+    for (const f of roots.slice(0, 40)) manifests.add(f);
+  }
+  for (const f of manifests) {
     if (/(^|\/)migrations?\/.*\.sql$/.test(f) && !files(t).has(f))
       finding(
         "review",
@@ -142,11 +178,7 @@ export function analyze(r, files, read) {
         f,
         "Migration removed. Verify applied history.",
       );
-    if (
-      !/(^|\/)(openapi|swagger)([.-].*)?\.json$/i.test(f) &&
-      !/(^|\/)package\.json$/.test(f)
-    )
-      continue;
+    if (!apiFile.test(f) && !/(^|\/)package\.json$/.test(f)) continue;
     if (!files(a).has(f)) continue;
     if (!files(t).has(f)) {
       finding(
@@ -157,9 +189,24 @@ export function analyze(r, files, read) {
       );
       continue;
     }
-    const old = json(a, f),
-      next = json(t, f);
-    if (f.endsWith("package.json")) {
+    if (path.basename(f) === "package.json") {
+      let old, next;
+      try {
+        next = json(t, f);
+      } catch {
+        r.gaps.push("Invalid candidate manifest in " + f);
+        continue;
+      }
+      try {
+        old = json(a, f);
+      } catch {
+        r.gaps.push("Invalid target manifest in " + f);
+        continue;
+      }
+      if (!next || !old) {
+        r.gaps.push("Expected a manifest object in " + f);
+        continue;
+      }
       for (const k of [
         "engines",
         "exports",
@@ -171,6 +218,9 @@ export function analyze(r, files, read) {
           finding("review", "package-contract", f, "Check consumers of " + k);
       continue;
     }
+    const old = schema(a, f),
+      next = schema(t, f);
+    if (!old || !next) continue;
     function compare(s, n, name, depth = 0) {
       if (depth > 25) {
         r.gaps.push("Schema nesting limit in " + f);
@@ -183,6 +233,13 @@ export function analyze(r, files, read) {
       if (!s) return;
       for (const k of [
         "type",
+        "minimum",
+        "maximum",
+        "minLength",
+        "maxLength",
+        "pattern",
+        "format",
+        "default",
         "nullable",
         "enum",
         "allOf",
@@ -263,9 +320,11 @@ export function analyze(r, files, read) {
   const scripts = [...files(t)].filter((f) => /\.[cm]?[jt]sx?$/.test(f));
   if (scripts.length > 1500)
     r.gaps.push("Relative import scan limited to first 1500 JS/TS files.");
-  const all = new Set([...files(a), ...files(t)]);
+  const all = new Set([...files(a), ...files(t), ...files(b)]);
+  read.preload(t, scripts.slice(0, 1500));
   for (const f of scripts.slice(0, 1500)) {
-    const body = read(t, f);
+    const body = read.optional(t, f);
+    if (!body) continue;
     for (const m of body.matchAll(
       /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\(\s*)['"](\.{1,2}\/[^'"\n]+)['"]/g,
     )) {
@@ -286,7 +345,48 @@ export function analyze(r, files, read) {
         paths.push(stem.slice(0, -3) + ".ts", stem.slice(0, -3) + ".tsx");
       const dest = paths.find((p) => files(t).has(p)),
         prior = paths.find((p) => all.has(p));
-      if (!dest && prior && changes.has(prior))
+      if (
+        dest &&
+        (changes.has(dest) || changes.has(f)) &&
+        /\.[cm]?tsx?$/.test(dest) &&
+        /\.[cm]?tsx?$/.test(f)
+      ) {
+        const prefix = body.slice(Math.max(0, m.index - 500), m.index);
+        const named = prefix.match(
+          /(?:import|export)\s+(?:type\s+)?\{([^{}]+)\}\s*$/,
+        );
+        if (named) {
+          const before = [read.optional(a, dest), read.optional(b, dest)]
+            .filter(Boolean)
+            .join("\n");
+          const after = read.optional(t, dest);
+          const exported = (text) =>
+            new Set(
+              [
+                ...text.matchAll(
+                  /\bexport\s+(?:declare\s+)?(?:type|interface|class|enum|function|const)\s+(\w+)/g,
+                ),
+              ].map((m) => m[1]),
+            );
+          const was = exported(before),
+            now = exported(after ?? "");
+          for (const part of named[1].split(",")) {
+            const key = part
+              .trim()
+              .replace(/^type\s+/, "")
+              .split(/\s+/)[0];
+            if (after && was.has(key) && !now.has(key))
+              finding(
+                "review",
+                "typed-consumer",
+                f,
+                "Verify named import " + key + " from " + dest,
+                { line: body.slice(0, m.index).split("\n").length },
+              );
+          }
+        }
+      }
+      if (!dest && prior && (changes.has(prior) || changes.has(f)))
         finding(
           "review",
           "deleted-import",

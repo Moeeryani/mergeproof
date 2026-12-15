@@ -1,3 +1,7 @@
+# MergeProof v0.2.0 preview
+
+Discover JSON business rules from field relationships and shared history. Export advisory candidates, inspect YAML OpenAPI references, flag committed conflict markers and removed TypeScript exports, and compare an optional Node test across three Docker snapshots. See the [public benchmark](benchmark/PUBLIC.md) for measured limitations.
+
 # MergeProof v0.1.0
 
 First public release. Compare two committed branches, inspect a GitHub PR locally or review a recorded two-parent merge. Includes a reusable agent skill, JSON contract checks, offline HTML reports, an interactive checkout demo and a reproducible synthetic benchmark.

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-// Require a local checkout of the base repository. Never check out or run PR code.
+// Require a local checkout of the base repository. Metadata lookup never checks out or runs PR code.
 export function pullRequest(id) {
   if (!/^[1-9][0-9]*$/.test(id)) throw Error("Use a numeric PR ID");
   const gh = (...args) =>
