@@ -33,11 +33,13 @@ jobs:
           set -euo pipefail
           archive=$(npm pack --silent)
           python scripts/verify-package.py "$archive"
-          expected=$(node -p "require('./package.json').version")
-          npm install --prefix "clean install" --ignore-scripts --no-audit --no-fund "./$archive"
-          cd "clean install"
-          test "$(node_modules/.bin/mergeproof --version)" = "$expected"
-          node_modules/.bin/mergeproof demo
+          bash scripts/check-install.sh "./$archive"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $expected = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $actual = & ".\global install\mergeproof.cmd" --version
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw "Windows shim failed" }
       - if: runner.os == 'Linux'
         uses: ./
         with:
