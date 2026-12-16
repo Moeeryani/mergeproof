@@ -1,6 +1,6 @@
 # MergeProof agent handover · 16 December 2026
 
-**RC.1 validation resumed. Publication on hold.** Keep main and npm latest unchanged until explicit stable approval. The previous handoff stopped before any RC publication.
+**[RC.1 GitHub prerelease](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) published at 678f4c0 and verified on [npm rc](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.3.1-rc.1).** The owner approved deferring native Windows and macOS validation for this candidate only. Complete those checks before stable. Keep main and npm latest unchanged until explicit stable approval.
 
 ## Product and launch strategy
 
@@ -24,7 +24,7 @@ Growth milestones and commercial experiments are proposals. Preserve the release
 | [RC verification](docs/verification/v0.3.1-rc.1.md) | Exact archive hashes, test counts and limitations |
 | [Test guide](TESTING.md) · [Runtime guide](docs/runtime.md) | Local suites and isolated runtime checks |
 
-The working branch is **feature/v0.3.1** in Moeeryani/mergeproof. At handoff main was at 7b43f7c and npm latest was 0.3.0. The last published prerelease was [beta.2](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-beta.2) at 15a8fff on npm beta. The local candidate identifies itself as 0.3.1-rc.1. Both README banners contain prospective npm instructions. The RC tag and package links will only work after publication. Use the source CLI until then.
+The working branch is **feature/v0.3.1** in Moeeryani/mergeproof. The stable fallback is v0.3.0 at 7b43f7c. The beta channel stays on 0.3.1-beta.2. Check the [publication record](docs/verification/v0.3.1-rc.1.md#publication) before taking any release action.
 
 ## What is saved
 
@@ -40,7 +40,7 @@ The handover commit changes documentation outside the npm package. The archive i
 
 ## Resumed validation
 
-The [current verification record](docs/verification/v0.3.1-rc.1.md#resumed-validation) supersedes the initial Linux and replay notes below. The [new six-job run](https://github.com/Moeeryani/mergeproof/actions/runs/49717926582) still could not start tests. After the owner clears the billing lock, run the full matrix on the current candidate, repeat the native lock-sensitive and editor checks, and attach the evidence here. Keep this work in RC.1. The installation and [archive regressions](TESTING.md#release-archive-regressions) are reproducible from the branch.
+The [current verification record](docs/verification/v0.3.1-rc.1.md#resumed-validation) supersedes the initial Linux and replay notes below. The [new six-job run](https://github.com/Moeeryani/mergeproof/actions/runs/49717926582) still could not start tests. After the owner clears the billing lock, run the full matrix on the current candidate, repeat the native lock-sensitive and editor checks, and attach the evidence here. These checks remain mandatory for 0.3.1 stable. The installation and [archive regressions](TESTING.md#release-archive-regressions) are reproducible from the branch.
 
 ## Uncertainties at the original handoff
 
@@ -85,6 +85,6 @@ npm publish moeeryani-mergeproof-0.3.1-rc.1.tgz --tag rc --access public --dry-r
 
 ## Release decision
 
-Record outstanding platform gaps and resolve failures before publication. When authorized, create the GitHub prerelease from the verified commit and publish only the checked tarball on npm rc. Use a fresh official npm web authorization if required. Never put tokens in Git or chat. Confirm the public package integrity, install it in a clean directory, verify the tag SHA and recheck latest and beta. If one service succeeds and the other fails, check both before retrying. Published npm versions are immutable.
+Record outstanding platform gaps and resolve failures before publication. Preserve the published GitHub tag. Only the checked tarball belongs on npm rc. Use a fresh official npm web authorization if required. Never put tokens in Git or chat. Confirm the public package integrity, install it in a clean directory, verify the tag SHA and recheck latest and beta. If one service succeeds and the other fails, check both before retrying. Published npm versions are immutable.
 
 Keep stable promotion separate. Retain 0.3.0 as the fallback. After stabilization, begin v0.4.0 alpha.1 with verdicts, evidence levels, policy and coverage. Keep routine reviews separate from actionable failures. Preserve all planned stages and record evidence for any deferred work.

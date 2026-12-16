@@ -1,6 +1,6 @@
 # MergeProof release plan
 
-**In progress · v0.3.1-rc.1 validation.** [Agent handover](HANDOVER.md) · [Verification so far](docs/verification/v0.3.1-rc.1.md)
+**v0.3.1-rc.1 prerelease · Stable readiness blocked on native checks.** [Agent handover](HANDOVER.md) · [Verification so far](docs/verification/v0.3.1-rc.1.md)
 
 Start from v0.3.0. Keep npm latest on the last verified stable release. Development work and published releases are tracked separately.
 
