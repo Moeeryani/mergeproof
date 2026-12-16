@@ -40,6 +40,11 @@ try {
     { cwd: f.cwd, encoding: "utf8" });
   assert.equal(graph.status, 1, graph.stderr);
   assert.ok(JSON.parse(graph.stdout).impact);
+  const stack = spawnSync(process.execPath, [cli, "stack", "feature", "--target", "main", "--json"],
+    { cwd: f.cwd, encoding: "utf8" });
+  assert.equal(stack.status, 1, stack.stderr);
+  assert.equal(JSON.parse(stack.stdout).requested.tree, report.tree);
+  assert.equal(api.stack(["feature"], { cwd: f.cwd, target: "main" }).verdict, "BLOCK");
   const modeled = api.audit("feature", "main", { cwd: f.cwd, counterexamples: true });
   assert.equal(modeled.properties[0].witness, 106);
   assert.equal(demo.decision.legacyVerdict, "REVIEW");

@@ -1,4 +1,44 @@
-# MergeProof 0.4.0-alpha.3
+# MergeProof 0.4.0-alpha.4
+
+## Parallel changes and merge order
+
+Run the development CLI in a full local clone. Choose the intended target explicitly when your current checkout is a feature branch. These examples use local branch names and a previously fetched pull request head.
+
+```sh
+node skills/mergeproof/scripts/cli.mjs matrix price units cap --target main --max-size 3 --json
+node skills/mergeproof/scripts/cli.mjs stack schema pr:42 client --target main --limit 12
+node skills/mergeproof/scripts/cli.mjs worktrees --target main --json
+node skills/mergeproof/scripts/cli.mjs watch --target main --interval 2000 --count 3 --json
+```
+
+Run `npm run demo:parallel` in the development checkout for a self-contained example. Every pair passes. Combining a price of 12 with two units and a payment limit of 20 blocks all six three-branch orders. The [demo](../benchmark/parallel.mjs) compares every simulated tree to a real merge in a disposable repository and checks the arithmetic independently.
+
+### Choose a comparison
+
+- `matrix` checks both orders of each pair among two to six distinct local commits. Raise `--max-size` from 2 through 6 to add larger subsets. The report lists larger sets outside the scope under `excluded`.
+- `stack` takes one to six revisions in intended order. Read `requested` first. Other permutations of the same list are alternatives. Ancestry suggests prerequisites, including in stacked PRs. A child merged first can silently include its parent. A reversed prerequisite triggers review.
+- Both commands use committed snapshots only. The target defaults to HEAD. `pr:42` resolves local `refs/pull/42/head`. Confirm freshness separately. No network fetch, PR metadata, rebase, squash or merge queue is involved.
+- `worktrees` inventories registered checkouts including detached and locked ones. It tests each active snapshot against the target, then combinations as in matrix. A snapshot already contained in the target is skipped. No active inputs gives REVIEW when the inventory is complete. A worktree represents a stream of edits. Multiple people or agents in one checkout cannot be distinguished.
+- `watch` repeats that scan after each interval, by default 2,000 ms after completion. Use 100–3,600,000 ms, `--once`, `--count 1..100000` or Ctrl+C. JSON is one object per line. The first sample has `changed: true`. Later samples compare target, inventory, captured snapshots and scan gaps. Polling can miss transient edits. Exit status follows the last sample.
+
+### Read the results
+
+Each trial starts from the pinned target. MergeProof simulates each prefix, including fast-forwards, and retains both parents of synthetic merges. It uses the original target's policy throughout, with evidence and impact analysis enabled. The commands accept `--suppress` and `--block-on-review`. They perform static checks only. For a fresh JSON export use `--output FILE` outside the repository except in watch mode. Keep reports private. They may include absolute paths, filenames and details from source files.
+
+- `interactions` lists edits to the same path and shared dependencies reachable from different edits. Links are pooled across inspected candidate views. Verify each relationship in the intended combination. Connections can span mutually exclusive versions, and unsupported or untested paths may be missing.
+- Follow each order's step IDs into `steps` for candidate trees, findings, fingerprints, conflicts and coverage. A later repair cannot erase a blocked prefix. A conflict or unavailable candidate stops that order. Its remaining inputs appear in `unattempted`. Synthetic commit IDs are temporary.
+- Matrix and worktrees report the worst attempted verdict. Stack uses the requested order. Different completed trees require review. A coverage gap or exhausted order budget gives INCOMPLETE unless BLOCK or CONFLICT takes precedence. Check step coverage even for a block. Exit codes are 0 for PASS or REVIEW, 1 for BLOCK, 2 for CONFLICT and 3 for INCOMPLETE or error.
+- `recommended` prefers tested, ancestry-respecting orders with PASS, then REVIEW with fewer active observations. Inspect all warnings. No recommendation is made for divergent trees, inventory or revision gaps, or a group with no eligible completion. A suggestion covers the tested prefixes only. It cannot establish that untested orders are safe or that production behavior is correct.
+
+### Scope and resource limits
+
+`--limit` allows 1–128 ordered trials per scan, default 32. Each selected group gets a first attempt before any group gets a second. `untested` lists remaining orders per group. Repeated identical steps reuse results within the scan. Shared analysis takes at most 3,000 changed paths per input and 10,000 dependency links. Steps show up to 100 grouped findings with the count omitted. All findings contribute to decisions.
+
+Worktree mode scans at most 16 registrations and compares up to six active snapshots. It records staged and unstaged paths separately and models the final files on disk, including deletions. The staged version of a partially staged file is not a separate trial. Nonignored untracked names are listed up to 300 per checkout. Contents are excluded with a gap unless you opt in with `--include-untracked`. Review these names first. Ignored untracked files stay excluded.
+
+Snapshots use private indexes and temporary Git objects. Limits per checkout are 300 changed paths, 4,000,000 bytes per regular file and 16,000,000 bytes total. Edited links, unresolved or split indexes, sparse or assumed-unchanged entries, unavailable checkouts and limit overruns can prevent capture. Submodule worktrees are excluded. File bytes are read without project clean filters. Verify checkout conversions, file modes and custom merge drivers separately. A second inventory checks for movement. Concurrent edits can still race the scan. Use trusted local checkouts and repeat on quiet, committed revisions before integration.
+
+The package API exports `matrix(refs, options)`, `stack(refs, options)`, `worktrees(options)` and the async iterator `watch(options)`. Options include `cwd`, `target`, `limit` and `policy`. Use `maxSize` outside stack, `includeUntracked` for local scans and `interval`, `count` or an AbortSignal under `signal` for watch.
 
 ## Business rules and counterexamples
 

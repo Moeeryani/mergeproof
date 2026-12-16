@@ -46,7 +46,7 @@ function exportOrderChanged(a, b) {
 }
 
 export { ops } from "./business.mjs";
-export function analyze(r, files, read) {
+export function analyze(r, files, read, policyRef = r.target) {
   const { source: b, target: a, tree: t, base } = r,
     changes = new Set(r.changes);
   const finding = (level, rule, file, message, extra = {}) =>
@@ -58,8 +58,8 @@ export function analyze(r, files, read) {
     r.gaps.push(
       "Policy changed. Inspect the new rules separately. Only target policy is enforced.",
     );
-  if (files(a).has(config)) {
-    const rules = json(a, config).rules;
+  if (files(policyRef).has(config)) {
+    const rules = json(policyRef, config).rules;
     if (!Array.isArray(rules) || !rules.length || rules.length > 200)
       throw Error("Expected 1–200 policy rules");
     const ids = new Set();

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { commands, planningFlags, planningCommand } from "./parallel-cli.mjs";
 import { contractTest } from "./generate.mjs";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { writeFileSync } from "node:fs";
@@ -12,6 +13,13 @@ try {
   const { values: v, positionals: p } = parseArgs({
     allowPositionals: true,
     options: {
+      target: { type: "string" },
+      "max-size": { type: "string" },
+      limit: { type: "string" },
+      "include-untracked": { type: "boolean" },
+      interval: { type: "string" },
+      count: { type: "string" },
+      once: { type: "boolean" },
       counterexamples: { type: "boolean" },
       evidence: { type: "boolean" },
       "block-on-review": { type: "boolean" },
@@ -39,10 +47,15 @@ try {
       "changed-contracts": { type: "boolean" },
     },
   });
-  if (v.version) console.log("0.4.0-alpha.3");
+  if (v.version) console.log("0.4.0-alpha.4");
   else if (v.help)
     console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
 mergeproof pr NUMBER | demo | doctor
+mergeproof matrix REF REF ... [--target HEAD] [--max-size 2..6] [--limit 1..128]
+mergeproof stack REF ... [--target HEAD] [--limit 1..128]
+mergeproof worktrees | watch [--target HEAD] [--include-untracked] [--max-size 2..6] [--limit 1..128]
+Watch: --interval MS [--once | --count N] [--json]
+Planning uses evidence and impact analysis. Use local branch names, commits or pr:NUMBER.
 Reports: --json --html FILE --output FILE --draft FILE --annotations FILE --sarif FILE --dot FILE --generate-tests FILE --contract-test FILE.py|FILE.mjs
 Comparison: --actual SHA --discover --suggest FILE --changed-contracts
 Semantic dependencies: graph or --impact (includes deep analysis)
@@ -50,6 +63,9 @@ Numeric witnesses: --counterexamples (includes discovery and numeric values)
 Opt-in execution: --check FILE [--repeat 1..3] [--runner node|unittest|jest|vitest|pytest|phpunit] [--image DIGEST]
 Evidence mode: --evidence [--block-on-review] [--suppress SHA256 ...]
 Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
+  else if (commands.includes(p[0])) await planningCommand(p, v);
+  else if (planningFlags.some((k) => Object.hasOwn(v, k)))
+    throw Error("Planning flags require matrix, stack, worktrees or watch");
   else if (p[0] === "doctor") {
     const result = project();
     console.log(
