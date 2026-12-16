@@ -1,0 +1,38 @@
+{
+  "checkout": {
+    "TP": 12,
+    "FP": 0,
+    "TN": 12,
+    "FN": 0
+  },
+  "reservation": {
+    "TP": 12,
+    "FP": 0,
+    "TN": 12,
+    "FN": 0
+  },
+  "payment": {
+    "TP": 12,
+    "FP": 0,
+    "TN": 12,
+    "FN": 0
+  },
+  "language": {
+    "TP": 12,
+    "FP": 0,
+    "TN": 12,
+    "FN": 0
+  },
+  "access": {
+    "TP": 12,
+    "FP": 0,
+    "TN": 12,
+    "FN": 0
+  },
+  "features": {
+    "TP": 12,
+    "FP": 0,
+    "TN": 12,
+    "FN": 0
+  }
+}

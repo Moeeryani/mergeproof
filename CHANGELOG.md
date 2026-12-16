@@ -1,4 +1,6 @@
-# v0.3.1-beta.1 development
+# v0.3.1-beta.1
+
+Check ordered Git markers including longer delimiters and more file types, surface conditional export reorderings, and mark non-object package manifests incomplete. [Independent checks and replay](benchmark/review/beta1/README.md).
 
 Explain empty REVIEW outcomes in CLI and HTML reports. Keep the manifest removal warning when an incoming branch removes both npm files and suppress redundant inferred mirror alerts for the retired pair. See the [v0.3.0 review baseline](benchmark/review/README.md).
 

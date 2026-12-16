@@ -23,6 +23,7 @@ for (const [i, { project, merges }] of projects.entries()) {
       cwd,
     ]);
   const rows = [];
+  const details = [];
   for (const [actual, target, source] of merges) {
     try {
       const r = audit(source, target, { actual, cwd, deep: true });
@@ -31,6 +32,8 @@ for (const [i, { project, merges }] of projects.entries()) {
         encoding: "utf8",
       }).trim();
       if (recorded !== r.tree) throw Error("tree mismatch");
+      if (process.argv[5] && r.findings.length)
+        details.push({ project, actual, findings: r.findings });
       rows.push([
         actual,
         r.verdict,
@@ -43,6 +46,11 @@ for (const [i, { project, merges }] of projects.entries()) {
     } catch (e) {
       rows.push([actual, "error", e.message.split("\n")[0].slice(0, 120)]);
     }
+  }
+  if (process.argv[5]) {
+    mkdirSync(process.argv[5], { recursive: true });
+    writeFileSync(join(process.argv[5], project.replace("/", "--") + ".json"),
+      JSON.stringify(details) + "\n");
   }
   writeFileSync(
     cwd + ".results.json",

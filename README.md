@@ -1,5 +1,7 @@
 # MergeProof
 
+> **Prerelease** · Try v0.3.1-beta.1 with `npx --yes @moeeryani/mergeproof@0.3.1-beta.1 demo`. The stable commands below target v0.3.0. [Beta verification](https://github.com/Moeeryani/mergeproof/tree/v0.3.1-beta.1/benchmark/review/beta1)
+
 **Git merged it. Will it work?** Check how two branches behave together before merging. Run locally as a CLI or use the agent skill for a deeper review.
 
 Try a checkout failure where both branches pass in isolation. Open the generated report locally to trace the price and provider changes and see the repair verified in a second simulation.

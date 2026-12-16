@@ -4,6 +4,46 @@ import { apiFile, schemaReader } from "./schema.mjs";
 import { posix as path } from "node:path";
 import { isDeepStrictEqual as equal } from "node:util";
 
+// Match a complete Git hunk. A separator after the closing marker does
+// not belong to that hunk. Diff3 ancestor lines leave the state unchanged.
+function markerLine(text) {
+  if (!text.includes("<<<<<<<")) return;
+  let start, width, divided;
+  let line = 0;
+  for (const row of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    line++;
+    const token = /^(<{7,}|>{7,})(?:[ \t].*)?$|^(={7,})[ \t]*$/.exec(row);
+    if (!token) continue;
+    const mark = token[1] ?? token[2];
+    if (mark[0] === "<") {
+      start = line;
+      width = mark.length;
+      divided = false;
+    } else if (start && mark.length === width) {
+      if (mark[0] === "=") divided = true;
+      else if (divided) return start;
+      else start = undefined;
+    }
+  }
+}
+
+// Node tries conditions in declaration order. Subpath keys are unordered,
+// and conditions after a matching default string cannot change resolution.
+function exportOrderChanged(a, b) {
+  if (!a || typeof a !== "object") return false;
+  const keys = Object.keys(a);
+  if (!Array.isArray(a) && !keys.some(k => k.startsWith("."))) {
+    const order = obj => {
+      const names = Object.keys(obj);
+      const stop = names.indexOf("default");
+      return stop >= 0 && typeof obj.default === "string"
+        ? names.slice(0, stop + 1) : names;
+    };
+    if (!equal(order(a), order(b))) return true;
+  }
+  return keys.some(k => exportOrderChanged(a[k], b[k]));
+}
+
 export const ops = {
   equal,
   subset: (l, r) =>
@@ -142,7 +182,7 @@ export function analyze(r, files, read) {
   const inspect = [...changes].filter(
     (f) =>
       files(t).has(f) &&
-      /\.(?:[cm]?[jt]sx?|json|ya?ml|go|rs|py|rb|php|java|sql|css|html)$/.test(
+      /\.(?:[cm]?[jt]sx?|json|ya?ml|go|rs|py|rb|php|java|sql|css|html|cs|cpp|c|h|kt|swift|vue|svelte)$/i.test(
         f,
       ),
   );
@@ -152,18 +192,14 @@ export function analyze(r, files, read) {
   for (const f of inspect.slice(0, 3000)) {
     const text = read.optional(t, f);
     if (!text) continue;
-    const start = text.search(/^<{7} /m);
-    if (
-      start >= 0 &&
-      /^={7}\r?$/m.test(text.slice(start)) &&
-      /^>{7} /m.test(text.slice(start))
-    )
+    const line = markerLine(text);
+    if (line)
       finding(
         "break",
         "committed-conflict",
         f,
         "Unresolved Git markers in candidate",
-        { line: text.slice(0, start).split("\n").length },
+        { line },
       );
   }
   const schema = schemaReader(r, read);
@@ -207,7 +243,7 @@ export function analyze(r, files, read) {
         r.gaps.push("Invalid target manifest in " + f);
         continue;
       }
-      if (!next || !old) {
+      if ([old, next].some(x => !x || typeof x !== "object" || Array.isArray(x))) {
         r.gaps.push("Expected a manifest object in " + f);
         continue;
       }
@@ -218,7 +254,7 @@ export function analyze(r, files, read) {
         "type",
         "peerDependencies",
       ])
-        if (!equal(old[k], next[k]))
+        if (!equal(old[k], next[k]) || (k === "exports" && exportOrderChanged(old[k], next[k])))
           finding("review", "package-contract", f, "Check consumers of " + k);
       continue;
     }

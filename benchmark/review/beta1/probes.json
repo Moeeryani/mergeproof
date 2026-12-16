@@ -1,0 +1,17 @@
+{
+  "stats": {
+    "committed-conflict": {
+      "TP": 72,
+      "FP": 0,
+      "TN": 120,
+      "FN": 0
+    },
+    "package-contract": {
+      "TP": 8,
+      "FP": 0,
+      "TN": 4,
+      "FN": 0
+    }
+  },
+  "failures": []
+}
