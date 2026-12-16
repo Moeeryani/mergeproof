@@ -80,3 +80,24 @@ npm run benchmark:performance
 The benchmark creates four disposable Git repositories and packs each before timing. Each has two changed files and an unchanged re-export between them. The input sizes are 100, 800, 3,000 and 12,000 TypeScript modules. Compare candidate trees, findings, verdicts, parser misses and omissions as well as elapsed time. Below and at the 3,000-module limit, the reference audit and scan must agree. The 12,000-module case must detect the return-field regression and report incomplete coverage. The benchmark also changes one file and checks that only one parser model and import record miss the cache.
 
 For a manual cancellation check, use a disposable large fixture and a fresh temporary directory. Run the installed scan with a 96 MiB old-space budget, then retry with SIGINT, SIGTERM and `--timeout-ms 350`. Check exit 3, incomplete evidence and cleanup. Compare refs, index bytes, cache contents and sorted Git object identifiers before and after. Background Git maintenance can change loose-object counts without changing identities. See [alpha.6 verification](docs/verification/v0.4.0-alpha.6.md).
+
+## Beta.1
+
+Use [developer experience tests](tests/beta1.test.mjs) with Node 20 and 24. They exercise setup, structured output, a disposable gh substitute, fork and revision guards, IDE diagnostics, MCP and both non-GitHub CI templates with local remotes. No provider credentials are needed. Run other suites locally. To exclude the local composite-action fixture, pass an explicit file list without tests/integrations.test.mjs and separately run the other integration tests as below.
+
+```sh
+node --test tests/beta1.test.mjs
+node --test --test-name-pattern='MCP stdio|editor |pre-push' tests/integrations.test.mjs
+fixture=$(node integrations/fixture.mjs)
+node integrations/mcp-smoke.mjs "$fixture"
+```
+
+For the SDK test install @modelcontextprotocol/sdk in a disposable development prefix and run the script from a location that can resolve that package, with the project root as the working directory. Use the same synthetic project for the [VS Code host and agent checks](integrations/README.md). Connect clients from fresh test profiles. Check the three tool names and the optional audit evidence argument without starting a model session.
+
+Run [offline export checks](scripts/check-offline.mjs) with the verified installed absolute cli.mjs path. Optionally pass an absolute local SARIF 2.1.0 schema path as a second argument and make Ajv 6 available via NODE_PATH. On Linux with user namespaces enabled, run in a new network namespace.
+
+```sh
+unshare -Urn node scripts/check-offline.mjs "$CLI" "$SARIF_SCHEMA"
+```
+
+Expect PASS, REVIEW, BLOCK, INCOMPLETE and CONFLICT with consistent JSON, HTML, SARIF and local GitHub preview data. Repeat the [impact browser checks](scripts/check-impact-browser.cjs) with a fresh report to exercise filtering, navigation, severity selection and reset offline. See [beta.1 evidence](docs/verification/v0.4.0-beta.1.md).

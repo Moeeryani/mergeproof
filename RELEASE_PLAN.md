@@ -2,7 +2,7 @@
 
 **v0.3.1 stable preparation · Blocked on native checks.** [Agent handover](HANDOVER.md) · [Verification so far](docs/verification/v0.3.1.md)
 
-[v0.4.0-alpha.6](docs/verification/v0.4.0-alpha.6.md) is implemented and verified locally on Linux on feature/v0.4.0. Next in development is [beta.1, developer experience](docs/releases/v0.4.0.md#beta1--developer-experience). Outstanding 0.3.1 checks still gate the release sequence. Keep npm latest on the last verified stable release. Development work and published releases are tracked separately.
+[v0.4.0-beta.1](docs/verification/v0.4.0-beta.1.md) is implemented and verified locally on Linux on feature/v0.4.0. Next in development is [beta.2, independent measurement](docs/releases/v0.4.0.md#beta2--independent-measurement). Outstanding 0.3.1 checks still gate the release sequence. Keep npm latest on the last verified stable release. Development work and published releases are tracked separately.
 
 | Sequence | Milestones | Scope |
 | --- | --- | --- |

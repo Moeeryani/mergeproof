@@ -4,7 +4,9 @@
 
 ## Current development
 
-**Feature branch update** · [Alpha.6 verification](docs/verification/v0.4.0-alpha.6.md) covers implementation 0500ebe. Use `npm run benchmark:performance` and follow the [incremental scan guide](docs/guide.md#incremental-scans-and-resource-limits). Retain the resource and coverage caveats, including omissions on the largest fixture. The next development milestone is [beta.1, developer experience](docs/releases/v0.4.0.md#beta1--developer-experience). Keep testing local and keep all external posting, releases and Marketplace distribution opt-in. Nothing has been published from this branch.
+**Feature branch update** · [Beta.1 verification](docs/verification/v0.4.0-beta.1.md) covers 774a11f and the editor compatibility fix at d9a27ca. Try `node skills/mergeproof/scripts/cli.mjs setup --brief`. Follow the [offline export instructions](TESTING.md#beta1) and [integration notes](integrations/README.md). GitHub writes were mocked locally. No listings, hosted jobs or live PR writes were performed. The next milestone is [beta.2, independent measurement](docs/releases/v0.4.0.md#beta2--independent-measurement). Separate synthetic controls from independently labeled examples and keep any dashboard local pending approval. Keep the publication gates below.
+
+[Alpha.6 verification](docs/verification/v0.4.0-alpha.6.md) covers implementation 0500ebe. Use `npm run benchmark:performance` and follow the [incremental scan guide](docs/guide.md#incremental-scans-and-resource-limits). Retain the resource and coverage caveats, including omissions on the largest fixture. Keep testing local and keep all external posting, releases and Marketplace distribution opt-in. Nothing has been published from this branch.
 
 [Alpha.5 verification](docs/verification/v0.4.0-alpha.5.md) covers implementation ed9fe83. Run `npm run demo:repair` and review [supported repairs and opt-ins](docs/guide.md#repair-previews-and-regression-tests). Keep execution and model sharing separate.
 
