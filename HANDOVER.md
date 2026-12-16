@@ -1,6 +1,16 @@
 # MergeProof agent handover · 16 December 2026
 
-**Paused by the owner before v0.3.1-rc.1 publication.** The latest instruction was to stop work, preserve it on GitHub and hand it off. Wait for the owner to resume. No merge to main, RC tag, GitHub prerelease or npm publication was performed during this stage.
+**RC.1 validation resumed. Publication on hold.** Keep main and npm latest unchanged until explicit stable approval. The previous handoff stopped before any RC publication.
+
+## Product and launch strategy
+
+> Git says your branches merge cleanly. MergeProof checks whether they still work together.
+
+- [Product vision and sustainability](PRODUCT_VISION.md), [competitor matrix and sources](COMPETITORS.md), [differentiation](DIFFERENTIATION.md)
+- [Marketing and search strategy](MARKETING_STRATEGY.md), [growth milestones](GROWTH_PLAN.md), [launch playbook](LAUNCH_PLAYBOOK.md) and [bilingual kit](docs/launch.md)
+- [Competitive benchmark protocol](COMPETITIVE_BENCHMARKS.md) and [success metrics](SUCCESS_METRICS.md)
+
+Growth milestones and commercial experiments are proposals. Preserve the release sequence and request authorization before external submissions.
 
 ## Where to start
 
@@ -35,7 +45,7 @@ The handover commit changes documentation outside the npm package. The archive i
 3. **Coverage.** The 2,000-tree replay matched beta.2, with 1,999 REVIEW and one BLOCK. Only 23 REVIEW rows contained findings. REVIEW is a request for inspection, not a confirmed defect. The 52 former incomplete rows and three former unsupported histories are accounted for in [beta.2 evidence](benchmark/review/beta2/README.md). Thirty rows retain scope caveats. Preserve these disclosures. The replay predates the final cleanup changes.
 4. **Packaging.** A private build umask produced 0600 files and a 0700 CLI. The corrected clean builds used umask 022 before checkout, producing 0644 files and a 0755 CLI. The final verifier requires HEAD followed by --release to check modes. Do not reuse an earlier build or assume an identical version string means identical bytes.
 
-## Resume sequence after the owner requests it
+## Validation sequence
 
 Start from a fresh clone and check for newer work before editing. The following commands use a POSIX shell.
 
@@ -71,6 +81,6 @@ npm publish moeeryani-mergeproof-0.3.1-rc.1.tgz --tag rc --access public --dry-r
 
 ## Release decision
 
-Keep release work paused until the owner resumes it. Record outstanding platform gaps and resolve failures before publication. When authorized, create the GitHub prerelease from the verified commit and publish only the checked tarball on npm rc. Use a fresh official npm web authorization if required. Never put tokens in Git or chat. Confirm the public package integrity, install it in a clean directory, verify the tag SHA and recheck latest and beta. If one service succeeds and the other fails, check both before retrying. Published npm versions are immutable.
+Record outstanding platform gaps and resolve failures before publication. When authorized, create the GitHub prerelease from the verified commit and publish only the checked tarball on npm rc. Use a fresh official npm web authorization if required. Never put tokens in Git or chat. Confirm the public package integrity, install it in a clean directory, verify the tag SHA and recheck latest and beta. If one service succeeds and the other fails, check both before retrying. Published npm versions are immutable.
 
 Keep stable promotion separate. Retain 0.3.0 as the fallback. After stabilization, begin v0.4.0 alpha.1 with verdicts, evidence levels, policy and coverage. Keep routine reviews separate from actionable failures. Preserve all planned stages and record evidence for any deferred work.

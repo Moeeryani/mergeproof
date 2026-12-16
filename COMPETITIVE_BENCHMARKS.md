@@ -1,0 +1,37 @@
+# Competitive benchmarks
+
+Start with a narrow question. Does a clean Git merge preserve charge ≤ limit? Reproduce from the feature checkout with Node 24 and Git 2.56. This creates disposable repositories, uses the same commits for both tools and checks the actual merge independently of the report.
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import {domains, scenario} from './benchmark/fixtures.mjs'
+import {audit} from './skills/mergeproof/scripts/audit.mjs'
+for (const i of [0, 8]) {
+  const f = scenario(domains[0], i)
+  try {
+    const r = audit('feature', 'main', {cwd:f.cwd, deep:true})
+    for (const ref of ['main^', 'main', 'feature']) assert(f.oracle(ref))
+    f.git('merge', '--no-edit', 'feature')
+    assert.equal(f.git('rev-parse', 'HEAD^{tree}'), r.tree)
+    assert.equal(f.oracle('HEAD'), i === 8)
+    assert.equal(r.findings.some(x => x.rule === 'checkout'), i === 0)
+    console.log(i, r.verdict, r.findings.length)
+    if (!i) {
+      f.repair()
+      assert(f.oracle('HEAD'))
+    }
+  } finally { f.close() }
+}
+JS
+```
+
+The [fixture](benchmark/fixtures.mjs) declares the rule in advance. Git merges both pairs. Case 0 combines 106 and 102 and breaks the contract. Restoring 108 passes the independent arithmetic check. Observed on Linux with Node 24.22.3 and Git 2.56.1, case 0 returned BLOCK with one finding and case 8 returned REVIEW with none. Case 8 combines 186 and 187 safely. Git supplies a tree, so exclude it from defect precision. Count the named finding independently of the verdict. This tiny controlled comparison measures neither general accuracy nor superiority.
+
+## Extension protocol for 0.4 beta.2
+
+1. Freeze the [matrix](COMPETITORS.md), input hashes, editions, configurations, default and configured tracks and expected outcomes before testing. Reserve whole projects for blind evaluation. Have a second reviewer establish labels with a failing test and repair. Disclose that the declared contract gives advance knowledge.
+2. For merge drivers, compare resolved trees on supported syntax edits and run the same oracle afterward. For worktrees count setup time and wrong-tip errors. For queues compare identical CI with and without the assertion on the exact merge group. Record actual order and missing triggers.
+3. Give reviewers both diffs and the same rule in a configured track. Ask “Which snapshot first violates charge ≤ limit? Cite both values.” Run five fresh sessions, pin model where possible and blind graders to the product. For scanners run each tree with defaults and then equivalent custom rules. Report rule-writing effort. Use only approved synthetic inputs for hosted services.
+4. For Pact use a verified consumer interaction and provider. For oasdiff use a breaking OpenAPI change and an unchanged-schema control. Score only the shared supported task. Leave unavailable tools, unmodeled inputs and service failures visible and unranked.
+5. Publish one row per trial with tool/version, OS, hashes, config, setup minutes, run time, peak memory, oracle, observed finding, attribution, gaps, repair and evidence link. Repeat deterministic runs cold and warm three times. Publish raw runs, discrepancies and [scoring rules](SUCCESS_METRICS.md). Keep historical replay, synthetic results and external trials separate.
