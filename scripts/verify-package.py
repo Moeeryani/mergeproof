@@ -25,7 +25,7 @@ def verify(archive, ref):
         mode, kind, oid = meta.split()
         if kind != "blob" or mode not in ("100644", "100755"):
             raise ValueError(path)
-        files["package/" + path] = oid
+        files["package/" + path] = (oid, int(mode, 8) & 0o777)
     if "package/package.json" not in files:
         raise ValueError("Run from repository root")
     seen = set()
@@ -35,7 +35,10 @@ def verify(archive, ref):
             if not entry.isfile() or name not in files or name.casefold() in seen:
                 raise ValueError(f"Unexpected or duplicate entry {name}")
             seen.add(name.casefold())
-            data = git("cat-file", "blob", files.pop(name))
+            oid, mode = files.pop(name)
+            if "--release" in sys.argv[3:] and entry.mode != mode:
+                raise ValueError(f"Unexpected permissions on {name}")
+            data = git("cat-file", "blob", oid)
             if entry.size != len(data) or package.extractfile(entry).read() != data:
                 raise ValueError(f"Changed content in {name}")
     if files:
