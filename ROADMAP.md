@@ -1,5 +1,7 @@
 # Roadmap
 
+[16-release plan](RELEASE_PLAN.md) · [Release checklist](RELEASE_CHECKLIST.md) · [Testing](TESTING.md) · [Benchmarks](BENCHMARKS.md)
+
 ## Next steps
 
 Measure false alarms by rule on more recorded failures with verified repairs. Expand coverage of dynamic calls and large repositories. Validate the editor and CLI on Windows and macOS.
