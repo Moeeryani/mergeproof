@@ -4,7 +4,9 @@
 
 ## Current development
 
-**Feature branch update** · [Alpha.4 verification](docs/verification/v0.4.0-alpha.4.md) covers implementation 261d203. Run `npm run demo:parallel` and follow the [merge planning guide](docs/guide.md#parallel-changes-and-merge-order). The next development milestone is [alpha.5, repairs and tests](docs/releases/v0.4.0.md#alpha5--repairs-and-tests). Nothing has been published from this branch.
+**Feature branch update** · [Alpha.5 verification](docs/verification/v0.4.0-alpha.5.md) covers implementation ed9fe83. Run `npm run demo:repair` and review [supported repairs and opt-ins](docs/guide.md#repair-previews-and-regression-tests). Keep execution and model sharing separate. The next development milestone is [alpha.6, performance](docs/releases/v0.4.0.md#alpha6--performance). Nothing has been published from this branch.
+
+[Alpha.4 verification](docs/verification/v0.4.0-alpha.4.md) covers implementation 261d203. Run `npm run demo:parallel` and follow the [merge planning guide](docs/guide.md#parallel-changes-and-merge-order).
 
 [Alpha.3 verification](docs/verification/v0.4.0-alpha.3.md) covers implementation 9621b5a. Run `npm run demo:impact -- example.html` and follow the [impact explorer guide](docs/guide.md#semantic-dependency-graph). The graph is opt-in via `graph`, `--dot` or `--impact` and included in planning commands.
 

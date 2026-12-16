@@ -1,3 +1,7 @@
+# v0.4.0-alpha.5 · Unpublished development
+
+[Preview a repair](docs/guide.md#repair-previews-and-regression-tests) for a declared JSON limit, membership or subset failure. Recheck both parents' requests, competing contracts and other findings in an isolated Git tree. Generate Node, Jest, Vitest, pytest, unittest or PHPUnit tests, optionally with an application adapter. Explicit verification compares repeated runs across five snapshots. Model explanations and bounded capacity suggestions require separate consent. See the [demo](benchmark/repair.mjs) and [local checks](docs/verification/v0.4.0-alpha.5.md).
+
 # v0.4.0-alpha.4 · Unpublished development
 
 Add local [merge planning](docs/guide.md#parallel-changes-and-merge-order) with `matrix`, `stack`, `worktrees` and `watch`. Check every simulated prefix against the original target policy. Show shared dependencies, conflicting orders, budget gaps and sequencing suggestions. Worktree scans use private indexes and require opt-in for untracked contents. See the [three-branch demo](benchmark/parallel.mjs) and [verification record](docs/verification/v0.4.0-alpha.4.md).

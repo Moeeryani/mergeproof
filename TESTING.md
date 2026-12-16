@@ -51,3 +51,19 @@ npm run demo:parallel
 ```
 
 The demo must match all twelve temporary Git merge trees. Expect six ordered pairs to pass and six ordered triples to block. The tests compare indexes, refs and object counts before and after scans, exercise both clean and conflicting orders, and check interruptions and limits. For an installed CLI, try `mergeproof watch --once --json` in a disposable checkout. A clean single checkout at the target should report REVIEW with no active inputs. Inspect `gaps`, `excluded`, `untested` and `unattempted` before relying on an order. See the [command guide](docs/guide.md#parallel-changes-and-merge-order) and [verification record](docs/verification/v0.4.0-alpha.4.md).
+
+## Alpha.5
+
+Run the [repair tests](tests/repair.test.mjs) and [controlled repair benchmark](benchmark/repair.mjs) from a clean development checkout. The model tests use disposable loopback HTTP servers with synthetic responses. They need no credentials or external service.
+
+```sh
+node --test tests/repair.test.mjs
+npm run demo:repair
+npm run demo:repair -- --all
+```
+
+The benchmark applies each eligible patch to a real merge in a disposable repository and compares the resulting Git tree with the private simulation. Expect 48 repaired cases across six domains and 12 safe cases without a proposal. The tests also check independent generated Node assertions, rejection of a second broken rule, mixed attempts, missing evidence, adapter disagreement, strict model response validation and opt-in boundaries.
+
+For [application verification](tests/repair-runtime.test.mjs), review the test fixtures, local Unix Docker socket, pinned images and [runtime instructions](docs/runtime.md#repair-verification). Set MERGEPROOF_DOCKER=1 and the four runner image IDs as described above. Use a local socket without a DOCKER_CONTEXT override. Run `node --test tests/repair-runtime.test.mjs` or the complete `node --test` suite. The six new cases each launch ten containers. The same generated assertion calls a tracked adapter twice on each of five snapshots. Only the unmodified merge should fail. Check the actual attempt histories. Treat skipped tests as unverified.
+
+Repeat on Node 20 and 24 with the optional property adapters enabled. Run all earlier local controls, installation checks and upgrades, including a repair preview from the installed CLI and package API. See [alpha.5 verification](docs/verification/v0.4.0-alpha.5.md).
