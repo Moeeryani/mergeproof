@@ -2,7 +2,7 @@
 
 **v0.3.1 stable preparation · Blocked on native checks.** [Agent handover](HANDOVER.md) · [Verification so far](docs/verification/v0.3.1.md)
 
-Start from v0.3.0. Keep npm latest on the last verified stable release. Development work and published releases are tracked separately.
+[v0.4.0-alpha.1 development](docs/verification/v0.4.0-alpha.1.md) is in progress on feature/v0.4.0. Outstanding 0.3.1 checks still gate the release sequence. Keep npm latest on the last verified stable release. Development work and published releases are tracked separately.
 
 | Sequence | Milestones | Scope |
 | --- | --- | --- |

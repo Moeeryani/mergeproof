@@ -1,0 +1,18 @@
+{
+  "projects": 108,
+  "attempts": 2000,
+  "transitions": {
+    "REVIEW -> PASS": 1902,
+    "REVIEW -> REVIEW": 16,
+    "REVIEW -> INCOMPLETE": 81,
+    "BLOCK -> BLOCK": 1
+  },
+  "limitations": {
+    "discoverySkipped": 47,
+    "excluded": 29,
+    "diagnostics": 20,
+    "unresolved": 19
+  },
+  "findings": 36,
+  "withFindings": 24
+}

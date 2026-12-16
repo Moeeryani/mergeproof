@@ -2,7 +2,11 @@
 
 **[RC.1 GitHub prerelease](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) published at 678f4c0 and verified on [npm rc](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.3.1-rc.1).** The owner approved deferring native Windows and macOS validation for this candidate only. Complete those checks before stable. Keep main and npm latest unchanged until explicit stable approval.
 
-**Current stage** · Read the [v0.3.1 stable readiness report](docs/verification/v0.3.1.md) first. The branch stages version 0.3.1 for local testing. Its npm and Git tag examples are prospective. Use `node skills/mergeproof/scripts/cli.mjs demo` or the published RC until promotion. [Stable CI](https://github.com/Moeeryani/mergeproof/actions/runs/49722596476) remains blocked before execution.
+## Current development
+
+The owner started v0.4.0-alpha.1 on **feature/v0.4.0** from 5e6347d. Read the [alpha verification](docs/verification/v0.4.0-alpha.1.md), [verdict guide](docs/guide.md#evidence-mode) and [replay](benchmark/review/alpha1/README.md). Try `node skills/mergeproof/scripts/cli.mjs demo --evidence --json`. Use `--block-on-review` for the strict policy. Legacy behavior remains the default.
+
+Development can proceed independently of [v0.3.1 stable readiness](docs/verification/v0.3.1.md). Keep feature/v0.3.1 isolated. Native checks and stable approval remain open. Reconcile any eventual 0.3.1 fixes on this branch and rerun affected evidence before alpha publication. The alpha package and tag are unpublished.
 
 ## Product and launch strategy
 
@@ -26,9 +30,9 @@ Growth milestones and commercial experiments are proposals. Preserve the release
 | [RC verification](docs/verification/v0.3.1-rc.1.md) | Exact archive hashes, test counts and limitations |
 | [Test guide](TESTING.md) · [Runtime guide](docs/runtime.md) | Local suites and isolated runtime checks |
 
-The working branch is **feature/v0.3.1** in Moeeryani/mergeproof. The stable fallback is v0.3.0 at 7b43f7c. The beta channel stays on 0.3.1-beta.2. Check the [publication record](docs/verification/v0.3.1-rc.1.md#publication) before taking any release action.
+The stabilization branch is **feature/v0.3.1** in Moeeryani/mergeproof. The stable fallback is v0.3.0 at 7b43f7c. The beta channel stays on 0.3.1-beta.2. Check the [publication record](docs/verification/v0.3.1-rc.1.md#publication) before taking any release action.
 
-## What is saved
+## v0.3.1 history
 
 | Commit | Work |
 | --- | --- |
@@ -53,7 +57,7 @@ The [RC verification record](docs/verification/v0.3.1-rc.1.md#resumed-validation
 
 ## Validation sequence
 
-Start from a fresh clone and check for newer work before editing. The following commands use a POSIX shell.
+For 0.3.1 stabilization only, start from a fresh clone and check for newer work before editing. The following commands use a POSIX shell.
 
 ```sh
 umask 022
@@ -89,4 +93,4 @@ npm publish moeeryani-mergeproof-0.3.1.tgz --access public --dry-run
 
 Record outstanding platform gaps and resolve failures before publication. Preserve the published GitHub tag. Leave npm rc on the published candidate. Stable publication requires separate owner approval and the verified stable archive. Use a fresh official npm web authorization if required. Never put tokens in Git or chat. Confirm the public package integrity, install it in a clean directory, verify the tag SHA and recheck latest and beta. If one service succeeds and the other fails, check both before retrying. Published npm versions are immutable.
 
-Keep stable promotion separate. Retain 0.3.0 as the fallback. After stabilization, begin v0.4.0 alpha.1 with verdicts, evidence levels, policy and coverage. Keep routine reviews separate from actionable failures. Preserve all planned stages and record evidence for any deferred work.
+Keep stable promotion separate. Retain 0.3.0 as the fallback. Alpha.1 is already in development on its own branch. Preserve release order. Keep routine reviews separate from actionable failures. Preserve all planned stages and record evidence for any deferred work.

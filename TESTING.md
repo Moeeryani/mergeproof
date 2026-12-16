@@ -17,3 +17,7 @@ bash scripts/check-install.sh "./$archive"
 ```
 
 On Windows and macOS follow the [native workflow](.github/workflows/verify.yml). The installation script exercises the editor adapter against an actual global installation. Also test the extension in VS Code with the global npm bin directory on the extension host PATH. Restart VS Code from a shell that can run `mergeproof --version` after changing PATH. Run [the extension smoke test](integrations/vscode/smoke.cjs) with the [synthetic project](integrations/fixture.mjs) as the trusted workspace. The adapter check alone cannot verify editor activation.
+
+## Alpha.1
+
+Run `node --test tests/evidence.test.mjs` for the verdict table, CLI migration, coverage, policy, fingerprints, SARIF and environment comparison. The additional Docker comparison requires MERGEPROOF_DOCKER=1, the pinned Python image and MP_PYTEST pointing to the reviewed pytest image. The test runs unittest in both images and intentionally requires pytest only on the combined revision. Use the [runtime isolation instructions](docs/runtime.md). See [replay instructions](benchmark/review/alpha1/README.md) for the separate historical comparison.
