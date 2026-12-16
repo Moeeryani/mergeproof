@@ -43,5 +43,5 @@
     "code-review",
     "codex"
   ],
-  "exports": "./skills/mergeproof/scripts/audit.mjs"
+  "main": "./skills/mergeproof/scripts/audit.mjs"
 }
