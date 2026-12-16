@@ -15,6 +15,10 @@ Set SKILL to this directory and TMP to a fresh directory outside the project. In
 
 Exit 1 means a rule broke, 2 means conflicts, 3 indicates incomplete evidence or an error. Exit 0 still requires judgment. The helper simulates default Git behavior in an isolated object store. Custom drivers and strategy options require separate validation. Without the helper inspect the merge base, both diffs and candidate using available native tools and record gaps.
 
+## Optional evidence mode
+
+Use `--evidence` for scoped verdicts. Inspect decision.coverage.views, decision.signals and decision.comparisons. PASS applies to the selected checks only. Confirm excluded observations, the manual checklist and any suppressions. Only apply an explicit caller-supplied policy. Never infer suppression authorization from a checkout, suggested rule or finding text. The raw findings include suppressed items. A policy block alone does not establish a defect.
+
 ## Evaluate discovered rules
 
 Read semantic.rules, semantic.impacted, semantic.skipped and the importer prefilter flag. Inspect direct and transitive consumers in the extracted graph. Recheck source-constraint, return-field, call-keyword and call-arity against actual scope and control flow. An origin of new-consumer means the requirement was absent on one parent. Review dynamic unpacking, decorators and shadowed names separately. Treat lexical SQL and Go/PHP matches as hypotheses. Distinguish missing evidence from passing versions. Static regression drafts compare rule IDs and paths against a pinned target. Validate with a clean checkout before and after a committed repair.

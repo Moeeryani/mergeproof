@@ -1,3 +1,5 @@
+import { evaluate, validatePolicy } from "./evidence.mjs";
+export { evaluate, compareEnvironments } from "./evidence.mjs";
 import { removeTemp } from "./cleanup.mjs";
 import { customChecks } from "./custom.mjs";
 import { execFileSync } from "node:child_process";
@@ -31,6 +33,8 @@ export function audit(
   {
     cwd = process.cwd(),
     deep = false,
+    evidence = false,
+    policy,
     actual,
     checks = [],
     discover = false,
@@ -40,6 +44,10 @@ export function audit(
     image,
   } = {},
 ) {
+  if (typeof evidence !== "boolean" || (!evidence && policy !== undefined))
+    throw Error("Policy requires evidence mode");
+  if (policy !== undefined) validatePolicy(policy);
+  const finish = (r) => (evidence ? evaluate(r, policy) : r);
   const local = gitRunner(cwd, {
     ...process.env,
     GIT_OPTIONAL_LOCKS: "0",
@@ -100,7 +108,7 @@ export function audit(
         right = changes(base, b),
         set = new Set(left);
       const report = {
-        version: "0.3.1",
+        version: "0.4.0-alpha.1",
         source: b,
         target: a,
         base,
@@ -186,7 +194,7 @@ export function audit(
     // Git synthesizes its own virtual base for merge-tree. Keep each real
     // ancestor for evidence, even if merging those ancestors would conflict.
     const reports = bases.map(compare);
-    if (reports.length === 1) return reports[0];
+    if (reports.length === 1) return finish(reports[0]);
     const report = { ...reports[0], mergeBases: bases, baseReports: reports };
     const union = (key) => [...new Set(reports.flatMap((r) => r[key]))].sort();
     report.gaps = union("gaps");
@@ -206,7 +214,7 @@ export function audit(
     report.verdict = ["CONFLICT", "BLOCK", "INCOMPLETE", "REVIEW"].find((v) =>
       reports.some((r) => r.verdict === v),
     );
-    return report;
+    return finish(report);
   } finally {
     removeTemp(temp);
   }

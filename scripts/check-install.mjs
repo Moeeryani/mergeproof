@@ -24,6 +24,18 @@ try {
   const report = api.audit("feature", "main", { cwd: f.cwd });
   assert.equal(report.verdict, "BLOCK");
   assert.equal(report.version, version);
+  assert.equal(report.decision, undefined);
+  const signal = api.evaluate(report).decision.signals[0];
+  assert.equal(signal.evidence, "E3");
+  assert.equal(signal.attribution, "merge-induced");
+  const strict = spawnSync(process.execPath,
+    [cli, "demo", "--evidence", "--block-on-review", "--json"],
+    { cwd: f.cwd, encoding: "utf8" });
+  assert.equal(strict.status, 1, strict.stderr);
+  const demo = JSON.parse(strict.stdout);
+  assert.equal(demo.verdict, "BLOCK");
+  assert.equal(demo.decision.legacyVerdict, "REVIEW");
+  assert.equal(demo.decision.signals[0].severity, "warning");
   assert.ok(readFileSync(join(prefix, "demo.html"), "utf8").includes(`MergeProof / ${version}<`));
   const server = spawnSync(process.execPath, [local.resolve(scripts + "mcp.mjs")], {
     cwd: f.cwd,

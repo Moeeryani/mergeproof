@@ -2,15 +2,17 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
+**v0.4.0-alpha.1 development branch.** Use this checkout for [evidence mode](docs/guide.md#evidence-mode). Published npm versions do not yet include these flags.
+
 Try a checkout failure where both branches pass in isolation. Open the generated report locally to trace the price and provider changes and see the repair verified in a second simulation.
 
 ```sh
-npx --yes @moeeryani/mergeproof@0.3.1 demo --html checkout.html
+node skills/mergeproof/scripts/cli.mjs demo --evidence --html checkout.html
 ```
 
 [Release guide](docs/guide.md) · [Framework evidence](benchmark/frameworks/README.md) · [Offline explorer](benchmark/explorer.html) · [Custom checks and generated tests](docs/extensions.md)
 
-[العربية](README.ar.md) · [Release v0.3.1](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1) · [Define a rule](docs/contracts.md) · [Benchmark](benchmark/README.md)
+[العربية](README.ar.md) · [Prerelease v0.3.1-rc.1](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) · [Define a rule](docs/contracts.md) · [Benchmark](benchmark/README.md)
 
 ![Checkout demo. Both branches pass. Combining a charge of 106 with a limit of 102 breaks checkout.](assets/demo.gif)
 
@@ -23,19 +25,19 @@ One branch raises a charge from 100 to 106. Another lowers the provider limit fr
 | feature | 100 | 102 | Pass |
 | Combined | 106 | 102 | **Fails** |
 
-## Install v0.3.1 after publication
+## Install the published RC
 
 Requires Node.js 20+ and Git 2.38+. The standalone skill includes the YAML parser. Install the [npm package](https://www.npmjs.com/package/@moeeryani/mergeproof) or try the example in a release checkout.
 
 ```sh
-npm install -g @moeeryani/mergeproof@0.3.1
+npm install -g @moeeryani/mergeproof@0.3.1-rc.1
 mergeproof --version
 ```
 
 ### Run a disposable demo
 
 ```sh
-git clone --branch v0.3.1 https://github.com/Moeeryani/mergeproof.git
+git clone --branch feature/v0.4.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo:discover
 ```
@@ -93,7 +95,7 @@ mergeproof audit M^2 M^1 --actual M --deep --json
 
 | Exit | Meaning |
 | --- | --- |
-| 0 | REVIEW · inspect warnings and open checks |
+| 0 | REVIEW or, with `--evidence`, PASS within the selected scope. Inspect open checks |
 | 1 | BLOCK · a blocking rule, committed conflict markers, removed API route or test regression needs review |
 | 2 | CONFLICT · Git needs a resolution |
 | 3 | INCOMPLETE or error · inspect gaps or stderr |

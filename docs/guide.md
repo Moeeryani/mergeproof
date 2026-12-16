@@ -1,4 +1,4 @@
-# MergeProof 0.3.1
+# MergeProof 0.4.0-alpha.1
 
 ## Framework checks and extensions
 
@@ -13,7 +13,7 @@ Python audits now compare keyword names, keyword-only requirements, defaults, po
 Requires Git 2.38+, Node 20+ and Python 3.9+ for Python analysis. The packaged CLI has no runtime npm dependencies.
 
 ```sh
-git clone --branch v0.3.1 https://github.com/Moeeryani/mergeproof.git
+git clone --branch feature/v0.4.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 node skills/mergeproof/scripts/cli.mjs demo --html /tmp/checkout.html
 npm test
@@ -68,3 +68,58 @@ Git computes the candidate through merge-tree with its normal recursive base han
 Source analysis distinguishes parsed modules, skipped modules, test or template inputs and sources with recovered parser diagnostics. Inspect semantic.nonModules and semantic.diagnostics in JSON. A formatter input needs a matching test harness. Server templates, compiler samples with configuration and translation inputs are recognized when they cannot parse as ordinary modules. These classifications are heuristic. They do not validate template rendering or execute fixtures. Recovered declaration and TSX diagnostics are visible and excluded from contract inference. An ordinary parse failure remains a coverage gap. The 4 MB per-blob and 32 MB aggregate Git read budgets still apply. Python parsing runs in batches of up to 400 source versions.
 
 For historical Python code, the parser retries up to 32 explicitly diagnosed Python 2 print statements that start with string literals. It retains their operand expressions and line numbers and records semantic.legacyPrint. This is limited static recovery. Review dialect differences manually. Other parse failures still count as gaps.
+
+## Evidence mode
+
+The alpha keeps the 0.3 verdict rules by default. Use the source CLI on this branch. Existing integrations can opt in one consumer at a time.
+
+```sh
+node skills/mergeproof/scripts/cli.mjs demo --evidence --json
+node skills/mergeproof/scripts/cli.mjs audit feature main --deep --evidence
+node skills/mergeproof/scripts/cli.mjs audit feature main --deep --evidence --block-on-review
+```
+
+The checkout demo has two passing parents and a failing candidate. Its inferred guard is an E2 warning. The default evidence policy requests REVIEW. Strict mode returns BLOCK while preserving the warning severity. Check `decision.legacyVerdict` to see what 0.3 would have returned on the same input.
+
+| Order | Result | Exit | Condition |
+| --- | --- | --- | --- |
+| 1 | CONFLICT | 2 | Git could not form a candidate. Recorded merges use their actual tree even if simulation conflicts |
+| 2 | BLOCK | 1 | A blocking finding remains, even when coverage is partial |
+| 3 | INCOMPLETE | 3 | Gaps, skipped inputs, parser exclusions, diagnostics, recovered syntax, unresolved candidate guards or a possible source-rule truncation on any base |
+| 4 | REVIEW or BLOCK | 0 or 1 | Active warnings remain. Use `--block-on-review` to block on these |
+| 5 | PASS | 0 | No active findings and no reported limitations in the selected automated checks |
+
+An inspection error still exits 3. Always read the verdict and coverage before automating a decision. A shallow repository cannot be inspected. Standard mode omits deep analysis. Runtime execution is still opt-in. PASS carries no assurance about unchecked behavior, the manual checklist or the underlying business requirements.
+
+### Inspect the decision
+
+`decision.coverage.views` reports every ancestor, count of gaps, parsed versions, skipped and excluded inputs, diagnostic and recovery counts, discovery skips, unresolved candidate guards, possible display cap, probe count and runtime status. A null parsed count means source analysis did not run. At 200 retained source rules the report conservatively flags the cap. Inspect raw per-base details for affected files.
+
+`decision.signals` groups exact duplicate findings. Each signal has a severity, evidence grade, attribution, suppression status, fingerprint and zero-based indices into the unchanged findings array. Evidence grades describe the observation available, with no probability or accuracy implied.
+
+| Grade | Observation |
+| --- | --- |
+| E0 | Snapshot states are present but cannot be classified |
+| E1 | Advisory observation without a four-snapshot predicate |
+| E2 | A structural marker or route removal, or a classified inferred predicate |
+| E3 | A declared or trusted check with matching states, or an isolated runtime observation |
+| E4 | The same isolated test gave consistent results in at least two attempts per snapshot |
+
+`decision.comparisons` includes passing and failed declared checks, trusted probes, retained source guards, inferred suggestions and runtime states. For a fixed predicate, compare base, target, source and candidate. A failing candidate after two passing parents is merge-induced if the base passed, or reintroduced if the base failed. One failing parent and a failing candidate gives target-specific or source-specific. Two failing parents and a failing candidate give pre-existing if the base failed or both-parents otherwise. With a passing candidate, failing parents are masked, an isolated base failure is resolved, and four passes are passing. Missing required values count as violations. Unavailable or unsupported observations stay unknown. These patterns describe outcomes and cannot establish a shared root cause.
+
+For environment comparisons, call `compareEnvironments(first, second)` on reports with identical commits, base, candidate tree, runner and test but distinct pinned images. Require repeatable binary outcomes across all snapshots. A difference returns environment-dependent, agreement returns consistent, and insufficient or unstable evidence returns unknown. A result can reflect missing dependencies. Compare each base separately for multiple ancestors.
+
+### Policy and migration
+
+After reviewing a warning, supply its exact 64-character fingerprint with `--evidence --suppress HASH`. Repeat that flag for additional warnings. No wildcard, repository-provided suppression or suppression of a blocking finding is accepted. Suppression changes the decision only. JSON retains all findings, SARIF records grouped signals and external suppressions, and raw annotations and regression generation retain the original findings. A PASS may include explicitly suppressed warnings.
+
+Fingerprints use SHA-256 over a version prefix and sorted finding fields, excluding ancestor membership. Commit IDs alone do not invalidate them. Changes to locations, text or observed states can change them. Limit reuse to the same project and recheck suppression reasons on every upgrade.
+
+```js
+import { audit, evaluate } from "./skills/mergeproof/scripts/audit.mjs";
+const report = audit("feature", "main", { deep: true, evidence: true });
+const strict = evaluate(report, { blockOnReview: true, suppress: [] });
+console.log(report.verdict, strict.verdict, strict.decision.coverage);
+```
+
+The API also accepts `policy` alongside `evidence: true`. Re-evaluation uses the supplied observations without rerunning repository code. Only evaluate reports from trusted callers. MCP, the editor and existing CI integrations keep the legacy default.

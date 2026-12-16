@@ -1,5 +1,11 @@
 export function sarif(r) {
-  const results = r.findings.concat(
+  const observations = r.decision
+    ? r.decision.signals.map((signal) => ({
+        ...r.findings[signal.indices[0]],
+        signal,
+      }))
+    : r.findings;
+  const results = observations.concat(
     r.gaps.map((message) => ({ rule: "incomplete", message })),
     r.conflicts.map((file) => ({
       rule: "git-conflict",
@@ -20,10 +26,31 @@ export function sarif(r) {
             informationUri: "https://github.com/Moeeryani/mergeproof",
           },
         },
+        ...(r.decision
+          ? {
+              properties: {
+                verdict: r.verdict,
+                coverageComplete: r.decision.coverage.complete,
+              },
+            }
+          : {}),
         results: results.map((f) => ({
           ruleId: f.rule,
           level: f.level === "break" ? "error" : "warning",
           message: { text: f.message },
+          ...(f.signal
+            ? {
+                partialFingerprints: { "mergeproof/v1": f.signal.fingerprint },
+                properties: {
+                  evidence: f.signal.evidence,
+                  attribution: f.signal.attribution,
+                  observations: f.signal.indices.length,
+                },
+                ...(f.signal.suppressed
+                  ? { suppressions: [{ kind: "external", status: "accepted" }] }
+                  : {}),
+              }
+            : {}),
           ...(f.file
             ? {
                 locations: [
@@ -60,7 +87,12 @@ export function dot(r) {
   );
 }
 export function risk(r) {
-  const high = r.findings.filter(
+  const active = r.decision
+    ? r.decision.signals
+        .filter((s) => !s.suppressed)
+        .map((s) => r.findings[s.indices[0]])
+    : r.findings;
+  const high = active.filter(
     (f) => f.origin === "combined-only" || f.states?.candidate === "split",
   ).length;
   return {
@@ -69,9 +101,9 @@ export function risk(r) {
         ? "critical"
         : high
           ? "high"
-          : r.gaps.length
+          : r.gaps.length || r.verdict === "INCOMPLETE"
             ? "incomplete"
-            : r.findings.length
+            : active.length
               ? "review"
               : "routine",
     combinedSignals: high,
