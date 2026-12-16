@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { withRepository } from "./git-session.mjs";
 import { snapshots } from "./objects.mjs";
-import { appTest } from "./app-test.mjs";
+import { appTest } from "./app-regression.mjs";
 import { runSnapshots } from "./runtime.mjs";
 import { propose } from "./repair-json.mjs";
 import { advise } from "./repair-ai.mjs";
