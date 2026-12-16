@@ -1,5 +1,6 @@
+import { removeTemp } from "./cleanup.mjs";
 import { execFileSync } from "node:child_process";
-import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { audit } from "./audit.mjs";
@@ -63,6 +64,6 @@ export function demo() {
     if (!r.demo.verified) throw Error("Demo verification failed");
     return r;
   } finally {
-    rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTemp(cwd);
   }
 }

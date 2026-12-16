@@ -364,11 +364,12 @@ test(
   },
 );
 test("review drafts keep hostile filenames inside a code block and never overwrite", (t) => {
+  const hostile = process.platform === "win32" ? "p/y # @team.json" : "p/y\n# @team.json";
   const f = fixture(
     t,
-    { "p/x.json": { sku: "a" }, "p/y\n# @team.json": { sku: "b" } },
+    { "p/x.json": { sku: "a" }, [hostile]: { sku: "b" } },
     { "p/x.json": { sku: "X" } },
-    { "p/y\n# @team.json": { sku: "X" } },
+    { [hostile]: { sku: "X" } },
   );
   const run = () =>
     spawnSync(

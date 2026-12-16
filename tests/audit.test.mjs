@@ -196,3 +196,20 @@ printf '{"baseRefOid":"%s","headRefOid":"%s"}' "${a}" "$head"
     }
   },
 );
+
+import { removeTemp } from "../skills/mergeproof/scripts/cleanup.mjs";
+test("temporary directory cleanup retries transient locks and surfaces persistent errors", () => {
+  const busy = Object.assign(new Error("locked"), { code: "EBUSY" });
+  let attempts = 0;
+  removeTemp("fixture", () => {
+    if (++attempts === 1) throw busy;
+  });
+  assert.equal(attempts, 2);
+  attempts = 0;
+  assert.throws(() => removeTemp("fixture", () => {
+    attempts++;
+    throw busy;
+  }), busy);
+  assert.equal(attempts, 6);
+  assert.throws(() => removeTemp("fixture", () => { throw Error("unexpected"); }), /unexpected/);
+});

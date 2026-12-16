@@ -1,3 +1,4 @@
+import { removeTemp } from "../skills/mergeproof/scripts/cleanup.mjs";
 import { execFileSync } from "node:child_process";
 import { writeFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -56,7 +57,7 @@ export function repo() {
     git,
     commit,
     branches,
-    close: () => rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }),
+    close: () => removeTemp(cwd),
   };
 }
 // Domains supply a concrete observable and independent runtime predicate.
