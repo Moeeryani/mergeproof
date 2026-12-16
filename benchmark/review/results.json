@@ -1,0 +1,38 @@
+{
+  "projects": 108,
+  "attempts": 2000,
+  "unsupported": 3,
+  "BLOCK": 1,
+  "INCOMPLETE": 53,
+  "REVIEW": 1943,
+  "reviewRowsWithoutFindings": 1922,
+  "reviewRowsWithFindings": 21,
+  "reviewFindings": 61,
+  "rules": {
+    "package-contract": 9,
+    "migration-edit": 7,
+    "inferred-equal": 30,
+    "manifest-removed": 15
+  },
+  "reviewBySimulation": {
+    "matchingTree": {
+      "empty": 1664,
+      "flagged": 17
+    },
+    "conflict": {
+      "empty": 243,
+      "flagged": 4
+    },
+    "changedResolution": {
+      "empty": 15,
+      "flagged": 0
+    }
+  },
+  "npmMirrorChecks": {
+    "reviews": 1943,
+    "changedPairs": 21,
+    "equal": 45,
+    "different": 1,
+    "retired": 29
+  }
+}

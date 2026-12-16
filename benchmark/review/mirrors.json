@@ -1,0 +1,281 @@
+{
+  "counts": {
+    "reviews": 1943,
+    "changedPairs": 21,
+    "equal": 45,
+    "different": 1,
+    "retired": 29
+  },
+  "events": [
+    {
+      "project": "django-cms/django-cms",
+      "actual": "f5409b8e686d7964f2689ac180873a97c2230881",
+      "file": "package.json",
+      "field": "devDependencies",
+      "target": "equal",
+      "source": "different",
+      "candidate": "different"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/async/package.json",
+      "field": "metadata/name",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/async/package.json",
+      "field": "metadata/version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/async/package.json",
+      "field": "name",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/async/package.json",
+      "field": "version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/async/package.json",
+      "field": "dependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/async/package.json",
+      "field": "devDependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/real-world/package.json",
+      "field": "metadata/name",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/real-world/package.json",
+      "field": "metadata/version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/real-world/package.json",
+      "field": "name",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/real-world/package.json",
+      "field": "version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/real-world/package.json",
+      "field": "dependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/real-world/package.json",
+      "field": "devDependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todomvc/package.json",
+      "field": "metadata/name",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todomvc/package.json",
+      "field": "metadata/version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todomvc/package.json",
+      "field": "name",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todomvc/package.json",
+      "field": "version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todomvc/package.json",
+      "field": "dependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todomvc/package.json",
+      "field": "devDependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todos-with-undo/package.json",
+      "field": "metadata/name",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todos-with-undo/package.json",
+      "field": "metadata/version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todos-with-undo/package.json",
+      "field": "name",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todos-with-undo/package.json",
+      "field": "version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todos-with-undo/package.json",
+      "field": "dependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/todos-with-undo/package.json",
+      "field": "devDependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/universal/package.json",
+      "field": "metadata/name",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/universal/package.json",
+      "field": "metadata/version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/universal/package.json",
+      "field": "version",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/universal/package.json",
+      "field": "dependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    },
+    {
+      "project": "reduxjs/redux",
+      "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+      "file": "examples/universal/package.json",
+      "field": "devDependencies",
+      "target": "equal",
+      "source": "retired",
+      "candidate": "retired"
+    }
+  ]
+}

@@ -1,3 +1,7 @@
+# v0.3.1-beta.1 development
+
+Explain empty REVIEW outcomes in CLI and HTML reports. Keep the manifest removal warning when an incoming branch removes both npm files and suppress redundant inferred mirror alerts for the retired pair. See the [v0.3.0 review baseline](benchmark/review/README.md).
+
 # MergeProof v0.3.0
 
 Review Flask, FastAPI and Express route collisions and missing Django migration dependencies. Add trusted programmatic checks, standalone Node and pytest integer-limit tests, improved JavaScript scope handling, skipped-file diagnostics, real editor and MCP client smoke tests, and an offline benchmark explorer.

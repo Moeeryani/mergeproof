@@ -1,6 +1,6 @@
 {
   "name": "@moeeryani/mergeproof",
-  "version": "0.3.0",
+  "version": "0.3.1-beta.1",
   "description": "Review the combined behavior of two Git branches, including clean merges.",
   "license": "MIT",
   "type": "module",
@@ -30,6 +30,7 @@
     "benchmark:public": "node benchmark/public.mjs",
     "benchmark:storefront": "node benchmark/storefront.mjs",
     "benchmark:controls": "node benchmark/bench/controls.mjs",
+    "benchmark:review": "node benchmark/review/baseline.mjs",
     "benchmark:history": "node benchmark/bench/history.mjs",
     "mcp": "node skills/mergeproof/scripts/mcp.mjs",
     "benchmark:explorer": "node benchmark/explorer.mjs"

@@ -1,5 +1,7 @@
 # Benchmark plan
 
+[Stable REVIEW baseline and independent npm checks](benchmark/review/README.md)
+
 Separate [controlled cases](benchmark/README.md), [history](benchmark/bench/README.md), [reconstructed merges](benchmark/registry/README.md) and [framework studies](benchmark/frameworks/README.md). Tree agreement verifies reconstruction only.
 
 ## Proposed v0.4.0-beta.2 targets

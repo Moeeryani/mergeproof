@@ -173,6 +173,12 @@ export function discoverRules(r, { files, read, preload }, history) {
     result.scanned++;
     if (path.basename(file) === "package.json") {
       const lock = path.join(path.dirname(file), "package-lock.json");
+      // A removed package no longer has a mirror to compare. Keep the
+      // manifest warning and retain field evidence for one-sided deletions.
+      if ([file, lock].every(f =>
+        !files(r.source).has(f) && !files(r.tree).has(f) &&
+        !r.targetChanges.includes(f)
+      )) continue;
       if (files(r.base).has(lock)) {
         for (const k of [
           "version",
