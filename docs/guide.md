@@ -1,4 +1,4 @@
-# MergeProof 0.3.0
+# MergeProof 0.3.1
 
 ## Framework checks and extensions
 
@@ -13,7 +13,7 @@ Python audits now compare keyword names, keyword-only requirements, defaults, po
 Requires Git 2.38+, Node 20+ and Python 3.9+ for Python analysis. The packaged CLI has no runtime npm dependencies.
 
 ```sh
-git clone --branch v0.3.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch v0.3.1 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 node skills/mergeproof/scripts/cli.mjs demo --html /tmp/checkout.html
 npm test

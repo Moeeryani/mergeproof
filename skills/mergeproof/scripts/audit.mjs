@@ -100,7 +100,7 @@ export function audit(
         right = changes(base, b),
         set = new Set(left);
       const report = {
-        version: "0.3.1-rc.1",
+        version: "0.3.1",
         source: b,
         target: a,
         base,

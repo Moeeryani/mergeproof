@@ -5,7 +5,7 @@ expected=$(node -p "require('./package.json').version")
 npm install -g --prefix "global install" --ignore-scripts --no-audit --no-fund "$archive"
 export PATH="$PWD/global install/bin:$PWD/global install:$PATH"
 test "$(mergeproof --version)" = "$expected"
-for previous in clean 0.3.0 0.3.1-beta.2; do
+for previous in clean 0.3.0 0.3.1-beta.2 0.3.1-rc.1; do
   dir="$previous install"
   install_local() {
     npm install --prefix "$dir" --ignore-scripts --no-audit --no-fund "$1"

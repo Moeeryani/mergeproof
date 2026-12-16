@@ -1,6 +1,6 @@
 # MergeProof
 
-> **إصدار تجريبي** · جرّب `npx --yes @moeeryani/mergeproof@0.3.1-rc.1 demo`. أوامر التثبيت أدناه مخصصة للإصدار المستقر 0.3.0.
+**يُتمّ Git دمج الفرعين دون تعارض. يتحقّق MergeProof مما إذا كانا لا يزالان يعملان معًا.**
 
 [نتائج الفحص في 19 مشروعًا](benchmark/frameworks/README.md) · [تصفح النتائج محليًا](benchmark/explorer.html) · [القواعد المخصصة وتوليد الاختبارات](docs/extensions.md)
 
@@ -9,18 +9,18 @@
 [دليل الإصدار](docs/guide.md) · [نتائج الاختبارات](benchmark/bench/README.md)
 
 ```sh
-npx --yes @moeeryani/mergeproof@0.3.0 demo --html checkout.html
+npx --yes @moeeryani/mergeproof@0.3.1 demo --html checkout.html
 ```
 
 افتح التقرير محليًا لتتبّع العلاقة بين المبلغ والحد المسموح به. يتحقق المثال من الإصلاح بمحاكاة دمج ثانية.
 
-[English](README.md) · [الإصدار 0.3.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.0)
+[English](README.md) · [الإصدار 0.3.1](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1)
 
 قد ينجح الدمج في Git ويتعطل التطبيق. تخيّل أن فرعًا رفع مبلغ الدفع إلى 106، بينما خفّض فرع آخر الحد المسموح به إلى 102 في ملف مختلف. ينجح كل فرع بمفرده وتفشل عملية الدفع بعد الدمج.
 
 تقارن الأداة القاعدة التي تحددها في أربعة مواضع، وهي نقطة التفرع والفرع المستهدف والفرع الوارد ونتيجة الدمج المتوقعة. يمكنك [تجربة المثال](docs/contracts.md) محليًا.
 
-## الإصدار 0.3.0
+## الإصدار 0.3.1
 
 يكتشف الفحص العميق علاقات محتملة بين الحقول ويستفيد من سجل Git عندما تتغير قيمتان معًا عبر عدة مراجعات. يبقى الاقتراح للمراجعة إلى أن تعتمد القاعدة. يدعم الفحص ملفات JSON وYAML ويتتبّع السجلات بعد تغيّر ترتيبها. راجع [خمس عمليات دمج حقيقية وإصلاحاتها](benchmark/SCALE.md) في مشاريع التجارة الإلكترونية وإدارة المحتوى.
 
@@ -30,21 +30,21 @@ mergeproof audit feature main --discover --suggest candidates.json --html eviden
 
 راجع [منهجية الاكتشاف](docs/discovery.md) و[التجارب على مستودعات عامة](benchmark/PUBLIC.md). يتيح الخيار `--check` تشغيل اختبار محدد داخل Docker بعد مراجعة الشيفرة والموافقة على تنفيذها.
 
-## التثبيت والتجربة
+## التثبيت والتجربة بعد نشر الإصدار
 
 تحتاج إلى Node.js 20 أو أحدث وGit 2.38 أو أحدث.
 
 ثبّت [الأداة من npm](https://www.npmjs.com/package/@moeeryani/mergeproof).
 
 ```sh
-npm install -g @moeeryani/mergeproof
+npm install -g @moeeryani/mergeproof@0.3.1
 mergeproof --version
 ```
 
 لتجربة مثال الدفع في مستودع مؤقت، نزّل الإصدار وشغّل المثال.
 
 ```sh
-git clone --branch v0.3.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch v0.3.1 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo:discover
 ```

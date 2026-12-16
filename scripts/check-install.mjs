@@ -21,7 +21,20 @@ assert.equal(api, await import(pathToFileURL(local.resolve(scripts + "audit.mjs"
 const f = scenario(domains[0], 0);
 const conflict = repo();
 try {
-  assert.equal(api.audit("feature", "main", { cwd: f.cwd }).verdict, "BLOCK");
+  const report = api.audit("feature", "main", { cwd: f.cwd });
+  assert.equal(report.verdict, "BLOCK");
+  assert.equal(report.version, version);
+  assert.ok(readFileSync(join(prefix, "demo.html"), "utf8").includes(`MergeProof / ${version}<`));
+  const server = spawnSync(process.execPath, [local.resolve(scripts + "mcp.mjs")], {
+    cwd: f.cwd,
+    encoding: "utf8",
+    input: JSON.stringify({
+      jsonrpc: "2.0", id: 1, method: "initialize",
+      params: { protocolVersion: "2025-06-18" },
+    }) + "\n",
+  });
+  assert.equal(server.status, 0, server.stderr);
+  assert.equal(JSON.parse(server.stdout).result.serverInfo.version, version);
   conflict.branches({ "a b": "1" }, { "a b": "2" }, { "a b": "3" });
   for (const [source, expected] of [["feature", 2], ["missing-ref", 3]]) {
     const task = spawnSync(process.execPath, [cli, "audit", source, "main"], {
