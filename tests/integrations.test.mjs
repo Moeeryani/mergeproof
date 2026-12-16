@@ -72,7 +72,7 @@ test(
     assert.match(readFileSync(summary, "utf8"), /CONFLICT/);
   },
 );
-import { review } from "../integrations/vscode/extension.cjs";
+import { review, launcher } from "../integrations/vscode/extension.cjs";
 test("editor refuses untrusted workspaces and uses a fixed command on a trusted project", () => {
   const workspace = {
     isTrusted: false,
@@ -90,10 +90,10 @@ test("editor refuses untrusted workspaces and uses a fixed command on a trusted 
     assert.equal(opts.cwd, "/a path");
     done({ code: 1 }, "BLOCK", "");
   };
-  review(vscode, channel, run);
+  review(vscode, channel, run, () => launcher("linux"));
   assert.equal(ran, false);
   workspace.isTrusted = true;
-  review(vscode, channel, run);
+  review(vscode, channel, run, () => launcher("linux"));
   assert.equal(output, "BLOCK");
 });
 test(
@@ -130,3 +130,12 @@ test(
       );
   },
 );
+
+test("Windows editor resolves Node and npm CLI paths without a batch shell", () => {
+  const node = String.raw`C:\Program Files\nodejs\node.exe`;
+  const cli = String.raw`D:\Tools & Apps\node_modules\@moeeryani\mergeproof\skills\mergeproof\scripts\cli.mjs`;
+  const paths = String.raw`.;relative;"C:\Program Files\nodejs";D:\Tools & Apps`;
+  const exists = file => [node, cli].includes(file);
+  assert.deepEqual(launcher("win32", paths, exists), [node, cli]);
+  assert.deepEqual(launcher("win32", ".", () => true), ["mergeproof"]);
+});

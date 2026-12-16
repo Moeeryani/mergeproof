@@ -1,5 +1,36 @@
 const { execFile } = require("node:child_process");
-function review(vscode, channel, run = execFile) {
+const { win32 } = require("node:path");
+const { existsSync } = require("node:fs");
+
+// Windows npm shims are batch files. Resolve the global install without a shell.
+function launcher(
+  platform = process.platform,
+  path = process.env.PATH,
+  exists = existsSync,
+) {
+  if (platform === "win32") {
+    const dirs = (path ?? "")
+      .split(";")
+      .map((dir) => dir.replace(/^"|"$/g, ""))
+      .filter((dir) => win32.isAbsolute(dir));
+    const lookup = (...parts) =>
+      dirs.map((dir) => win32.join(dir, ...parts)).find(exists);
+    const node = lookup("node.exe");
+    const cli = lookup(
+      "node_modules",
+      "@moeeryani",
+      "mergeproof",
+      "skills",
+      "mergeproof",
+      "scripts",
+      "cli.mjs",
+    );
+    if (node && cli) return [node, cli];
+  }
+  return ["mergeproof"];
+}
+exports.launcher = launcher;
+function review(vscode, channel, run = execFile, resolveCommand = launcher) {
   const folders = vscode.workspace.workspaceFolders;
   if (
     !vscode.workspace.isTrusted ||
@@ -9,12 +40,13 @@ function review(vscode, channel, run = execFile) {
     return vscode.window.showWarningMessage(
       "Open one trusted local Git project.",
     );
+  const [bin, ...args] = resolveCommand();
   channel.show(true);
   channel.replace("Inspecting committed revisions…\n");
   return new Promise((resolve) =>
     run(
-      "mergeproof",
-      ["audit", "HEAD", "--deep"],
+      bin,
+      [...args, "audit", "HEAD", "--deep"],
       {
         cwd: folders[0].uri.fsPath,
         timeout: 120000,
