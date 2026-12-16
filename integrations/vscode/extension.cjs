@@ -111,7 +111,7 @@ function review(
   channel,
   run = execFile,
   resolveCommand = launcher,
-  diagnostics,
+  diagnostics = null,
   isCurrent = () => true,
 ) {
   const folders = vscode.workspace.workspaceFolders;
