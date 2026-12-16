@@ -3,7 +3,15 @@ import { createInterface } from "node:readline";
 import { audit } from "./audit.mjs";
 import { project } from "./project.mjs";
 import { summary } from "./report.mjs";
+import { isAbsolute } from "node:path";
+import { overview } from "./review.mjs";
 import { dot } from "./outputs.mjs";
+if (process.argv.length > 2) {
+  const [flag, root] = process.argv.slice(2);
+  if (flag !== "--repo" || process.argv.length !== 4 || !isAbsolute(root))
+    throw Error("Expected --repo ABSOLUTE_PATH");
+  process.chdir(root);
+}
 const versions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const tools = ["doctor", "audit", "graph"].map((name) => ({
   name,
@@ -18,7 +26,19 @@ const tools = ["doctor", "audit", "graph"].map((name) => ({
     properties:
       name === "doctor"
         ? {}
-        : { source: { type: "string" }, target: { type: "string" } },
+        : {
+            source: { type: "string" },
+            target: { type: "string" },
+            ...(name === "audit"
+              ? {
+                  evidence: {
+                    type: "boolean",
+                    description:
+                      "Include a structured verdict and coverage counts",
+                  },
+                }
+              : {}),
+          },
     required: name === "doctor" ? [] : ["source", "target"],
     additionalProperties: false,
   },
@@ -31,7 +51,7 @@ function dispatch(method, p) {
         ? p.protocolVersion
         : versions[0],
       capabilities: { tools: {} },
-      serverInfo: { name: "mergeproof", version: "0.4.0-alpha.6" },
+      serverInfo: { name: "mergeproof", version: "0.4.0-beta.1" },
     };
   if (method === "ping") return {};
   if (method === "tools/list") return { tools };
@@ -42,6 +62,7 @@ function dispatch(method, p) {
     !tool ||
     typeof args !== "object" ||
     Array.isArray(args) ||
+    ("evidence" in args && typeof args.evidence !== "boolean") ||
     Object.keys(args).some(
       (k) => !Object.hasOwn(tool.inputSchema.properties, k),
     ) ||
@@ -57,7 +78,11 @@ function dispatch(method, p) {
     const r =
       p.name === "doctor"
         ? project()
-        : audit(args.source, args.target, { deep: true, impact: p.name === "graph" });
+        : audit(args.source, args.target, {
+            deep: true,
+            evidence: args.evidence === true,
+            impact: p.name === "graph",
+          });
     const text =
       p.name === "doctor"
         ? JSON.stringify(r)
@@ -65,6 +90,7 @@ function dispatch(method, p) {
           ? dot(r)
           : summary(r);
     return {
+      ...(r.decision ? { structuredContent: overview(r) } : {}),
       content: [
         {
           type: "text",

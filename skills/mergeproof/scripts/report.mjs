@@ -1,15 +1,28 @@
+import { signals, overview, count } from "./review.mjs";
 import { createHash } from "node:crypto";
 const script = `const search=document.querySelector('#filter')
 const rows=[...document.querySelectorAll('section tbody tr')]
-search.addEventListener('input',()=>{
+const severity=document.getElementById('severity')
+const count=document.getElementById('matches')
+function filter(){
  const query=search.value.toLowerCase().trim()
  let visible=0
  for(const row of rows){
- row.hidden=!row.textContent.toLowerCase().includes(query)
+ row.hidden=!row.textContent.toLowerCase().includes(query) ||
+   !!(severity?.value && (!row.closest('#signals') || row.cells[0].textContent!==severity.value))
  if(!row.hidden)visible++
  }
- document.querySelector('output').textContent=visible+' of '+rows.length+' rows'
-})
+ count.textContent=visible+' of '+rows.length+' rows'
+}
+search.oninput=filter
+if(severity)severity.onchange=filter
+document.getElementById('clear').onclick=()=>{
+ search.value=''
+ if(severity)severity.value=''
+ filter()
+ search.focus()
+}
+filter()
 const graph=document.getElementById('focus')
 if(graph){
  const kind=document.getElementById('kind')
@@ -126,7 +139,7 @@ function scopeNotes(r) {
   return notes;
 }
 
-function decisionNotes(r) {
+function decisionNotes(r, includeSignals = true) {
   if (!r.decision) return [];
   const { coverage, signals, legacyVerdict, blockOnReview } = r.decision;
   return [
@@ -146,7 +159,7 @@ function decisionNotes(r) {
           view.unresolved +
           (view.ruleLimit ? " · source rule display limit reached" : ""),
       ),
-    ...signals.map((s) =>
+    ...(includeSignals ? signals : []).map((s) =>
       [
         s.suppressed ? "SUPPRESSED" : s.severity,
         s.rule,
@@ -341,8 +354,10 @@ export function html(r) {
     ...r.changes,
   ]);
   const list = (arr) => arr.map((x) => "<p>" + esc(x) + "</p>").join("");
+  const info = r.decision ? overview(r) : null;
+  const grouped = info ? signals(r) : [];
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${hash}'"><title>MergeProof · ${esc(r.verdict)}</title>
-<style>body{font:16px/1.5 system-ui;background:#0b1920;color:#eefafa;margin:0 auto;max-width:960px;padding:4vw}header,aside{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}b{color:#62e6bd}strong{color:#ffbc86}h1{font-size:clamp(32px,6vw,66px);letter-spacing:-.05em;line-height:1.1}section,details{background:#122831;padding:20px;margin:15px 0;border-radius:12px}summary{cursor:pointer}h2{font-size:18px;margin:0 0 10px}p,td{overflow-wrap:anywhere}p{color:#bdd4d9}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.scroll{overflow:auto;max-height:480px}th,td{padding:10px;border-bottom:1px solid #2a454d}th{color:#79e6c6}td:last-child{color:#ffcc9e}code{overflow-wrap:anywhere}a{color:#84efca}input{background:#122831;color:white;padding:12px;border:1px solid #5cae99;border-radius:6px;font:inherit;max-width:90%}output{color:#79e6c6;margin-left:12px}th{position:sticky;top:0;background:#122831}section{border:1px solid #25424c}label{display:block;margin:20px 0 6px}select,button{padding:9px;color:#bbf6e1;background:#0b1920;border:1px solid #37665d;border-radius:6px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}button{margin:3px}button:hover{border-color:#62e6bd}.graph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:20px 0}.graph article{min-width:0;background:#10242c;padding:12px;border-radius:8px}
+<style>body{font:16px/1.5 system-ui;background:#0b1920;color:#eefafa;margin:0 auto;max-width:960px;padding:4vw}header,aside{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}b{color:#62e6bd}strong{color:#ffbc86}h1{overflow-wrap:anywhere;font-size:clamp(32px,6vw,66px);letter-spacing:-.05em;line-height:1.1}section,details{background:#122831;padding:20px;margin:15px 0;border-radius:12px}summary{cursor:pointer}h2{font-size:18px;margin:0 0 10px}p,td{overflow-wrap:anywhere}p{color:#bdd4d9}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.scroll{overflow:auto;max-height:480px}th,td{padding:10px;border-bottom:1px solid #2a454d}th{color:#79e6c6}td:last-child{color:#ffcc9e}code{overflow-wrap:anywhere}a{color:#84efca}input{background:#122831;color:white;padding:12px;border:1px solid #5cae99;border-radius:6px;font:inherit;max-width:90%}output{color:#79e6c6;margin-left:12px}th{position:sticky;top:0;background:#122831}section{border:1px solid #25424c}label{display:block;margin:20px 0 6px}select,button{padding:9px;color:#bbf6e1;background:#0b1920;border:1px solid #37665d;border-radius:6px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}button{margin:3px}button:hover{border-color:#62e6bd}.graph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:20px 0}.graph article{min-width:0;background:#10242c;padding:12px;border-radius:8px}
 .controls{display:flex;gap:16px;flex-wrap:wrap}.controls label{margin:0;min-width:0;max-width:100%}.controls select{display:block;margin-top:6px;font:inherit}
 .graph .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;overflow-wrap:anywhere;border:1px solid #587170;background:#0b1920}
 .graph button{display:block;text-align:left;font:inherit;width:100%;margin:6px 0}
@@ -350,15 +365,52 @@ export function html(r) {
 .graph article p{font-size:13px;margin:12px 0 6px}
 @media(max-width:850px){.graph{grid-template-columns:1fr}.graph .center{order:-1}}
 </style>
-<header><b>⑂ &nbsp; MergeProof / 0.4.0-alpha.6</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
-<h1>${esc(r.verdict)} <strong>·</strong> ${r.findings.length} findings</h1>
+<header><b>⑂ &nbsp; MergeProof / 0.4.0-beta.1</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
+<h1>${esc(r.verdict)} <strong>·</strong> ${count(r.findings.length, "finding")}</h1>
 <p>${esc(reviewNote(r))}</p>
-${list(decisionNotes(r))}
+${list(decisionNotes(r, false))}
+${info ? `<aside><b>${count(info.errors, "error")} · ${count(info.warnings, "warning")} · ${info.suppressed} suppressed</b><a href="#signals">Inspect signals ↓</a></aside>` : ""}
 ${list(scopeNotes(r))}
 <aside>${r.changes.length} candidate paths &nbsp; / &nbsp; ${r.overlap.length} shared paths &nbsp; / &nbsp; ${r.conflicts.length} Git conflicts</aside>
 ${r.demo ? section("Checkout · verified repair", list([r.demo.scenario, r.demo.repair + " · the combined guard now passes static analysis."])) : ""}
 <label for="filter">Filter evidence by file, rule or outcome</label>
-<input type="search" id="filter" placeholder="Try checkout.ts"><output aria-live="polite"></output>
+<input type="search" id="filter" placeholder="Try checkout.ts">
+${info ? '<select id="severity" aria-label="Show signals by severity"><option value="">All rows</option><option>Error</option><option>Warning</option><option>Suppressed</option></select>' : ""}
+<button type="button" id="clear">Reset filters</button>
+<output aria-live="polite" id="matches"></output>
+${
+  info
+    ? `<section id="signals"><h2>Signals · ${grouped.length}</h2>${
+        grouped.length
+          ? table(
+              ["Status", "Location", "Evidence", "Finding and next step"],
+              grouped.map((s) => [
+                s.suppressed
+                  ? "Suppressed"
+                  : s.severity === "error"
+                    ? "Error"
+                    : "Warning",
+                s.file + (s.line ? ":" + s.line : ""),
+                s.evidence +
+                  " · " +
+                  s.attribution +
+                  " · " +
+                  s.indices.length +
+                  " observation(s)",
+                [s.rule, s.message, s.remedy].filter(Boolean).join(" · "),
+              ]),
+            ) +
+            "<details><summary>Fingerprints for policy review</summary>" +
+            list(
+              grouped.map(
+                (s) => s.rule + " · " + s.file + " · " + s.fingerprint,
+              ),
+            ) +
+            "</details>"
+          : "<p>No signals in selected checks. Check coverage before merging.</p>"
+      }</section>`
+    : ""
+}
 ${
   r.semantic
     ? section(

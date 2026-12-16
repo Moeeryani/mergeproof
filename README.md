@@ -2,7 +2,9 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
-**v0.4.0-alpha.6 development branch.** Trace a frontend request to a backend handler and a SQL migration with the [impact explorer](docs/guide.md#semantic-dependency-graph). Run `npm run demo:impact -- impact.html` for a temporary Git merge checked against SQLite.
+**v0.4.0-beta.1 development branch.** Run `node skills/mergeproof/scripts/cli.mjs setup --brief` from a checkout to choose revisions interactively. See the [report guide](docs/guide.md#guided-review-and-reports), [editor commands](integrations/vscode/README.md) and [agent configuration](docs/guide.md#local-agent-connections).
+
+Trace a frontend request to a backend handler and a SQL migration with the [impact explorer](docs/guide.md#semantic-dependency-graph). Run `npm run demo:impact -- impact.html` for a temporary Git merge checked against SQLite.
 
 Use [incremental scans](docs/guide.md#incremental-scans-and-resource-limits) with `node skills/mergeproof/scripts/cli.mjs scan feature main`. Review changed dependencies first, limit work and see which modules were omitted. Persistent caching is opt-in. Try `npm run benchmark:performance` for four synthetic monorepos.
 
@@ -95,7 +97,7 @@ git fetch origin main refs/pull/42/head
 mergeproof pr 42 --deep
 ```
 
-Add `--draft review.md` for a local Markdown review or `--annotations warnings.txt` for workflow annotations. The CLI reads GitHub metadata twice to detect revision changes. It does not publish comments. For an existing two-parent merge commit M, compare the recorded tree with the simulation using:
+Add `--draft review.md` for a local Markdown review or `--annotations warnings.txt` for workflow annotations. The CLI reads GitHub metadata twice to detect revision changes. The default is read-only. [Preview GitHub comments and Checks](docs/guide.md#github-review-delivery) locally. Sending either requires an explicit destination and write flag. Forks remain read-only. For an existing two-parent merge commit M, compare the recorded tree with the simulation using:
 
 ```sh
 mergeproof audit M^2 M^1 --actual M --deep --json

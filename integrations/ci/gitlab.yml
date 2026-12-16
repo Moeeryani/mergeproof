@@ -1,8 +1,10 @@
 mergeproof:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE == "detached"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE == "detached" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_MERGE_REQUEST_TARGET_PROJECT_ID'
   variables:
     GIT_DEPTH: "0"
   script:
-    - git fetch --no-tags origin "refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - test -n "$CI_MERGE_REQUEST_SOURCE_PROJECT_ID" && test "$CI_MERGE_REQUEST_SOURCE_PROJECT_ID" = "$CI_MERGE_REQUEST_TARGET_PROJECT_ID" || exit 3
+    - git check-ref-format "refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || exit 3
+    - git fetch --no-tags origin "refs/heads/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || exit 3
     - mergeproof audit --deep -- "$CI_COMMIT_SHA" FETCH_HEAD

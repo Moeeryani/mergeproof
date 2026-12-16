@@ -3,7 +3,7 @@
   "publisher": "moeeryani",
   "displayName": "MergeProof Review",
   "description": "Inspect the current committed branch with a locally installed MergeProof CLI.",
-  "version": "0.4.0-alpha.6",
+  "version": "0.4.0-beta.1",
   "private": true,
   "engines": {
     "vscode": "^1.90.0"
@@ -25,7 +25,26 @@
       {
         "command": "mergeproof.review",
         "title": "MergeProof: Review Current Branch"
+      },
+      {
+        "command": "mergeproof.evidence",
+        "title": "MergeProof: Show Evidence in Problems"
+      },
+      {
+        "command": "mergeproof.clear",
+        "title": "MergeProof: Clear Diagnostics"
       }
     ]
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Moeeryani/mergeproof.git",
+    "directory": "integrations/vscode"
+  },
+  "files": [
+    "extension.cjs",
+    "README.md",
+    "LICENSE"
+  ]
 }

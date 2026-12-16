@@ -1,3 +1,5 @@
+import { overview } from "./review.mjs";
+
 export function sarif(r) {
   const observations = r.decision
     ? r.decision.signals.map((signal) => ({
@@ -14,6 +16,8 @@ export function sarif(r) {
       level: "break",
     })),
   );
+  const ids = [...new Set(results.map((f) => f.rule))];
+  const index = new Map(ids.map((id, i) => [id, i]));
   return {
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
     version: "2.1.0",
@@ -22,6 +26,10 @@ export function sarif(r) {
         tool: {
           driver: {
             name: "MergeProof",
+            rules: ids.map((id) => ({
+              id,
+              shortDescription: { text: "MergeProof · " + id },
+            })),
             version: r.version,
             informationUri: "https://github.com/Moeeryani/mergeproof",
           },
@@ -29,19 +37,21 @@ export function sarif(r) {
         ...(r.decision
           ? {
               properties: {
-                verdict: r.verdict,
-                coverageComplete: r.decision.coverage.complete,
+                ...overview(r),
+                mode: r.mode,
               },
             }
           : {}),
         results: results.map((f) => ({
           ruleId: f.rule,
+          ruleIndex: index.get(f.rule),
           level: f.level === "break" ? "error" : "warning",
           message: { text: f.message },
           ...(f.signal
             ? {
                 partialFingerprints: { "mergeproof/v1": f.signal.fingerprint },
                 properties: {
+                  ...(f.remedy ? { remedy: f.remedy } : {}),
                   evidence: f.signal.evidence,
                   attribution: f.signal.attribution,
                   observations: f.signal.indices.length,
@@ -51,7 +61,8 @@ export function sarif(r) {
                   : {}),
               }
             : {}),
-          ...(f.file
+          ...(f.file &&
+          !f.file.split("/").some((x) => !x || x === "." || x === "..")
             ? {
                 locations: [
                   {
@@ -62,7 +73,9 @@ export function sarif(r) {
                           .map(encodeURIComponent)
                           .join("/"),
                       },
-                      region: { startLine: f.line ?? 1 },
+                      ...(Number.isSafeInteger(f.line) && f.line > 0
+                        ? { region: { startLine: f.line } }
+                        : {}),
                     },
                   },
                 ],

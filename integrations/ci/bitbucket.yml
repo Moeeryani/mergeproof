@@ -6,5 +6,6 @@ pipelines:
       - step:
           name: Review committed pull request
           script:
-            - git fetch --no-tags origin "refs/heads/$BITBUCKET_PR_DESTINATION_BRANCH"
+            - git check-ref-format "refs/heads/$BITBUCKET_PR_DESTINATION_BRANCH" || exit 3
+            - git fetch --no-tags origin "refs/heads/$BITBUCKET_PR_DESTINATION_BRANCH" || exit 3
             - mergeproof audit --deep -- "$BITBUCKET_COMMIT" FETCH_HEAD

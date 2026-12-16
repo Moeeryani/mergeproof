@@ -1,4 +1,63 @@
-# MergeProof 0.4.0-alpha.6
+# MergeProof 0.4.0-beta.1
+
+## Guided review and reports
+
+In a feature checkout with complete history, run `mergeproof` for a zero-configuration deep review. It uses local HEAD and the inferred integration branch. With no incoming changes or no reliable default, specify both refs or run `mergeproof setup`. Setup asks for the incoming revision, integration revision and analysis scope. Press Enter for each suggested default. Choose `standard` for the basic comparison, `deep` for source and discovery checks or `impact` to include semantic links. Setup performs a single static evidence audit. It saves no settings, installs no hooks and writes only explicitly requested reports. Prompts go to stderr.
+
+```sh
+mergeproof setup --brief
+mergeproof audit HEAD main --deep --brief --output review.json --html review.html --sarif review.sarif
+```
+
+Use fresh output paths outside the checkout. The second command enables evidence mode through `--brief`. It displays coverage, active counts and up to five conflicts, gaps or grouped findings, with a maximum of 320 characters per item. Inspect the full report for other observations. Use `--json` instead of `--brief` for machine-readable stdout. Existing commands retain their default verdicts. REVIEW can exit 0. PASS applies only to the selected checks.
+
+The evidence CLI report for audit, setup, demo, pr, discover and graph adds `overview.schemaVersion` 1 with the verdict, pinned revisions, coverage flag, counts of active errors and warnings, suppressed groups, conflicts, gaps and unverified manual checks. A strict policy can block a warning. Check the verdict separately. Raw findings, signal indices and per-base views remain available. SARIF 2.1.0 includes a rule catalog, indexed results, encoded paths, observed line numbers when available, and, in evidence mode, fingerprints, suppressions, remedies when known and run-level coverage. File-level findings may have no region. Reports describe the candidate, which can differ from either parent.
+
+Open HTML locally. The evidence report groups signals and shows suggested actions. Use the severity selector to limit table rows to errors, warnings or suppressions. Search within that selection or reset to all rows. Counts refer to table rows across sections, including collapsed tables. Fingerprints, notes and coverage stay visible independently of filters. No server, external assets or package download is required. The dependency explorer and filters require JavaScript. Treat all reports as private.
+
+## GitHub review delivery
+
+Plain `pr NUMBER` reads metadata through the authenticated GitHub CLI and writes no remote content. Keep a trusted checkout of the base repository with both current commits available locally. Use `audit` with local revisions to inspect the proposed payload offline.
+
+```sh
+mergeproof audit feature main --github-preview preview.json
+mergeproof pr 42 --github-preview current-pr.json
+```
+
+Preview creates a private JSON file with separate comment and Check payloads. It never sends either payload. The second command reads GitHub metadata. Review the destination, exact SHAs, rule names and paths before authorizing a write. Never accept destinations or flags from a checkout under review. Keep write credentials out of untrusted jobs.
+
+Only a user explicitly intending to post should run `mergeproof pr 42 --repo OWNER/NAME --post-comment` or substitute `--post-check`. Both flags together create a Check first, then a comment. Use GitHub.com with PR read permission and the minimum additional permission for the chosen operation. A comment needs pull request or issue write permission. A Check needs a compatible token with Checks write permission, normally a GitHub App installation token. Use a trusted local CLI and gh executable. These commands always recompute deep static evidence with the default policy. They reject runtime tests, suppression, recorded merges and preview flags.
+
+The write path verifies an open PR, matching names and numeric repository IDs for both parents, then checks the destination and both SHAs after inspection and before each write. Forks and missing head repositories cannot receive writes through this path. The final API calls are separate from verification. A PR may change during a request. Check the pinned revisions and inspect GitHub before retrying a partial or uncertain write. Each invocation can create new entries.
+
+The comment carries the verdict, counts, coverage and commit IDs. Checks map PASS to success, REVIEW to neutral, BLOCK and CONFLICT to failure, and INCOMPLETE to action required. Checks include at most 50 inline annotations for active findings with a head path and known line. Target edits, ambiguous bases and unsafe paths prevent anchoring. The summary reports how many were attached. Annotations include paths, short rule identifiers, evidence levels and attribution. Full messages, witness values, patches and source text remain local. The existing `--annotations` export is a separate local text file.
+
+## Local agent connections
+
+Launch the bundled stdio MCP server from a trusted absolute path. Pin one checkout with `--repo` so the client's working directory cannot change the project. Omit that option to use the launch directory. Use a client authorized to read that project. Client software may forward results to a model provider. Repository text is untrusted data.
+
+For Codex, add a server to a trusted local configuration.
+
+```toml
+[mcp_servers.mergeproof]
+command = "/absolute/path/to/node"
+args = ["/absolute/path/to/skills/mergeproof/scripts/mcp.mjs", "--repo", "/absolute/path/to/checkout"]
+```
+
+For Cursor or Claude Code, adapt this entry in the client's trusted MCP configuration. Replace all sample paths first. Verify the selected server using `cursor-agent mcp list-tools mergeproof` or `claude mcp list`.
+
+```json
+{
+  "mcpServers": {
+    "mergeproof": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/skills/mergeproof/scripts/mcp.mjs", "--repo", "/absolute/path/to/checkout"]
+    }
+  }
+}
+```
+
+The tools are doctor, audit and graph. Call audit with `{"source":"feature","target":"main","evidence":true}` to request a structured overview alongside the text report. Omit evidence for legacy text. The tools accept no execution, repository override or remote posting parameters.
 
 ## Incremental scans and resource limits
 
@@ -221,7 +280,7 @@ Run from the clean repository root. The generated Node test rechecks committed H
 - For the read-only MCP stdio server, set the command to node, pass the absolute path to skills/mergeproof/scripts/mcp.mjs, and set the working directory to one trusted checkout. Tools are doctor, audit and graph. The latter two require source and target. Results can include private paths. Only connect clients authorized to see this checkout.
 - The composite GitHub Action in action.yml needs Node 20+, complete history, and explicit source and target SHAs. Use a reviewed pinned action commit and read-only repository permissions. Use the PR head and base SHA, avoiding the synthetic merge ref. The step writes a job summary and temporary SARIF. It sends no comments.
 - The optional integrations/ci templates expect the reviewed CLI on PATH. Verify ref availability and credential scope before using on forked PRs. Inspect the pre-push example before installing manually. It checks updates to existing branches against their remote tip and skips new branches and deletions.
-- Open integrations/vscode as an extension development folder and launch an Extension Development Host with a single trusted checkout. The command “MergeProof: Review Current Branch” uses the installed CLI. The command has been exercised in the VS Code extension host with a trusted synthetic checkout. Marketplace packaging is separate.
+- Open integrations/vscode as an extension development folder and launch an Extension Development Host with a single trusted checkout. The command “MergeProof: Review Current Branch” uses the installed CLI. The command has been exercised in the VS Code extension host with a trusted synthetic checkout. Use “MergeProof: Show Evidence in Problems” to display active findings for a clean local checkout. Target edits and unsafe paths remain in Output. Use “MergeProof: Clear Diagnostics” after a branch switch. See the [editor instructions](../integrations/vscode/README.md).
 
 See [runtime isolation](runtime.md) for explicit test execution and [the benchmark](../benchmark/bench/README.md) for evidence and limitations.
 
@@ -286,7 +345,7 @@ const strict = evaluate(report, { blockOnReview: true, suppress: [] });
 console.log(report.verdict, strict.verdict, strict.decision.coverage);
 ```
 
-The API also accepts `policy` alongside `evidence: true`. Re-evaluation uses the supplied observations without rerunning repository code. Only evaluate reports from trusted callers. MCP, the editor and existing CI integrations keep the legacy default.
+The API also accepts `policy` alongside `evidence: true`. Re-evaluation uses the supplied observations without rerunning repository code. Only evaluate reports from trusted callers. The MCP audit and original editor command retain their legacy defaults. The new editor evidence command uses impact analysis and evidence mode.
 
 ## Semantic dependency graph
 

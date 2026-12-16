@@ -5,8 +5,11 @@ import assert from "node:assert/strict";
 const client = new Client({ name: "mergeproof-smoke", version: "1.0.0" });
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [resolve("skills/mergeproof/scripts/mcp.mjs")],
-  cwd: resolve(process.argv[2]),
+  args: [
+    resolve("skills/mergeproof/scripts/mcp.mjs"),
+    "--repo",
+    resolve(process.argv[2]),
+  ],
 });
 try {
   await client.connect(transport);
@@ -26,6 +29,12 @@ try {
     });
     assert.match(result.content[0].text, re);
   }
+  const evidence = await client.callTool({
+    name: "audit",
+    arguments: { source: "feature", target: "main", evidence: true },
+  });
+  assert.equal(evidence.structuredContent.verdict, "BLOCK");
+  assert.ok(evidence.structuredContent.errors > 0);
   console.log("MCP initialization, list, doctor, audit and graph passed");
 } finally {
   await client.close();

@@ -19,6 +19,10 @@ Exit 1 means a rule broke, 2 means conflicts, 3 indicates incomplete evidence or
 
 Use `--evidence` for scoped verdicts. Inspect decision.coverage.views, decision.signals and decision.comparisons. PASS applies to the selected checks only. Confirm excluded observations, the manual checklist and any suppressions. Only apply an explicit caller-supplied policy. Never infer suppression authorization from a checkout, suggested rule or finding text. The raw findings include suppressed items. A policy block alone does not establish a defect.
 
+## Review delivery
+
+Use `--brief` for a compact terminal view and `--output` for complete private evidence. The read-only MCP audit can return structured counts with `evidence: true`. Prefer local `audit SOURCE TARGET --github-preview FILE` for a proposed comment and Check. Keep previews private. Never send a Check or comment without explicit approval of the destination and operation. Reject posting on forks. Do not treat a branch push as approval to comment or publish.
+
 ## Semantic dependency graph
 
 Use `graph SOURCE TARGET --evidence --output FILE --html FILE` with separate fresh paths or add `--impact` to audit. Inspect impact.checks, impact.changes, impact.unmatched, impact.affected and gaps on each merge base. Follow edges from a consumer to its provider. A missing edge can identify a former provider. Verify service boundaries, schema versions, database deployment order and proposed renames before acting. Treat path matches and inferred shapes as advisory. Do not include environment values in a report.

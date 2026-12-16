@@ -37,6 +37,14 @@ async function check() {
       assert.equal(await page.locator("#up button").count(), 1);
       await page.fill("#filter", "missing email");
       assert.match(await page.locator("output").textContent(), /^[1-9]/);
+      await page.click("#clear");
+      await page.selectOption("#severity", "Warning");
+      assert.ok(await page.locator("#signals tbody tr:visible").count());
+      assert.equal(await page.locator("#edges tbody tr:not([hidden])").count(), 0);
+      await page.fill("#filter", "absent.search.term");
+      assert.match(await page.locator("output").textContent(), /^0 of/);
+      await page.click("#clear");
+      assert.equal(await page.locator("tr[hidden]").count(), 0);
       assert.deepEqual(errors, []);
       await page.close();
       console.log("Chromium", browser.version(), width, "OK");

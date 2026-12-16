@@ -2,7 +2,9 @@
 
 **يُتمّ Git دمج الفرعين دون تعارض. يتحقّق MergeProof مما إذا كانا لا يزالان يعملان معًا.**
 
-**نسخة التطوير v0.4.0-alpha.6** · يعرض [مستكشف التأثير](docs/guide.md#semantic-dependency-graph) الروابط بين الواجهة الأمامية والخادم وقاعدة البيانات. جرّب `npm run demo:impact -- impact.html` ثم افتح التقرير محليًا. يتحقق المثال من الخطأ والإصلاح باستخدام SQLite.
+**نسخة التطوير v0.4.0-beta.1** · شغّل `node skills/mergeproof/scripts/cli.mjs setup --brief` لاختيار الفرعين ونطاق الفحص. يعرض [التقرير المحلي](docs/guide.md#guided-review-and-reports) النتائج حسب درجة الخطورة ويعمل دون اتصال. يمكنك أيضًا [ربط المحرّر](integrations/vscode/README.md) أو [إعداد خادم MCP](docs/guide.md#local-agent-connections).
+
+يعرض [مستكشف التأثير](docs/guide.md#semantic-dependency-graph) الروابط بين الواجهة الأمامية والخادم وقاعدة البيانات. جرّب `npm run demo:impact -- impact.html` ثم افتح التقرير محليًا. يتحقق المثال من الخطأ والإصلاح باستخدام SQLite.
 
 جرّب [الفحص التدريجي](docs/guide.md#incremental-scans-and-resource-limits) بالأمر `node skills/mergeproof/scripts/cli.mjs scan feature main`. يعطي الفحص الأولوية للملفات المتغيّرة وتبعياتها ويعرض عدد الملفات المستبعَدة. التخزين المؤقت الدائم اختياري، وقد يحتوي على قيم حساسة. احتفظ به في مجلد خاص خارج المشروع.
 
@@ -68,6 +70,8 @@ mergeproof audit feature main --deep --html report.html --output report.json
 ```
 
 لفحص طلب دمج محليًا، ثبّت أداة GitHub CLI وسجّل الدخول واجلب النسختين المطلوبتين ثم شغّل `mergeproof pr 42 --deep`.
+
+لمعاينة التعليق والفحص دون نشر، شغّل `mergeproof audit feature main --github-preview preview.json`. يتطلب [الإرسال إلى GitHub](docs/guide.md#github-review-delivery) تحديد المستودع وخيار إرسال صريح. تظل طلبات الدمج من المستودعات المتفرعة للقراءة فقط.
 
 ## تثبيت المهارة
 

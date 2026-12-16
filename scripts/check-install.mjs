@@ -62,6 +62,13 @@ try {
   assert.equal((await api.scan("feature", "main", { cwd: f.cwd })).verdict, "BLOCK");
   const modeled = api.audit("feature", "main", { cwd: f.cwd, counterexamples: true });
   assert.equal(modeled.properties[0].witness, 106);
+  assert.equal(demo.overview.schemaVersion, 1);
+  assert.equal(demo.overview.verdict, "BLOCK");
+  const setup = spawnSync(process.execPath, [cli, "setup", "--brief"], {
+    cwd: f.cwd, encoding: "utf8", input: "feature\nmain\nstandard\n",
+  });
+  assert.equal(setup.status, 1, setup.stderr);
+  assert.match(setup.stdout, /BLOCK.*\n.*1 error\b/);
   assert.equal(demo.decision.legacyVerdict, "REVIEW");
   assert.equal(demo.decision.signals[0].severity, "warning");
   assert.ok(readFileSync(join(prefix, "demo.html"), "utf8").includes(`MergeProof / ${version}<`));

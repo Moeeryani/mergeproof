@@ -5,6 +5,8 @@ import { commands, planningFlags, planningCommand } from "./parallel-cli.mjs";
 import { contractTest } from "./generate.mjs";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { writeFileSync } from "node:fs";
+import { setup, overview, brief } from "./review.mjs";
+import { writablePR, githubPayload } from "./github.mjs";
 import { pullRequest } from "./pr.mjs";
 import { audit, evaluate } from "./audit.mjs";
 import { html, summary, annotations, draft } from "./report.mjs";
@@ -16,6 +18,11 @@ try {
     allowPositionals: true,
     options: {
       ...scanFlags,
+      brief: { type: "boolean" },
+      repo: { type: "string" },
+      "post-comment": { type: "boolean" },
+      "post-check": { type: "boolean" },
+      "github-preview": { type: "string" },
       ...repairFlags,
       target: { type: "string" },
       "max-size": { type: "string" },
@@ -51,10 +58,49 @@ try {
       "changed-contracts": { type: "boolean" },
     },
   });
-  if (v.version) console.log("0.4.0-alpha.6");
+  const reportFlags = ["output", "json", "html", "sarif", "brief", "evidence"];
+  const reportsOnly = (...allowed) =>
+    Object.keys(v).every((k) => reportFlags.includes(k) || allowed.includes(k));
+  const posting = v["post-check"] || v["post-comment"];
+  if (posting || v.repo !== undefined) {
+    if (
+      !posting ||
+      p[0] !== "pr" ||
+      !v.repo ||
+      !reportsOnly("post-comment", "post-check", "repo")
+    )
+      throw Error(
+        "Use pr NUMBER --repo OWNER/NAME with --post-comment or --post-check and static report flags only",
+      );
+    v.evidence = v.deep = true;
+  }
+  if (v["github-preview"] !== undefined) {
+    if (
+      !v["github-preview"] ||
+      !["pr", "audit"].includes(p[0]) ||
+      !reportsOnly("github-preview")
+    )
+      throw Error(
+        "Use --github-preview FILE with audit or pr and static report flags only",
+      );
+    v.evidence = v.deep = true;
+  }
+  if (v.brief) {
+    if (
+      ![undefined, "setup", "pr", "audit", "demo"].includes(p[0]) ||
+      v.json ||
+      v["changed-contracts"]
+    )
+      throw Error("Use --brief with a terminal audit, setup, pr or demo");
+    v.evidence = true;
+  }
+  if (v.version) console.log("0.4.0-beta.1");
   else if (v.help)
     console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
-mergeproof pr NUMBER | demo | doctor
+mergeproof setup | demo | doctor
+mergeproof pr NUMBER [--github-preview FILE]
+Explicit GitHub writes: pr NUMBER --repo OWNER/NAME [--post-comment] [--post-check]
+Compact terminal evidence: --brief
 mergeproof scan SOURCE TARGET [--cache-dir DIR] [--memory-mb 96..1536] [--max-modules 1..3000] [--timeout-ms MS] [--json]
 mergeproof repair SOURCE TARGET [--rule ID] [--patch FILE] [--runner NAME] [--test-out FILE] [--adapter FILE]
 Optional repair verification: --verify [--repeat 2..3] [--image DIGEST]
@@ -91,6 +137,13 @@ Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
     );
     if (!result.git || !result.head || result.shallow) process.exitCode = 3;
   } else {
+    if (p[0] === "setup") {
+      if (p.length !== 1 || !reportsOnly())
+        throw Error("Use setup with report flags only");
+      const { source, target, deep, impact } = await setup();
+      p.splice(0, 1, "audit", source, target);
+      Object.assign(v, { deep, impact, evidence: true });
+    }
     const cmd = p[0] ?? "audit";
     if (!["audit", "graph", "discover", "demo", "pr"].includes(cmd))
       throw Error("Unknown command. Run mergeproof --help");
@@ -104,7 +157,11 @@ Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
     if (cmd === "graph" || v.dot) v.impact = true;
     if (cmd === "graph" || !p.length || v.dot || v["generate-tests"])
       v.deep = true;
-    const pr = cmd === "pr" ? pullRequest(p[1]) : null;
+    const pr = posting
+      ? writablePR(v.repo, p[1])
+      : cmd === "pr"
+        ? pullRequest(p[1])
+        : null;
     const refs = pr
       ? [pr.source, pr.target]
       : cmd === "demo"
@@ -127,9 +184,13 @@ Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
     if (cmd === "demo" && v.evidence) r = evaluate(r, v.policy);
     r.risk = risk(r);
     pr?.verify();
+    if (r.decision) r.overview = overview(r);
+    const payload = posting || v["github-preview"] ? githubPayload(r) : null;
     const json = JSON.stringify(r, null, 2) + "\n";
     const save = (file, contents) =>
       writeFileSync(file, contents, { flag: "wx", mode: 0o600 });
+    if (v["github-preview"])
+      save(v["github-preview"], JSON.stringify(payload, null, 2) + "\n");
     if (v.sarif) save(v.sarif, JSON.stringify(sarif(r), null, 2) + "\n");
     if (v.dot) save(v.dot, dot(r));
     if (v["contract-test"])
@@ -150,25 +211,28 @@ Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
     }
     if (v.output) writeFileSync(v.output, json, { flag: "wx", mode: 0o600 });
     if (v.html) writeFileSync(v.html, html(r), { flag: "wx", mode: 0o600 });
+    if (posting) pr.post(r, payload, v);
     console.log(
       v.json
         ? json
-        : cmd === "graph"
-          ? dot(r)
-          : stripVTControlCharacters(
-              summary(r, v["changed-contracts"]) +
-                (cmd === "discover"
-                  ? "\n" +
-                    JSON.stringify(
-                      {
-                        suggestions: r.discovery?.suggestions,
-                        sourceRules: r.semantic?.rules,
-                      },
-                      null,
-                      2,
-                    )
-                  : ""),
-            ),
+        : v.brief
+          ? brief(r)
+          : cmd === "graph"
+            ? dot(r)
+            : stripVTControlCharacters(
+                summary(r, v["changed-contracts"]) +
+                  (cmd === "discover"
+                    ? "\n" +
+                      JSON.stringify(
+                        {
+                          suggestions: r.discovery?.suggestions,
+                          sourceRules: r.semantic?.rules,
+                        },
+                        null,
+                        2,
+                      )
+                    : ""),
+              ),
     );
     process.exitCode = {
       BLOCK: 1,
