@@ -33,6 +33,7 @@ export function audit(
   {
     cwd = process.cwd(),
     deep = false,
+    impact = false,
     evidence = false,
     policy,
     actual,
@@ -45,6 +46,8 @@ export function audit(
     image,
   } = {},
 ) {
+  if (typeof impact !== "boolean") throw Error("Expected a boolean for impact");
+  if (impact) deep = true;
   if (typeof counterexamples !== "boolean")
     throw Error("Expected a boolean for counterexamples");
   if (counterexamples) discover = true;
@@ -112,7 +115,7 @@ export function audit(
         right = changes(base, b),
         set = new Set(left);
       const report = {
-        version: "0.4.0-alpha.2",
+        version: "0.4.0-alpha.3",
         source: b,
         target: a,
         base,
@@ -171,7 +174,7 @@ export function audit(
               .split("\n")
               .slice(1),
           );
-        if (deep || discover) semantics(report, store);
+        if (deep || discover) semantics(report, store, impact);
         customChecks(report, store, checks);
         if (check !== undefined)
           runtime(report, store, check, { repeat, runner, image });

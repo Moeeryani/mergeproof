@@ -1,3 +1,4 @@
+import { impactGraph } from "./impact.mjs";
 import { property } from "./business.mjs";
 import { pythonCommand } from "./python.mjs";
 import { checkRoutes } from "./routes.mjs";
@@ -21,7 +22,7 @@ const cmp = {
   "!==": (a, b) => a !== b,
 };
 const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
-export function semantics(r, store) {
+export function semantics(r, store, impact = false) {
   interfaces(r, store);
   const refs = {
     base: r.base,
@@ -44,24 +45,27 @@ export function semantics(r, store) {
   const changed = new Set(
     [...r.targetChanges, ...r.sourceChanges, ...r.changes].filter(supported),
   );
-  if (!changed.size) return;
+  if (!changed.size && !impact) return;
   const all = [...store.files(r.tree)].filter(supported);
   const js = all.filter((f) => !f.endsWith(".py"));
   const py = all.filter((f) => f.endsWith(".py"));
   const ordered = new Set(changed);
-  for (const [mode, paths] of [
-    ["javascript", js],
-    ["python", py],
-  ]) {
-    if (![...changed].some((f) => f.endsWith(".py") === (mode === "python")))
-      continue;
-    const candidates =
-      paths.length > 350
-        ? store.read.importers(r.tree, changed, paths, mode)
-        : paths;
-    for (const f of candidates) if (supported(f)) ordered.add(f);
-    if (paths.length > 350) info.importerPrefilter = true;
-  }
+  // Impact analysis also needs unchanged consumers of non-code contracts.
+  if (impact) for (const f of all) ordered.add(f);
+  else
+    for (const [mode, paths] of [
+      ["javascript", js],
+      ["python", py],
+    ]) {
+      if (![...changed].some((f) => f.endsWith(".py") === (mode === "python")))
+        continue;
+      const candidates =
+        paths.length > 350
+          ? store.read.importers(r.tree, changed, paths, mode)
+          : paths;
+      for (const f of candidates) if (supported(f)) ordered.add(f);
+      if (paths.length > 350) info.importerPrefilter = true;
+    }
   // Formatter suites use source-looking inputs as data. Require a real
   // harness in each relevant snapshot. Keep its executable test modules.
   const harness = new Map();
@@ -160,7 +164,7 @@ export function semantics(r, store) {
       if (lang === "python") python.push([id, src, f]);
       else
         try {
-          const model = javascript(f, src);
+          const model = javascript(f, src, impact);
           if (model.diagnostics.length) {
             info.diagnostics.push({ file: f, ref, errors: model.diagnostics });
             // No contract inference from ambiguous recovered bindings.
@@ -204,6 +208,7 @@ export function semantics(r, store) {
         "-X",
         "utf8",
         fileURLToPath(new URL("./python_ast.py", import.meta.url)),
+        ...(impact ? ["--impact"] : []),
       ],
       {
         input: JSON.stringify(batch.map((x) => x[1])),
@@ -479,4 +484,5 @@ export function semantics(r, store) {
   const keys = new Set(r.edges.map((e) => JSON.stringify([e.from, e.to])));
   for (const [key, e] of edges)
     if (impacted.has(e.to) && !keys.has(key)) r.edges.push(e);
+  if (impact) impactGraph(r, store, list, get, refs);
 }

@@ -28,6 +28,7 @@ try {
       check: { type: "string" },
       draft: { type: "string" },
       annotations: { type: "string" },
+      impact: { type: "boolean" },
       deep: { type: "boolean" },
       json: { type: "boolean" },
       html: { type: "string" },
@@ -38,12 +39,13 @@ try {
       "changed-contracts": { type: "boolean" },
     },
   });
-  if (v.version) console.log("0.4.0-alpha.2");
+  if (v.version) console.log("0.4.0-alpha.3");
   else if (v.help)
     console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
 mergeproof pr NUMBER | demo | doctor
 Reports: --json --html FILE --output FILE --draft FILE --annotations FILE --sarif FILE --dot FILE --generate-tests FILE --contract-test FILE.py|FILE.mjs
 Comparison: --actual SHA --discover --suggest FILE --changed-contracts
+Semantic dependencies: graph or --impact (includes deep analysis)
 Numeric witnesses: --counterexamples (includes discovery and numeric values)
 Opt-in execution: --check FILE [--repeat 1..3] [--runner node|unittest|jest|vitest|pytest|phpunit] [--image DIGEST]
 Evidence mode: --evidence [--block-on-review] [--suppress SHA256 ...]
@@ -69,6 +71,7 @@ Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
     if (!v.check && (v.runner || v.repeat || v.image))
       throw Error("Runner options require --check");
     if (cmd === "discover") v.discover = true;
+    if (cmd === "graph" || v.dot) v.impact = true;
     if (cmd === "graph" || !p.length || v.dot || v["generate-tests"])
       v.deep = true;
     const pr = cmd === "pr" ? pullRequest(p[1]) : null;

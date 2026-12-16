@@ -27,3 +27,18 @@ JS
 node "$d/build.mjs"
 cp "$d/node_modules/@babel/parser/LICENSE" skills/mergeproof/scripts/vendor/LICENSE-babel
 ```
+
+# GraphQL parser
+
+GraphQL.js 16.15.0 (MIT, see LICENSE-graphql). Rebuild the offline language parser from the project root with Node 22+.
+
+```sh
+d=$(mktemp -d)
+npm install --prefix "$d" --ignore-scripts --no-audit --no-fund --save-exact graphql@16.15.0 esbuild@0.28.2
+cat > "$d/build.mjs" <<'JS'
+import {build} from 'esbuild'
+await build({stdin:{contents:'export {parse} from "graphql/language/parser.mjs"',resolveDir:import.meta.dirname},outfile:'skills/mergeproof/scripts/vendor/graphql.mjs',minify:true,format:'esm',platform:'node',bundle:true})
+JS
+node "$d/build.mjs"
+cp "$d/node_modules/graphql/LICENSE" skills/mergeproof/scripts/vendor/LICENSE-graphql
+```

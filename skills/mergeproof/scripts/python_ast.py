@@ -117,6 +117,24 @@ def routes(tree):
     return found
 
 
+def impact_facts(tree):
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and node.args and isinstance(node.func, ast.Attribute):
+            first = node.args[0]
+            if not isinstance(first, ast.Constant) or not isinstance(first.value, str):
+                continue
+            if node.func.attr in ("execute", "executemany"):
+                yield dict(kind="sql-query", name=first.value, line=node.lineno)
+            elif (node.func.attr == "getenv" and isinstance(node.func.value, ast.Name)
+                  and node.func.value.id == "os"):
+                yield dict(kind="env", name=first.value, line=node.lineno)
+        if (isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute)
+                and node.value.attr == "environ" and isinstance(node.value.value, ast.Name)
+                and node.value.value.id == "os" and isinstance(node.slice, ast.Constant)
+                and isinstance(node.slice.value, str)):
+            yield dict(kind="env", name=node.slice.value, line=node.lineno)
+
+
 def extract(source):
     # Some historical modules use Python 2 print statements. Recover only
     # literal-led statements explicitly diagnosed by the parser. Preserve
@@ -250,6 +268,7 @@ def extract(source):
     return dict(
         legacyPrintLines=recovered,
         routes=routes(tree),
+        facts=list(impact_facts(tree)) if '--impact' in sys.argv else [],
         bindings=bindings,
         defs=defs,
         exports={x: x for x in [*defs, *values]},

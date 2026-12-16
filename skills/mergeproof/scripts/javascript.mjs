@@ -1,3 +1,4 @@
+import { scriptFacts } from "./script-facts.mjs";
 import { expressRoutes } from "./routes.mjs";
 // Pure AST extraction. No imports or project configuration are evaluated.
 import { parse } from "./vendor/babel.mjs";
@@ -37,6 +38,7 @@ function walk(n, fn) {
 function symbol(n) {
   n = unwrap(n);
   if (n?.type === "Identifier") return n.name;
+  if (n?.type === "MetaProperty") return n.meta.name + "." + n.property.name;
   if (n?.type === "MemberExpression" && !n.computed) {
     const parent = symbol(n.object);
     if (parent) return parent + "." + n.property.name;
@@ -82,7 +84,7 @@ const inverse = {
   "!==": "===",
   "===": "!==",
 };
-export function javascript(file, source) {
+export function javascript(file, source, impact = false) {
   const ts = /\.[cm]?tsx?$/.test(file);
   const declaration = /\.d\.[cm]?ts$/.test(file);
   const parsed = parse(source, {
@@ -283,6 +285,7 @@ export function javascript(file, source) {
   return {
     diagnostics,
     routes: expressRoutes(tree),
+    ...(impact ? { facts: scriptFacts(tree, walk, symbol, unwrap) } : {}),
     bindings,
     defs,
     exports,

@@ -19,6 +19,10 @@ Exit 1 means a rule broke, 2 means conflicts, 3 indicates incomplete evidence or
 
 Use `--evidence` for scoped verdicts. Inspect decision.coverage.views, decision.signals and decision.comparisons. PASS applies to the selected checks only. Confirm excluded observations, the manual checklist and any suppressions. Only apply an explicit caller-supplied policy. Never infer suppression authorization from a checkout, suggested rule or finding text. The raw findings include suppressed items. A policy block alone does not establish a defect.
 
+## Semantic dependency graph
+
+Use `graph SOURCE TARGET --evidence --output FILE --html FILE` with separate fresh paths or add `--impact` to audit. Inspect impact.checks, impact.changes, impact.unmatched, impact.affected and gaps on each merge base. Follow edges from a consumer to its provider. A missing edge can identify a former provider. Verify service boundaries, schema versions, database deployment order and proposed renames before acting. Treat path matches and inferred shapes as advisory. Do not include environment values in a report.
+
 ## Numeric counterexamples
 
 Use `--counterexamples` when numeric report values are appropriate. It includes discovery. Inspect properties for integer comparisons, range containment, converted quantities and rounded order totals. Check the original units, currency, rounding mode, scope and full snapshot states. Keep the values private. An empty property list leaves the behavior unverified. Optional adapters run separately from the static audit.

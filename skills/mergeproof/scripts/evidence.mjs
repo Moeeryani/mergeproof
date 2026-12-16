@@ -144,6 +144,12 @@ function comparisons(view) {
     add("source", p.file + ":" + p.line, p.states);
   for (const p of view.discovery?.suggestions ?? [])
     add("suggestion", p.id, p.states);
+  for (const p of view.impact?.checks ?? [])
+    add(
+      "impact",
+      JSON.stringify([p.rule, p.kind, p.name, p.file, p.detail]),
+      p.states,
+    );
   if (view.runtime) add("runtime", view.runtime.test, view.runtime.states);
   return rows;
 }

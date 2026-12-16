@@ -31,7 +31,7 @@ function dispatch(method, p) {
         ? p.protocolVersion
         : versions[0],
       capabilities: { tools: {} },
-      serverInfo: { name: "mergeproof", version: "0.4.0-alpha.2" },
+      serverInfo: { name: "mergeproof", version: "0.4.0-alpha.3" },
     };
   if (method === "ping") return {};
   if (method === "tools/list") return { tools };
@@ -57,7 +57,7 @@ function dispatch(method, p) {
     const r =
       p.name === "doctor"
         ? project()
-        : audit(args.source, args.target, { deep: true });
+        : audit(args.source, args.target, { deep: true, impact: p.name === "graph" });
     const text =
       p.name === "doctor"
         ? JSON.stringify(r)

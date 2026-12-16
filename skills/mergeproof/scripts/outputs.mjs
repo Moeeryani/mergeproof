@@ -80,7 +80,17 @@ export function dot(r) {
       "digraph MergeProof {",
       "rankdir=LR;",
       ...r.edges.map(
-        (e) => q(e.from) + " -> " + q(e.to) + " [label=" + q(e.kind) + "];",
+        (e) =>
+          q(e.from) +
+          " -> " +
+          q(e.to) +
+          " [label=" +
+          q(
+            [e.kind, e.symbol, e.missing ? "missing" : null]
+              .filter(Boolean)
+              .join(" · "),
+          ) +
+          "];",
       ),
       "}",
     ].join("\n") + "\n"

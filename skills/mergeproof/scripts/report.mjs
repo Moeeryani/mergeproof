@@ -12,15 +12,31 @@ search.addEventListener('input',()=>{
 })
 const graph=document.getElementById('focus')
 if(graph){
- const up=new Map(),down=new Map()
- function add(m,k,v){if(!m.has(k))m.set(k,new Set());m.get(k).add(v)}
- for(const row of document.querySelectorAll('#edges tbody tr')){
- const a=row.cells[0].textContent,b=row.cells[2].textContent
- add(up,a,b);add(down,b,a)
- }
- const options=new Set([...down.keys(),...up.keys()])
- for(const name of options)graph.add(new Option(name,name))
+ const kind=document.getElementById('kind')
+ const edited=new Set(),options=new Set(),types=new Set()
+ const links=Array.from(document.querySelectorAll('#edges tbody tr'),row=>{
+   const [a,k,b,symbol,left,right]=Array.from(row.cells,x=>x.textContent)
+   options.add(a);options.add(b);types.add(k)
+   if(left)edited.add(a)
+   if(right)edited.add(b)
+   return {a,b,k,symbol}
+ })
+ for(const name of [...options].sort())graph.add(new Option(name,name))
+ for(const k of [...types].sort())kind.add(new Option(k,k))
+ if(edited.size)graph.value=edited.values().next().value
  function render(){
+ const up=new Map(),down=new Map()
+ function add(m,a,b,label){
+   if(!m.has(a))m.set(a,new Map())
+   if(!m.get(a).has(b))m.get(a).set(b,label)
+ }
+ for(const {a,b,k,symbol} of links){
+   if(kind.value&&kind.value!==k)continue
+   const label=symbol?k+' · '+symbol:k
+   add(up,a,b,label);add(down,b,a,label)
+ }
+ document.getElementById('selected').textContent=graph.value
+ document.getElementById('status').textContent=edited.has(graph.value)?'Edited':'Unchanged'
  for(const [m,id] of [[down,'down'],[up,'up']]){
  const box=document.getElementById(id)
  box.replaceChildren()
@@ -28,20 +44,20 @@ if(graph){
  let frontier=[graph.value],depth=0
  while(frontier.length && visited.size<101){
  const next=[]
- for(const name of frontier){
- for(const other of m.get(name)||[]){
- if(visited.has(other)||visited.size>100)continue
- visited.add(other);next.push(other)
- }
- }
- if(next.length){
  const label=document.createElement('p')
  label.textContent=++depth===1?'Direct':'Distance '+depth
- box.append(label)
- for(const name of next){
+ for(const name of frontier){
+ for(const [other,via] of m.get(name)||[]){
+ if(visited.has(other)||visited.size>100)continue
+ if(!next.length)box.append(label)
+ visited.add(other);next.push(other)
  const button=document.createElement('button')
- button.textContent=name
- button.onclick=()=>{graph.value=name;render()}
+ button.textContent=other
+ button.dataset.edited=String(edited.has(other))
+ const context=document.createElement('small')
+ context.textContent=(edited.has(other)?'Edited · ':'')+via+(depth>1?' via '+name:'')
+ button.append(context)
+ button.onclick=()=>{graph.value=other;render();graph.focus()}
  box.append(button)
  }
  }
@@ -51,6 +67,7 @@ if(graph){
  if(visited.size>=101)box.append(' Display limited to 100 nodes.')
  }
  }
+ kind.onchange=render
  graph.onchange=render
  render()
 }`;
@@ -229,6 +246,19 @@ export function summary(r, contracts) {
             " downstream modules",
         ]
       : []),
+    ...(r.impact
+      ? [
+          "Impact · " +
+            r.impact.declarations +
+            " contracts · " +
+            r.edges.length +
+            " links · " +
+            "unchanged dependents " +
+            r.impact.affected.length +
+            " · unlinked references " +
+            r.impact.unmatched,
+        ]
+      : []),
     ...(r.discovery
       ? [
           "Discovery · " +
@@ -305,10 +335,22 @@ export function html(r) {
     "</tbody></table></div>";
   const section = (name, body) =>
     "<section><h2>" + name + "</h2>" + body + "</section>";
+  const changed = new Set([
+    ...r.targetChanges,
+    ...r.sourceChanges,
+    ...r.changes,
+  ]);
   const list = (arr) => arr.map((x) => "<p>" + esc(x) + "</p>").join("");
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${hash}'"><title>MergeProof · ${esc(r.verdict)}</title>
-<style>body{font:16px/1.5 system-ui;background:#0b1920;color:#eefafa;margin:0 auto;max-width:960px;padding:4vw}header,aside{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}b{color:#62e6bd}strong{color:#ffbc86}h1{font-size:clamp(32px,6vw,66px);letter-spacing:-.05em;line-height:1.1}section,details{background:#122831;padding:20px;margin:15px 0;border-radius:12px}summary{cursor:pointer}h2{font-size:18px;margin:0 0 10px}p,td{overflow-wrap:anywhere}p{color:#bdd4d9}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.scroll{overflow:auto;max-height:480px}th,td{padding:10px;border-bottom:1px solid #2a454d}th{color:#79e6c6}td:last-child{color:#ffcc9e}code{overflow-wrap:anywhere}a{color:#84efca}input{background:#122831;color:white;padding:12px;border:1px solid #5cae99;border-radius:6px;font:inherit;max-width:90%}output{color:#79e6c6;margin-left:12px}th{position:sticky;top:0;background:#122831}section{border:1px solid #25424c}label{display:block;margin:20px 0 6px}select,button{padding:9px;color:#bbf6e1;background:#0b1920;border:1px solid #37665d;border-radius:6px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}button{margin:3px}button:hover{border-color:#62e6bd}.graph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:20px 0}.graph article{min-width:0;background:#10242c;padding:12px;border-radius:8px}</style>
-<header><b>⑂ &nbsp; MergeProof / 0.4.0-alpha.2</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
+<style>body{font:16px/1.5 system-ui;background:#0b1920;color:#eefafa;margin:0 auto;max-width:960px;padding:4vw}header,aside{display:flex;gap:15px;flex-wrap:wrap;align-items:center;justify-content:space-between}b{color:#62e6bd}strong{color:#ffbc86}h1{font-size:clamp(32px,6vw,66px);letter-spacing:-.05em;line-height:1.1}section,details{background:#122831;padding:20px;margin:15px 0;border-radius:12px}summary{cursor:pointer}h2{font-size:18px;margin:0 0 10px}p,td{overflow-wrap:anywhere}p{color:#bdd4d9}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.scroll{overflow:auto;max-height:480px}th,td{padding:10px;border-bottom:1px solid #2a454d}th{color:#79e6c6}td:last-child{color:#ffcc9e}code{overflow-wrap:anywhere}a{color:#84efca}input{background:#122831;color:white;padding:12px;border:1px solid #5cae99;border-radius:6px;font:inherit;max-width:90%}output{color:#79e6c6;margin-left:12px}th{position:sticky;top:0;background:#122831}section{border:1px solid #25424c}label{display:block;margin:20px 0 6px}select,button{padding:9px;color:#bbf6e1;background:#0b1920;border:1px solid #37665d;border-radius:6px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}button{margin:3px}button:hover{border-color:#62e6bd}.graph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:20px 0}.graph article{min-width:0;background:#10242c;padding:12px;border-radius:8px}
+.controls{display:flex;gap:16px;flex-wrap:wrap}.controls label{margin:0;min-width:0;max-width:100%}.controls select{display:block;margin-top:6px;font:inherit}
+.graph .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;overflow-wrap:anywhere;border:1px solid #587170;background:#0b1920}
+.graph button{display:block;text-align:left;font:inherit;width:100%;margin:6px 0}
+.graph small{display:block;color:#a6bbc3;overflow-wrap:anywhere}.graph button[data-edited=true]{border-left:3px solid #ffbc86}
+.graph article p{font-size:13px;margin:12px 0 6px}
+@media(max-width:850px){.graph{grid-template-columns:1fr}.graph .center{order:-1}}
+</style>
+<header><b>⑂ &nbsp; MergeProof / 0.4.0-alpha.3</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
 <h1>${esc(r.verdict)} <strong>·</strong> ${r.findings.length} findings</h1>
 <p>${esc(reviewNote(r))}</p>
 ${list(decisionNotes(r))}
@@ -462,13 +504,75 @@ ${
 ${
   r.edges.length
     ? section(
-        "Dependencies",
-        '<label for="focus">Explore a module</label><select id="focus"></select><div class="graph"><article><b>Used by</b><div id="down"></div></article><article><b>Depends on</b><div id="up"></div></article></div><div id="edges">' +
+        r.impact ? "Impact explorer" : "Dependencies",
+        '<div class="controls"><label>Focus file<select id="focus"></select></label><label>Relationship<select id="kind"><option value="">All links</option></select></label></div>' +
+          '<div class="graph"><article><b>Used by</b><div id="down"></div></article><article class="center"><small>Selected file</small><strong id="selected"></strong><span id="status"></span></article><article><b>Depends on</b><div id="up"></div></article></div>' +
+          "<details><summary>All links · " +
+          r.edges.length +
+          '</summary><div id="edges">' +
           table(
-            ["Consumer", "Depends on →", "Provider"],
-            r.edges.map((e) => [e.from, e.kind, e.to]),
+            [
+              "Consumer",
+              "Relationship",
+              "Provider",
+              "Contract",
+              "Consumer edited",
+              "Provider edited",
+            ],
+            r.edges.map((e) => [
+              e.from,
+              e.kind,
+              e.to,
+              (e.symbol ?? "") + (e.missing ? " (missing)" : ""),
+              changed.has(e.from) ? "yes" : "",
+              changed.has(e.to) ? "yes" : "",
+            ]),
           ) +
-          "</div>",
+          "</div></details>",
+      )
+    : ""
+}
+${
+  r.impact
+    ? section(
+        "Contract evidence",
+        list([
+          r.impact.declarations +
+            " contracts · " +
+            "unchanged dependents " +
+            r.impact.affected.length +
+            " · unlinked references " +
+            r.impact.unmatched,
+        ]) +
+          (r.impact.changes.length
+            ? table(
+                ["File", "Contract", "Changes from target"],
+                r.impact.changes.map((c) => [
+                  c.file,
+                  c.kind + " " + c.name,
+                  c.changes.join(", "),
+                ]),
+              )
+            : "") +
+          (r.impact.checks.length
+            ? table(
+                [
+                  "Consumer or declaration",
+                  "Contract",
+                  "Observation",
+                  "Base",
+                  "Target",
+                  "Source",
+                  "Candidate",
+                ],
+                r.impact.checks.map((c) => [
+                  c.file,
+                  c.kind + " " + c.name,
+                  c.detail,
+                  ...Object.values(c.states),
+                ]),
+              )
+            : ""),
       )
     : ""
 }

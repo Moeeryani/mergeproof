@@ -2,7 +2,9 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
-**v0.4.0-alpha.2 development branch.** Use this checkout for [evidence mode](docs/guide.md#evidence-mode) and [business rules](docs/contracts.md#business-rules-in-040-alpha2). Add `--counterexamples` to show numeric inputs that violate supported rules. Keep reports private. Published npm versions do not yet include these flags.
+**v0.4.0-alpha.3 development branch.** Trace a frontend request to a backend handler and a SQL migration with the [impact explorer](docs/guide.md#semantic-dependency-graph). Run `npm run demo:impact -- impact.html` for a temporary Git merge checked against SQLite.
+
+Use this checkout for [evidence mode](docs/guide.md#evidence-mode) and [business rules](docs/contracts.md#business-rules-in-040-alpha2). Add `--counterexamples` to show numeric inputs that violate supported rules. Keep reports private. Published npm versions do not yet include these flags.
 
 Try a checkout failure where both branches pass in isolation. Open the generated report locally to trace the price and provider changes and see the repair verified in a second simulation.
 

@@ -36,6 +36,10 @@ try {
   assert.equal(demo.verdict, "BLOCK");
   assert.equal(demo.properties[0].witness, 106);
   assert.equal(demo.properties[0].accepted[1], 102);
+  const graph = spawnSync(process.execPath, [cli, "graph", "feature", "main", "--json"],
+    { cwd: f.cwd, encoding: "utf8" });
+  assert.equal(graph.status, 1, graph.stderr);
+  assert.ok(JSON.parse(graph.stdout).impact);
   const modeled = api.audit("feature", "main", { cwd: f.cwd, counterexamples: true });
   assert.equal(modeled.properties[0].witness, 106);
   assert.equal(demo.decision.legacyVerdict, "REVIEW");
