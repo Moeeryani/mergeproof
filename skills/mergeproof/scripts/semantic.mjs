@@ -1,3 +1,4 @@
+import { mismatch } from "./binding.mjs";
 import { interfaces } from "./interfaces.mjs";
 import { javascript } from "./javascript.mjs";
 import { spawnSync } from "node:child_process";
@@ -200,7 +201,10 @@ export function semantics(r, store) {
         ? "combined-only"
         : states.source === "fail"
           ? "incoming"
-          : "unverified";
+          : (states.target === "not-required" && states.source === "pass") ||
+              (states.source === "not-required" && states.target === "pass")
+            ? "new-consumer"
+            : "unverified";
     r.findings.push({
       rule,
       file,
@@ -225,7 +229,12 @@ export function semantics(r, store) {
     }
     const groups = new Map();
     for (const call of model.calls) {
-      const key = JSON.stringify([call.name, call.member]);
+      const key = JSON.stringify([
+        call.name,
+        call.member,
+        call.argc,
+        call.keywords,
+      ]);
       if (groups.has(key) && groups.get(key).argc <= call.argc) continue;
       groups.set(key, call);
     }
@@ -234,11 +243,8 @@ export function semantics(r, store) {
       if (!now || !own(now.model.defs, now.key) || now.file === f) continue;
       const def = now.model.defs[now.key];
       const field = call.member !== null;
-      if (
-        field
-          ? !def.keys || def.keys.includes(call.member)
-          : call.argc >= def.required
-      )
+      const issue = mismatch(def, call);
+      if (field ? !def.keys || def.keys.includes(call.member) : !issue)
         continue;
       const states = statesFor((ref) => {
         const item = link(ref, f, call.name),
@@ -253,7 +259,7 @@ export function semantics(r, store) {
         return (
           field
             ? d.keys.includes(call.member)
-            : candidates.every((u) => u.argc >= d.required)
+            : candidates.every((u) => !mismatch(d, u))
         )
           ? "pass"
           : "fail";
@@ -269,20 +275,33 @@ export function semantics(r, store) {
           call.member +
           " field. Check the consumer against " +
           now.file
-        : call.name +
-          " requires " +
-          def.required +
-          " arguments but this call supplies " +
-          call.argc +
-          ". Check " +
-          now.file;
-      report(field ? "return-field" : "call-arity", f, call.line, msg, states, {
-        producer: now.file,
-        producerLine: def.line,
-        remedy: field
-          ? "Align the response property or retain an explicit compatibility alias."
-          : "Update the caller or preserve the previous default.",
-      });
+        : def.signature
+          ? call.name + " · " + issue + ". Check " + now.file
+          : call.name +
+            " requires " +
+            def.required +
+            " arguments but this call supplies " +
+            call.argc +
+            ". Check " +
+            now.file;
+      report(
+        field
+          ? "return-field"
+          : def.signature && (call.keywords.length || issue.includes("keyword"))
+            ? "call-keyword"
+            : "call-arity",
+        f,
+        call.line,
+        msg,
+        states,
+        {
+          producer: now.file,
+          producerLine: def.line,
+          remedy: field
+            ? "Align the response property or retain an explicit compatibility alias."
+            : "Update the caller or preserve the previous default.",
+        },
+      );
     }
     for (const rule of model.rules) {
       const { left, right, op } = rule;

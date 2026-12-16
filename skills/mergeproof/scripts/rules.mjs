@@ -19,7 +19,7 @@ export function analyze(r, files, read) {
     changes = new Set(r.changes);
   const finding = (level, rule, file, message, extra = {}) =>
     r.findings.push({ level, rule, file, message, ...extra });
-  const json = (ref, file) => JSON.parse(read(ref, file));
+  const json = (ref, file) => parseData(file, read(ref, file));
   const config = ".mergeproof.json";
   // Trust the target policy. A source change cannot silently disable a required check.
   if (changes.has(config))
@@ -146,10 +146,10 @@ export function analyze(r, files, read) {
         f,
       ),
   );
-  if (inspect.length > 500)
-    r.gaps.push("Conflict marker scan limited to 500 changed files.");
-  read.preload(t, inspect.slice(0, 500));
-  for (const f of inspect.slice(0, 500)) {
+  if (inspect.length > 3000)
+    r.gaps.push("Conflict marker scan limited to 3,000 changed files.");
+  read.preload(t, inspect.slice(0, 3000));
+  for (const f of inspect.slice(0, 3000)) {
     const text = read.optional(t, f);
     if (!text) continue;
     const start = text.search(/^<{7} /m);

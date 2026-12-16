@@ -1,0 +1,106 @@
+[
+  {
+    "project": "django/django",
+    "tip": "976cd713ffcff77d5b51a445c52d17818ff56b6e",
+    "files": 150,
+    "skipped": 0,
+    "functions": 4,
+    "checks": 24
+  },
+  {
+    "project": "encode/django-rest-framework",
+    "tip": "1cb3990919502e50bc2bd7bcc24b476d359893ae",
+    "files": 68,
+    "skipped": 0,
+    "functions": 120,
+    "checks": 714
+  },
+  {
+    "project": "encode/httpx",
+    "tip": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+    "files": 23,
+    "skipped": 0,
+    "functions": 63,
+    "checks": 363
+  },
+  {
+    "project": "encode/starlette",
+    "tip": "3b1f01ec1e1900837158b08651377a41d25e9817",
+    "files": 36,
+    "skipped": 0,
+    "functions": 30,
+    "checks": 168
+  },
+  {
+    "project": "encode/uvicorn",
+    "tip": "e6a0beeff64f1ebb94f68d98069b1e8d37045827",
+    "files": 45,
+    "skipped": 0,
+    "functions": 31,
+    "checks": 186
+  },
+  {
+    "project": "pallets/click",
+    "tip": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "files": 17,
+    "skipped": 0,
+    "functions": 116,
+    "checks": 660
+  },
+  {
+    "project": "pallets/flask",
+    "tip": "49943b5a94413a530761350f04e896f76e8d620e",
+    "files": 24,
+    "skipped": 0,
+    "functions": 63,
+    "checks": 351
+  },
+  {
+    "project": "pallets/itsdangerous",
+    "tip": "672971d66a2ef9f85151e53283113f33d642dabd",
+    "files": 8,
+    "skipped": 0,
+    "functions": 8,
+    "checks": 48
+  },
+  {
+    "project": "pallets/jinja",
+    "tip": "5ef70112a1ff19c05324ff889dd30405b1002044",
+    "files": 25,
+    "skipped": 0,
+    "functions": 122,
+    "checks": 723
+  },
+  {
+    "project": "pallets/markupsafe",
+    "tip": "4e111271b1494995708a9e878a10829b5e10c7ba",
+    "files": 2,
+    "skipped": 0,
+    "functions": 4,
+    "checks": 16
+  },
+  {
+    "project": "pallets/werkzeug",
+    "tip": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+    "files": 54,
+    "skipped": 0,
+    "functions": 133,
+    "checks": 771
+  },
+  {
+    "project": "pytest-dev/iniconfig",
+    "tip": "3ea727eafdc787a008a9ba5f481abd4623607941",
+    "files": 3,
+    "skipped": 0,
+    "functions": 5,
+    "checks": 31
+  },
+  {
+    "project": "pytest-dev/pluggy",
+    "tip": "b282bc0d92e1eb51838d2e1d6d78609fc40ba598",
+    "files": 13,
+    "skipped": 0,
+    "functions": 20,
+    "checks": 120
+  }
+]

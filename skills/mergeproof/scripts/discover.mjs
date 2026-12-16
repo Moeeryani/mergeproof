@@ -84,8 +84,11 @@ export function discoverRules(r, { files, read, preload }, history) {
         try {
           value = parseData(f, raw);
         } catch {
-          if (ref === r.base) result.skipped++;
-          else if (raw !== undefined)
+          if (ref === r.base) {
+            result.skipped++;
+            const sample = (result.unreadable ??= []);
+            if (sample.length < 20) sample.push(f);
+          } else if (raw !== undefined)
             r.gaps.push("Invalid data for inferred comparison in " + f);
         }
       }
@@ -161,6 +164,7 @@ export function discoverRules(r, { files, read, preload }, history) {
       });
     }
   }
+  const truncatedRoles = new Set();
   const groups = new Map(),
     candidates = new Map();
   for (const file of names) {
@@ -256,7 +260,7 @@ export function discoverRules(r, { files, read, preload }, history) {
         if (!groups.has(name)) groups.set(name, []);
         if (groups.get(name).length < 80)
           groups.get(name).push({ e: ref(k), v });
-        else if (touched.has(file)) limited = true;
+        else truncatedRoles.add(name);
       }
     }
     if (
@@ -267,6 +271,18 @@ export function discoverRules(r, { files, read, preload }, history) {
   }
   // Pair only named roles with compatible shapes. Never infer from equal values alone.
   for (const [x, y, op] of pairs) {
+    // A lone role cannot form a contract. Report truncation only when
+    // there is a counterpart and the pair could include a changed file.
+    const left = normalize(x),
+      right = normalize(y);
+    if (!groups.has(left) || !groups.has(right)) continue;
+    if (
+      (truncatedRoles.has(left) || truncatedRoles.has(right)) &&
+      [left, right].some((name) =>
+        groups.get(name).some((item) => touched.has(item.e.file)),
+      )
+    )
+      limited = true;
     for (const a of groups.get(normalize(x)) ?? [])
       for (const b of groups.get(normalize(y)) ?? []) {
         if (
@@ -294,18 +310,23 @@ export function discoverRules(r, { files, read, preload }, history) {
     const [l, h] = group.map((e) => anchor(doc(r.base, e.file), e));
     if (l.file === h.file || ![l, h].some((e) => touched.has(e.file))) continue;
     if (![l, h].some((e) => value(r.base, e) !== value(r.tree, e))) continue;
-    if (seeds.length === 48) {
-      limited = true;
+    if (seeds.length === 256) {
+      r.gaps.push("Historical inference limited to 256 seed pairs.");
       break;
     }
-    seeds.push(group);
+    seeds.push([l, h]);
   }
   if (seeds.length) {
     const refs = history();
+    // Batch first access per revision. The snapshot reader enforces its
+    // shared byte limit across current and historical data.
+    const pending = new Set(refs);
+    const paths = [...new Set(seeds.flat().map((e) => e.file))];
     for (const [l, h] of seeds) {
       const distinct = new Set([value(r.base, l)]),
         evidence = [r.base];
       for (const ref of refs) {
+        if (seeds.length > 48 && pending.delete(ref)) preload(ref, paths);
         const left = value(ref, l),
           right = value(ref, h);
         if (!scalar(left) || left !== right) break;

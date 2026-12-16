@@ -1,5 +1,5 @@
 import { posix as path } from "node:path";
-import { parseDocument } from "./vendor/yaml.mjs";
+import { parseData } from "./data.mjs";
 
 export const apiFile = /(^|\/)(openapi|swagger)([.-].*)?\.(json|ya?ml)$/i;
 // Resolve only documents from the pinned Git tree. Never fetch network references.
@@ -13,17 +13,7 @@ export function schemaReader(r, read) {
     if (!docs.has(key)) {
       const raw = read(ref, file);
       if (!raw) throw Error("Missing document");
-      if (/\.ya?ml$/i.test(file)) {
-        const yaml = parseDocument(raw, {
-          logLevel: "silent",
-          schema: "core",
-          strict: true,
-          prettyErrors: false,
-        });
-        if (yaml.errors.length || yaml.warnings.length)
-          throw Error("Invalid YAML");
-        docs.set(key, yaml.toJS({ maxAliasCount: 0, mapAsMap: false }));
-      } else docs.set(key, JSON.parse(raw));
+      docs.set(key, parseData(file, raw));
     }
     return docs.get(key);
   }

@@ -1,4 +1,8 @@
-# MergeProof 0.3.0-alpha.1
+# MergeProof 0.3.0-alpha.2
+
+## New in alpha.2
+
+Python audits now compare keyword names, keyword-only requirements, defaults, positional-only parameters, extra positional arguments and duplicate bindings. The call-keyword and call-arity findings remain advisory. A new-consumer origin indicates one parent had no such requirement and the other passed. Dynamic unpacking, decorators, runtime rebinding and complex scopes need manual inspection. The [independent checks](../benchmark/registry/README.md) explain how argument binding and registry collisions were tested.
 
 This development branch keeps the stable npm distribution at 0.2.0. Use a disposable checkout and review the source before installing. Requires Git 2.38+, Node 20+ and Python 3.9+ for Python analysis. The packaged CLI has no runtime npm dependencies.
 

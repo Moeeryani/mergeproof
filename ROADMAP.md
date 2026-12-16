@@ -2,7 +2,7 @@
 
 ## 0.3 development
 
-The [first alpha](docs/alpha.md) is a feature branch. Before stable release, expand independent ground truth toward 100 genuine integration failures and 500 independently verified safe comparisons, measure false alarms by rule and test resource limits on large complete repositories. Keep path-only inventories and generated cases separate. Review scope resolution, dynamic calls and parser skips. Validate editor, CI and MCP clients end to end, test the package on supported operating systems and review public examples before publication. Further work includes an extensible rule API, framework-specific application test generation and a public benchmark explorer.
+The [second alpha](docs/alpha.md) adds [100 reconstructed registry conflicts and 500 controls](benchmark/registry/README.md). Before stable release, expand independent testing across unrelated projects and recorded failures with verified repairs. Measure false alarms by rule and test resource limits on large complete repositories. Keep path-only inventories and generated cases separate. Review scope resolution, dynamic calls and parser skips. Validate editor, CI and MCP clients end to end, test the package on supported operating systems and review public examples before publication. Further work includes an extensible rule API, framework-specific application test generation and a public benchmark explorer.
 
 ## v0.2.0
 

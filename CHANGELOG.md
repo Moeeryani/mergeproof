@@ -1,3 +1,7 @@
+# 0.3.0-alpha.2 • unreleased
+
+Compare Python keyword and positional arguments with scoped import and return analysis. Enumerate conflicting owner pairs across branches. Handle JSON with a leading byte order mark, inspect markers in up to 3,000 changed files and avoid truncation alerts for field roles lacking a counterpart. Add [independent registry and Python checks](benchmark/registry/README.md).
+
 # 0.3.0-alpha.1 • unreleased
 
 Add source analysis, cross-branch contract hints, interactive dependency browsing, SARIF and DOT exports, generated static regressions, local project detection, read-only MCP tools and optional CI and editor integrations. Docker execution now compares the common ancestor and both parents to the candidate and records repeated attempts. See the [alpha guide](docs/alpha.md) for scope and compatibility.

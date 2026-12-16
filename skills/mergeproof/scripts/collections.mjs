@@ -25,6 +25,7 @@ export function checkCollections(r, files, doc, preload, eligible) {
   }
   for (const ref of [r.base, r.target, r.source, r.tree]) preload(ref, paths);
   const index = new Map();
+  let pairs = 0;
   for (const file of paths) {
     const obj = doc(r.tree, file);
     if (!obj || Array.isArray(obj)) continue;
@@ -44,13 +45,20 @@ export function checkCollections(r, files, doc, preload, eligible) {
         right = doc(r.source, file)?.[key] === v;
       if (left === right || doc(r.base, file)?.[key] === v) continue;
       const signature = JSON.stringify([path.dirname(file), key, v]);
-      const prior = index.get(signature);
-      if (prior && prior.left !== left) {
+      if (!index.has(signature)) index.set(signature, [[], []]);
+      const owners = index.get(signature);
+      owners[Number(left)].push(file);
+      for (const other of owners[Number(!left)]) {
+        if (++pairs > 500) {
+          r.gaps.push("Identifier evidence limited to 500 conflicting pairs.");
+          return;
+        }
         r.findings.push({
           level: "review",
           rule: "identifier-collision",
           file,
-          other: prior.file,
+          other,
+          origin: "combined-only",
           field: key,
           states: {
             base: "absent",
@@ -62,11 +70,11 @@ export function checkCollections(r, files, doc, preload, eligible) {
             "Both branches independently introduce the same " +
             key +
             " in this file and " +
-            prior.file +
+            other +
             ". Confirm uniqueness requirements.",
         });
-        r.edges.push({ from: file, to: prior.file, kind: "shared " + key });
-      } else if (!prior) index.set(signature, { left, file });
+        r.edges.push({ from: file, to: other, kind: "shared " + key });
+      }
     }
   }
 }

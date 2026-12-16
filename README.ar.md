@@ -1,6 +1,8 @@
 # MergeProof
 
-> هذا فرع التطوير للإصدار التجريبي 0.3.0-alpha.1. ما زال الإصدار المستقر على npm هو 0.2.0. راجع [دليل التجربة](docs/alpha.md) و[نتائج الاختبارات](benchmark/bench/README.md).
+يفحص [اختبار الإصدار التجريبي الثاني](benchmark/registry/README.md) تفرّد الأسماء في 600 عملية دمج أُعيد بناؤها من تغييرات حقيقية. يشمل فحص Python الآن الوسائط المسمّاة.
+
+> هذا فرع التطوير للإصدار التجريبي 0.3.0-alpha.2. ما زال الإصدار المستقر على npm هو 0.2.0. راجع [دليل التجربة](docs/alpha.md) و[نتائج الاختبارات](benchmark/bench/README.md).
 
 ```sh
 node skills/mergeproof/scripts/cli.mjs demo --html checkout.html

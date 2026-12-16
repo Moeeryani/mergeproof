@@ -1,0 +1,10 @@
+{
+  "controls": 500,
+  "scoredPairsByField": 164,
+  "auditsWithGaps": 0,
+  "auditsWithSkippedBaseData": 401,
+  "positive": 100,
+  "additionalChainIdPairs": 23,
+  "additionalPathOverlaps": 1,
+  "uniqueFilePairs": 105
+}
