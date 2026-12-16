@@ -1,8 +1,12 @@
 # Roadmap
 
-## 0.3 development
+## Next steps
 
-The [second alpha](docs/alpha.md) adds [100 reconstructed registry conflicts and 500 controls](benchmark/registry/README.md). Before stable release, expand independent testing across unrelated projects and recorded failures with verified repairs. Measure false alarms by rule and test resource limits on large complete repositories. Keep path-only inventories and generated cases separate. Review scope resolution, dynamic calls and parser skips. Validate editor, CI and MCP clients end to end, test the package on supported operating systems and review public examples before publication. Further work includes an extensible rule API, framework-specific application test generation and a public benchmark explorer.
+Measure false alarms by rule on more recorded failures with verified repairs. Expand coverage of dynamic calls and large repositories. Validate the editor and CLI on Windows and macOS.
+
+## v0.3.0
+
+See the [release guide](docs/guide.md), [registry checks](benchmark/registry/README.md) and [framework replay](benchmark/frameworks/README.md).
 
 ## v0.2.0
 

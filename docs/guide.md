@@ -1,24 +1,26 @@
-# MergeProof 0.3.0-alpha.3
+# MergeProof 0.3.0
 
-## New in alpha.3
+## Framework checks and extensions
 
 See [framework rules, trusted checks and generated tests](extensions.md), the [19-project replay](../benchmark/frameworks/README.md) and the [offline explorer](../benchmark/explorer.html).
 
-## New in alpha.2
+## Python calls and registries
 
 Python audits now compare keyword names, keyword-only requirements, defaults, positional-only parameters, extra positional arguments and duplicate bindings. The call-keyword and call-arity findings remain advisory. A new-consumer origin indicates one parent had no such requirement and the other passed. Dynamic unpacking, decorators, runtime rebinding and complex scopes need manual inspection. The [independent checks](../benchmark/registry/README.md) explain how argument binding and registry collisions were tested.
 
-This development branch keeps the stable npm distribution at 0.2.0. Use a disposable checkout and review the source before installing. Requires Git 2.38+, Node 20+ and Python 3.9+ for Python analysis. The packaged CLI has no runtime npm dependencies.
+## Running locally
+
+Requires Git 2.38+, Node 20+ and Python 3.9+ for Python analysis. The packaged CLI has no runtime npm dependencies.
 
 ```sh
-git clone --branch feature/v0.3.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch v0.3.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 node skills/mergeproof/scripts/cli.mjs demo --html /tmp/checkout.html
 npm test
 npm pack
 ```
 
-Install the tarball into a temporary prefix to compare it with stable. Choose a fresh output path for every export. The demo creates a temporary Git repository, simulates an over-limit checkout and checks a repair using static analysis. It leaves the caller's repository alone.
+Install the tarball into a temporary prefix to test the packaged CLI. Choose a fresh output path for every export. The demo creates a temporary Git repository, simulates an over-limit checkout and checks a repair using static analysis. It leaves the caller's repository alone.
 
 ## Review a feature branch
 

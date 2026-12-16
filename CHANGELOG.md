@@ -1,14 +1,14 @@
-# 0.3.0-alpha.3 • unreleased
+# MergeProof v0.3.0
 
 Review Flask, FastAPI and Express route collisions and missing Django migration dependencies. Add trusted programmatic checks, standalone Node and pytest integer-limit tests, improved JavaScript scope handling, skipped-file diagnostics, real editor and MCP client smoke tests, and an offline benchmark explorer.
 
-# 0.3.0-alpha.2 • unreleased
+## Python calls and registry checks
 
 Compare Python keyword and positional arguments with scoped import and return analysis. Enumerate conflicting owner pairs across branches. Handle JSON with a leading byte order mark, inspect markers in up to 3,000 changed files and avoid truncation alerts for field roles lacking a counterpart. Add [independent registry and Python checks](benchmark/registry/README.md).
 
-# 0.3.0-alpha.1 • unreleased
+## Source analysis and integrations
 
-Add source analysis, cross-branch contract hints, interactive dependency browsing, SARIF and DOT exports, generated static regressions, local project detection, read-only MCP tools and optional CI and editor integrations. Docker execution now compares the common ancestor and both parents to the candidate and records repeated attempts. See the [alpha guide](docs/alpha.md) for scope and compatibility.
+Add source analysis, cross-branch contract hints, interactive dependency browsing, SARIF and DOT exports, generated static regressions, local project detection, read-only MCP tools and optional CI and editor integrations. Docker execution now compares the common ancestor and both parents to the candidate and records repeated attempts. See the [release guide](docs/guide.md) for scope and compatibility.
 
 # MergeProof v0.2.0
 

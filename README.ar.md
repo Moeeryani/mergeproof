@@ -4,21 +4,21 @@
 
 يفحص [اختبار الإصدار التجريبي الثاني](benchmark/registry/README.md) تفرّد الأسماء في 600 عملية دمج أُعيد بناؤها من تغييرات حقيقية. يشمل فحص Python الآن الوسائط المسمّاة.
 
-> هذا فرع التطوير للإصدار التجريبي 0.3.0-alpha.3. ما زال الإصدار المستقر على npm هو 0.2.0. راجع [دليل التجربة](docs/alpha.md) و[نتائج الاختبارات](benchmark/bench/README.md).
+[دليل الإصدار](docs/guide.md) · [نتائج الاختبارات](benchmark/bench/README.md)
 
 ```sh
-node skills/mergeproof/scripts/cli.mjs demo --html checkout.html
+npx --yes @moeeryani/mergeproof@0.3.0 demo --html checkout.html
 ```
 
 افتح التقرير محليًا لتتبّع العلاقة بين المبلغ والحد المسموح به. يتحقق المثال من الإصلاح بمحاكاة دمج ثانية.
 
-[English](README.md) · [الإصدار 0.2.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.2.0)
+[English](README.md) · [الإصدار 0.3.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.0)
 
 قد ينجح الدمج في Git ويتعطل التطبيق. تخيّل أن فرعًا رفع مبلغ الدفع إلى 106، بينما خفّض فرع آخر الحد المسموح به إلى 102 في ملف مختلف. ينجح كل فرع بمفرده وتفشل عملية الدفع بعد الدمج.
 
 تقارن الأداة القاعدة التي تحددها في أربعة مواضع، وهي نقطة التفرع والفرع المستهدف والفرع الوارد ونتيجة الدمج المتوقعة. يمكنك [تجربة المثال](docs/contracts.md) محليًا.
 
-## الإصدار 0.2.0
+## الإصدار 0.3.0
 
 يكتشف الفحص العميق علاقات محتملة بين الحقول ويستفيد من سجل Git عندما تتغير قيمتان معًا عبر عدة مراجعات. يبقى الاقتراح للمراجعة إلى أن تعتمد القاعدة. يدعم الفحص ملفات JSON وYAML ويتتبّع السجلات بعد تغيّر ترتيبها. راجع [خمس عمليات دمج حقيقية وإصلاحاتها](benchmark/SCALE.md) في مشاريع التجارة الإلكترونية وإدارة المحتوى.
 
@@ -42,7 +42,7 @@ mergeproof --version
 لتجربة مثال الدفع في مستودع مؤقت، نزّل الإصدار وشغّل المثال.
 
 ```sh
-git clone --branch v0.2.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch v0.3.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo:discover
 ```

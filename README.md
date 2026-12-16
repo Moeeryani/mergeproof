@@ -1,20 +1,16 @@
 # MergeProof
 
-[Framework evidence](benchmark/frameworks/README.md) · [Offline explorer](benchmark/explorer.html) · [Custom checks and generated tests](docs/extensions.md)
-
-[Alpha.2 benchmark](benchmark/registry/README.md) · 600 reconstructed merges check registry uniqueness. Python call checks also cover named and keyword-only arguments.
-
-> **Development branch · 0.3.0-alpha.3** — Try the [alpha guide](docs/alpha.md) and [replay benchmark](benchmark/bench/README.md). The stable install below still selects v0.2.0.
-
-```sh
-node skills/mergeproof/scripts/cli.mjs demo --html checkout.html
-```
-
-Open the [sample report](assets/checkout.html) offline to trace the checkout guard to both price and provider. The demo verifies the proposed repair in a second simulation.
-
 **Git merged it. Will it work?** Check how two branches behave together before merging. Run locally as a CLI or use the agent skill for a deeper review.
 
-[العربية](README.ar.md) · [Stable v0.2.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.2.0) · [Define a rule](docs/contracts.md) · [Benchmark](benchmark/README.md)
+Try a checkout failure where both branches pass in isolation. Open the generated report locally to trace the price and provider changes and see the repair verified in a second simulation.
+
+```sh
+npx --yes @moeeryani/mergeproof@0.3.0 demo --html checkout.html
+```
+
+[Release guide](docs/guide.md) · [Framework evidence](benchmark/frameworks/README.md) · [Offline explorer](benchmark/explorer.html) · [Custom checks and generated tests](docs/extensions.md)
+
+[العربية](README.ar.md) · [Stable v0.3.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.0) · [Define a rule](docs/contracts.md) · [Benchmark](benchmark/README.md)
 
 ![Checkout demo. Both branches pass. Combining a charge of 106 with a limit of 102 breaks checkout.](assets/demo.gif)
 
@@ -27,19 +23,19 @@ One branch raises a charge from 100 to 106. Another lowers the provider limit fr
 | feature | 100 | 102 | Pass |
 | Combined | 106 | 102 | **Fails** |
 
-## Install v0.2.0
+## Install v0.3.0
 
 Requires Node.js 20+ and Git 2.38+. The standalone skill includes the YAML parser. Install the [npm package](https://www.npmjs.com/package/@moeeryani/mergeproof) or try the example in a release checkout.
 
 ```sh
-npm install -g @moeeryani/mergeproof@0.2.0
+npm install -g @moeeryani/mergeproof@0.3.0
 mergeproof --version
 ```
 
 ### Run a disposable demo
 
 ```sh
-git clone --branch v0.2.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch v0.3.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo:discover
 ```

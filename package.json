@@ -1,6 +1,6 @@
 {
   "name": "@moeeryani/mergeproof",
-  "version": "0.3.0-alpha.3",
+  "version": "0.3.0",
   "description": "Review the combined behavior of two Git branches, including clean merges.",
   "license": "MIT",
   "type": "module",
@@ -18,7 +18,7 @@
     "docs/contracts.md",
     "docs/discovery.md",
     "docs/runtime.md",
-    "docs/alpha.md",
+    "docs/guide.md",
     "integrations/runners",
     "docs/extensions.md"
   ],
