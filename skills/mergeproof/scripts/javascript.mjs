@@ -84,15 +84,35 @@ const inverse = {
 };
 export function javascript(file, source) {
   const ts = /\.[cm]?tsx?$/.test(file);
-  const tree = parse(source, {
+  const declaration = /\.d\.[cm]?ts$/.test(file);
+  const parsed = parse(source, {
+    allowReturnOutsideFunction:
+      /\.cjs$/.test(file) ||
+      (/\.js$/.test(file) && /^#!.*\bnode\b/.test(source)),
+    errorRecovery: declaration || file.endsWith(".tsx"),
     sourceType: "unambiguous",
     attachComment: false,
     plugins: [
       "decorators-legacy",
-      ...(ts ? ["typescript"] : []),
+      ...(ts ? [["typescript", { dts: declaration }]] : []),
       ...(!ts || file.endsWith("x") ? ["jsx"] : []),
     ],
-  }).program;
+  });
+  const diagnostics = parsed.errors.map((e) => ({
+    code: e.reasonCode,
+    line: e.loc.line,
+  }));
+  for (const e of parsed.errors) {
+    if (declaration && e.reasonCode === "VarRedeclaration") continue;
+    if (
+      file.endsWith(".tsx") &&
+      e.reasonCode === "InvalidLhs" &&
+      /^[\w$.]+<[^<>\n]+>\s*=/.test(source.slice(e.pos))
+    )
+      continue;
+    throw e;
+  }
+  const tree = parsed.program;
   const record = () => Object.create(null);
   const bindings = record(),
     defs = record(),
@@ -261,6 +281,7 @@ export function javascript(file, source) {
   }
   visit(tree);
   return {
+    diagnostics,
     routes: expressRoutes(tree),
     bindings,
     defs,

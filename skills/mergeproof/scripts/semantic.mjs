@@ -32,6 +32,9 @@ export function semantics(r, store) {
     parsed: 0,
     skipped: 0,
     skippedFiles: [],
+    nonModules: [],
+    diagnostics: [],
+    legacyPrint: [],
     rules: [],
     impacted: [],
     languages: {},
@@ -57,11 +60,53 @@ export function semantics(r, store) {
     for (const f of candidates) if (supported(f)) ordered.add(f);
     if (paths.length > 350) info.importerPrefilter = true;
   }
-  const list = [...ordered].filter(supported).slice(0, 1000);
+  // Formatter suites use source-looking inputs as data. Require a real
+  // harness in each relevant snapshot. Keep its executable test modules.
+  const harness = new Map();
+  function formatterInput(ref, f) {
+    if (
+      !/(^|\/)tests?\/format\//.test(f) ||
+      /\.(test|spec)\.[cm]?[jt]s$/.test(f)
+    )
+      return false;
+    for (
+      let dir = path.dirname(f);
+      dir !== "." && dir !== "/";
+      dir = path.dirname(dir)
+    ) {
+      for (const name of ["format.test.js", "jsfmt.spec.js"]) {
+        const spec = dir + "/" + name;
+        if (!store.files(ref).has(spec)) continue;
+        const key = ref + ":" + spec;
+        if (!harness.has(key))
+          harness.set(
+            key,
+            /\brunFormatTest\s*\(|\brun_spec\s*\(/.test(
+              store.read.optional(ref, spec) ?? "",
+            ),
+          );
+        if (harness.get(key)) return true;
+      }
+    }
+    return false;
+  }
+  const modules = [...ordered].filter((f) => {
+    if (!supported(f)) return false;
+    if (!/(^|\/)tests?\/format\//.test(f)) return true;
+    const present = Object.values(refs).filter((ref) =>
+      store.files(ref).has(f),
+    );
+    if (present.length && present.every((ref) => formatterInput(ref, f))) {
+      info.nonModules.push({ file: f, reason: "formatter input" });
+      return false;
+    }
+    return true;
+  });
+  const list = modules.slice(0, 3000);
   info.files = list.length;
-  if (ordered.size > list.length)
+  if (modules.length > list.length)
     r.gaps.push(
-      "Source analysis limited to 1000 modules. Changed modules are prioritized.",
+      "Source analysis limited to 3000 modules. Changed modules are prioritized.",
     );
   function skipped(file, reason) {
     info.skipped++;
@@ -84,12 +129,20 @@ export function semantics(r, store) {
           : "javascript";
       // A symlink blob names a path whose contents can change between revisions.
       const id =
-        e.mode === "120000" ? ref + ":" + f : e.id + ":" + path.extname(f);
+        e.mode === "120000"
+          ? ref + ":" + f
+          : e.id +
+            ":" +
+            (/(^|\/)(templates|tests?)\//.test(f)
+              ? f
+              : /\.d\.[cm]?ts$/.test(f)
+                ? "declaration"
+                : path.extname(f));
       map.set(f, id);
       if (blobs.has(id)) continue;
       blobs.set(id, null);
       const src = store.read.optional(ref, f);
-      const cap = lang === "python" ? 500000 : 300000;
+      const cap = lang === "python" ? 500000 : 4000000;
       if (src === undefined || src.length > cap || src.includes("\0")) {
         skipped(
           f,
@@ -105,19 +158,47 @@ export function semantics(r, store) {
       if (lang === "python") python.push([id, src, f]);
       else
         try {
-          blobs.set(id, javascript(f, src));
-          info.parsed++;
+          const model = javascript(f, src);
+          if (model.diagnostics.length) {
+            info.diagnostics.push({ file: f, ref, errors: model.diagnostics });
+            // No contract inference from ambiguous recovered bindings.
+          } else {
+            blobs.set(id, model);
+            info.parsed++;
+          }
         } catch {
-          skipped(f, "syntax");
+          const template =
+            /(^|\/)templates\//.test(f) &&
+            /\{%\s*(?:extends|load|block|if|for|autoescape)\b/.test(src);
+          const sample =
+            /(^|\/)tests?\/[^/]+\/samples\//.test(f) &&
+            store.files(ref).has(path.join(path.dirname(f), "_config.js"));
+          const translation =
+            /(^|\/)tests?\/i18n\/commands\//.test(f) &&
+            /\bgettext(_noop)?\(/.test(src);
+          if (template || sample || translation) {
+            info.nonModules.push({
+              file: f,
+              ref,
+              reason: template
+                ? "server template"
+                : sample
+                  ? "compiler test input"
+                  : "translation extraction input",
+            });
+          } else skipped(f, "syntax");
         }
     }
   }
-  if (python.length) {
+  // Bound each Python process independently so one timeout cannot discard
+  // unrelated modules. Limit the number of batches with the module budget.
+  for (let offset = 0; offset < python.length; offset += 400) {
+    const batch = python.slice(offset, offset + 400);
     const p = spawnSync(
       "python3",
       ["-I", "-S", fileURLToPath(new URL("./python_ast.py", import.meta.url))],
       {
-        input: JSON.stringify(python.map((x) => x[1])),
+        input: JSON.stringify(batch.map((x) => x[1])),
         encoding: "utf8",
         timeout: 12000,
         maxBuffer: 20e6,
@@ -127,14 +208,19 @@ export function semantics(r, store) {
       const out = JSON.parse(p.stdout);
       for (const [i, v] of out.entries())
         if (v) {
-          blobs.set(python[i][0], v);
+          if (v.legacyPrintLines?.length)
+            info.legacyPrint.push({
+              file: batch[i][2],
+              lines: v.legacyPrintLines,
+            });
+          blobs.set(batch[i][0], v);
           info.parsed++;
-        } else skipped(python[i][2], "syntax");
+        } else skipped(batch[i][2], "syntax");
     } else {
       r.gaps.push(
         "Python AST unavailable. Install Python 3.9+ or check input limits.",
       );
-      for (const item of python) skipped(item[2], "python unavailable");
+      for (const item of batch) skipped(item[2], "python unavailable");
     }
   }
   if (info.skipped)

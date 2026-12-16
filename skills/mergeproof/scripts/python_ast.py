@@ -118,7 +118,26 @@ def routes(tree):
 
 
 def extract(source):
-    tree = ast.parse(source)
+    # Some historical modules use Python 2 print statements. Recover only
+    # literal-led statements explicitly diagnosed by the parser. Preserve
+    # operand expressions, indentation and line numbers, without executing.
+    recovered = []
+    for attempt in range(33):
+        try:
+            tree = ast.parse(source)
+            break
+        except SyntaxError as exc:
+            if (attempt == 32 or "Missing parentheses in call to 'print'" not in exc.msg
+                    or not exc.lineno or "from __future__ import print_function" in source):
+                raise
+            lines = source.split("\n")
+            row = lines[exc.lineno - 1]
+            statement = row.lstrip(" \t")
+            if not statement.startswith(("print '", 'print "')):
+                raise
+            lines[exc.lineno - 1] = row.replace("print ", "pass; ", 1)
+            source = "\n".join(lines)
+            recovered.append(exc.lineno)
     bindings, defs, values, calls, rules = {}, {}, {}, [], []
     for n in tree.body:
         if isinstance(n, ast.ImportFrom):
@@ -229,6 +248,7 @@ def extract(source):
                     )
                 )
     return dict(
+        legacyPrintLines=recovered,
         routes=routes(tree),
         bindings=bindings,
         defs=defs,

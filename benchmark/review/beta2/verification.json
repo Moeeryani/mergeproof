@@ -1,0 +1,463 @@
+{
+  "verdicts": {
+    "REVIEW": 1999,
+    "BLOCK": 1
+  },
+  "inputsAcrossBaseViews": {
+    "server template": 10,
+    "translation extraction input": 2,
+    "formatter input": 20333,
+    "compiler test input": 16
+  },
+  "diagnosticsAcrossBaseViews": {
+    "InvalidLhs": 5,
+    "VarRedeclaration": 16
+  },
+  "external": {
+    "merge": 76,
+    "update": 90
+  },
+  "externalFieldChanges": 6,
+  "formerGaps": [
+    {
+      "project": "chalk/strip-ansi",
+      "sha": "481faa93bb003b81ea0a7a170c91cbd4d3fea5fe",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "chalk/strip-ansi",
+      "sha": "62a27f4181c7965f84b283b0c4bb91b6b07fee46",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "chalk/supports-color",
+      "sha": "937f7a72a7a021a5328b6331cf67a744249a3cba",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "chalk/supports-color",
+      "sha": "7770409507aacf3eb9fb451938458ec980fedc98",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "chalk/supports-color",
+      "sha": "f4cce675065002b2924164cd8f612ed9f33435eb",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "django-treebeard/django-treebeard",
+      "sha": "f904172225a2fd32a7bca53cc2075cf2dacc0953",
+      "before": "error",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "django/django",
+      "sha": "2b3a9414570af623853ca0f819c7d77d0511f22c",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "django/django",
+      "sha": "9851e54121b3eebd3a7a29de3ed874d82554396b",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "django/django",
+      "sha": "fe21fb810a1bd12b10c534923809423b5c1cf4d7",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "django/django",
+      "sha": "1f28521e0ac81dcc660a5b9891f45a20306e093a",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "django/django",
+      "sha": "803947161b2296a1c71b9cb7822c469a5fffef04",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "encode/uvicorn",
+      "sha": "0207c19fb84ae3399b231329c1897547644c8508",
+      "before": "error",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "laravel/breeze",
+      "sha": "c45932077db641a2f69e97ad37a0441c4bcc70a5",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": true
+    },
+    {
+      "project": "laravel/breeze",
+      "sha": "085d17e3bedf3b59c654ad1595e2318d0c56db68",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": true
+    },
+    {
+      "project": "laravel/breeze",
+      "sha": "f01a3a9c5f158353ff9a5d085e9b1508836c63f9",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": true
+    },
+    {
+      "project": "laravel/breeze",
+      "sha": "8db486ab93ca92b4b4f591c3ef2578de2513c868",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": true
+    },
+    {
+      "project": "laravel/horizon",
+      "sha": "4cb7adf10b0b842531627cefdfc5f762e69e58de",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "laravel/horizon",
+      "sha": "8dba04aef3b194a0c30f5ceb925abc1b3543322d",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "laravel/horizon",
+      "sha": "db5adb19cb42d102952fa053f855020b755bfbba",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "laravel/horizon",
+      "sha": "f8cbf3b6aa580ef447caff44188fd0efb95ba1bd",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "laravel/horizon",
+      "sha": "7b39916fc9e8fb666d1626a71e3166ac329d2ec1",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "laravel/horizon",
+      "sha": "cd748f382ce0d99b283318e8ff70d0327271d1ee",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "laravel/horizon",
+      "sha": "2abfb3bc19dbdf0c5e5173c45a7c6af90d14526c",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "laravel/horizon",
+      "sha": "d53c67ca066b1bf605ed67ebac303e658d936831",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "laravel/horizon",
+      "sha": "1ace33ced4fe77bcaf9b5c64e42541b12c0198db",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "ba7edd8ca3ecd19c887c65d141263be5312ae365",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "871d90d6c3f87d045ded1557c4c9f63139e062f1",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "5fbe909b80fcaa1bfa68c8fc065aa2e92f9cc4ed",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "ad4b8704270f6575be2f5002e7b86e915d128284",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "124438262b7d7529b16c7de106ff1e68e1b08b1b",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "811d2681320902bdf834cff5721ce9d154f9376a",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "b7d73f083efe0cf067371595743eaae66e6e4f24",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "8609180f56c2f4d497be650e7d0863667b139af1",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "7b7d85f5b1ee1a94567adbdfd260574c29fcaca8",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "afeb915b53f9715d051b7fc7204821b0a27ea920",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "aa9c17742f0d7f5f3d4f676ca38768c97519afa3",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "8c7e6d43389d0f189ddf397a79133aa458bbd272",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "1c5e5b4c66a79ddc026222f478769882d4a717c9",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "4d42f87154d076a941ab69f320bc9ce5bfb83fa7",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "1ead471b28962123b4c2c86f03cb094352045b81",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "01d1469c847a4be89d8e8c4189896dbb4cb1009d",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": true
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "a3181436d9333865e0ee2b42a468879a4dfc5c3b",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "63503cd4142585c9b54629929078a7dbab8ec1f0",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "prettier/prettier",
+      "sha": "0a0a16cb97b259a54da10121e5946912cecaafa7",
+      "before": "error",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "2af076c6e52144a5b15d2a594a8167bd7a3a1208",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "e03916713c5575642aeb1747b41fd757df118a00",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "41d6fe8aa25fe441481a7f1dc73a2c43cd2d9a03",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "0260317fb02d31d5c49f8c72eb69778cd0f4919c",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "853bb2d25062b53a1cc5ac642d6f513340b6b3df",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "c1c33f7dbf739803c99bdc2975f3950116e12bee",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "a938b07af22930d7486b171a1bc9f613dad49b7b",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "6f973a4c83f8fb7fdf518a5f6ba011252174629a",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "3e006f5adfc086bb2511e7e85b8e2957f90a6f1b",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "e6b7049aa09b4d45939ea57e1039e01e52244fd8",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": true,
+      "diagnostics": false
+    },
+    {
+      "project": "rollup/rollup",
+      "sha": "71a1df4decbcc78b7fb5db3f8670a8510c53d3b6",
+      "before": "INCOMPLETE",
+      "after": "REVIEW",
+      "data": false,
+      "diagnostics": false
+    }
+  ]
+}

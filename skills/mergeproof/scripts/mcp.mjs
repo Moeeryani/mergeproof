@@ -31,7 +31,7 @@ function dispatch(method, p) {
         ? p.protocolVersion
         : versions[0],
       capabilities: { tools: {} },
-      serverInfo: { name: "mergeproof", version: "0.3.1-beta.1" },
+      serverInfo: { name: "mergeproof", version: "0.3.1-beta.2" },
     };
   if (method === "ping") return {};
   if (method === "tools/list") return { tools };

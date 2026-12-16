@@ -32,8 +32,33 @@ for (const [i, { project, merges }] of projects.entries()) {
         encoding: "utf8",
       }).trim();
       if (recorded !== r.tree) throw Error("tree mismatch");
-      if (process.argv[5] && r.findings.length)
-        details.push({ project, actual, findings: r.findings });
+      if (process.argv[5]) {
+        const views = (r.baseReports ?? [r]).map((view) => {
+          if (view.tree !== recorded) throw Error("per-base tree mismatch");
+          const inputs = {};
+          for (const x of view.semantic?.nonModules ?? [])
+            inputs[x.reason] = (inputs[x.reason] ?? 0) + 1;
+          return {
+            base: view.base,
+            parsed: view.semantic?.parsed,
+            inputs,
+            diagnostics: view.semantic?.diagnostics ?? [],
+            legacyPrint: view.semantic?.legacyPrint ?? [],
+            gaps: view.gaps,
+          };
+        });
+        if (
+          r.findings.length ||
+          views.length > 1 ||
+          views.some(
+            (v) =>
+              v.diagnostics.length ||
+              Object.keys(v.inputs).length ||
+              v.gaps.length,
+          )
+        )
+          details.push({ project, actual, findings: r.findings, views });
+      }
       rows.push([
         actual,
         r.verdict,
@@ -49,8 +74,10 @@ for (const [i, { project, merges }] of projects.entries()) {
   }
   if (process.argv[5]) {
     mkdirSync(process.argv[5], { recursive: true });
-    writeFileSync(join(process.argv[5], project.replace("/", "--") + ".json"),
-      JSON.stringify(details) + "\n");
+    writeFileSync(
+      join(process.argv[5], project.replace("/", "--") + ".json"),
+      JSON.stringify(details) + "\n",
+    );
   }
   writeFileSync(
     cwd + ".results.json",

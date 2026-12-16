@@ -1,0 +1,1427 @@
+[
+  {
+    "project": "chalk/supports-color",
+    "actual": "801ffe8b30ef109e7bfe0d11775ae6d44b91bdd1",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "package.json",
+        "message": "Check consumers of engines"
+      }
+    ],
+    "views": [
+      {
+        "base": "05bd9f8bf769c7dfd13f29c0c8c1479f98216abb",
+        "parsed": 0,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "django-cms/django-cms",
+    "actual": "ed53c58f677f4d5429cc649250f66d49dc353f32",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "migration-edit",
+        "file": "cms/migrations/0033_placeholder_source_data_migration.py",
+        "message": "Existing migration changed. Verify applied ledgers."
+      }
+    ],
+    "views": [
+      {
+        "base": "446219c5aec46f3983215fa8eaf94be150abcb1e",
+        "parsed": 2,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "django-cms/django-cms",
+    "actual": "f5409b8e686d7964f2689ac180873a97c2230881",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "inferred-equal",
+        "id": "suggest-6b451873571c",
+        "file": "package.json",
+        "states": {
+          "base": "pass",
+          "target": "pass",
+          "source": "mismatch",
+          "candidate": "mismatch"
+        },
+        "message": "incoming · /devDependencies equal package-lock.json#/packages//devDependencies · npm root package mirror"
+      }
+    ],
+    "views": [
+      {
+        "base": "cb0cff1c8724667c9fc2dc7412cec588f6925acf",
+        "parsed": 603,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "django-haystack/django-haystack",
+    "actual": "6dd3fcade2531896b129d3a3010226a157ce10e6",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "migration-edit",
+        "file": "test_haystack/test_app_using_appconfig/migrations/0001_initial.py",
+        "message": "Existing migration changed. Verify applied ledgers."
+      }
+    ],
+    "views": [
+      {
+        "base": "32df6a2ac16cbf754241a729c9d3c90e257f4e8e",
+        "parsed": 252,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "django-oscar/django-oscar",
+    "actual": "25092a272bbcf49d5856c42d68b224d9850cc17d",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "migration-edit",
+        "file": "src/oscar/apps/catalogue/migrations/0024_remove_duplicate_attributes.py",
+        "message": "Existing migration changed. Verify applied ledgers."
+      }
+    ],
+    "views": [
+      {
+        "base": "d0e83c6eb886b0266398fc1f5a54a3c8c4a43fa7",
+        "parsed": 2,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "django-parler/django-parler",
+    "actual": "6c831d242e922a6bbadf3bf7bc0bdbe29e5272b4",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "migration-edit",
+        "file": "example/article/migrations/0001_initial.py",
+        "message": "Existing migration changed. Verify applied ledgers."
+      }
+    ],
+    "views": [
+      {
+        "base": "c8d8843e3c0824d94c82d0fdbae6ff1de2808a88",
+        "parsed": 66,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "django-treebeard/django-treebeard",
+    "actual": "f904172225a2fd32a7bca53cc2075cf2dacc0953",
+    "findings": [],
+    "views": [
+      {
+        "base": "3a283dce8c930130bbd70825294601586737b962",
+        "parsed": 0,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      },
+      {
+        "base": "ee3ce02e362415cdafce961b2474170510aeffdc",
+        "parsed": 0,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "django/django",
+    "actual": "9851e54121b3eebd3a7a29de3ed874d82554396b",
+    "findings": [],
+    "views": [
+      {
+        "base": "c91bc68e9a5f9f1e2cce00d01d62d16a858155f0",
+        "parsed": 1240,
+        "inputs": {
+          "server template": 5,
+          "translation extraction input": 1
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "django/django",
+    "actual": "803947161b2296a1c71b9cb7822c469a5fffef04",
+    "findings": [],
+    "views": [
+      {
+        "base": "01ab84c61330ffa5ac87c637249611c5e5343e57",
+        "parsed": 18,
+        "inputs": {
+          "server template": 5,
+          "translation extraction input": 1
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "encode/uvicorn",
+    "actual": "0207c19fb84ae3399b231329c1897547644c8508",
+    "findings": [],
+    "views": [
+      {
+        "base": "96e5208afbf0a93e536b83dfb528bd087817fe0b",
+        "parsed": 73,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      },
+      {
+        "base": "c5c83544d95a1766ecc6a18ba66d7b1154191286",
+        "parsed": 59,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "expressjs/cors",
+    "actual": "f19c52fa7ba7d2aaf5e1973dbe02204c978137a7",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "package.json",
+        "message": "Check consumers of engines"
+      }
+    ],
+    "views": [
+      {
+        "base": "f97589289b153b22c771448090f391bdf71f0be5",
+        "parsed": 0,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "jazzband/django-auditlog",
+    "actual": "f6ade2078bab9423cd5ce8441d7ddb70dc20af9a",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "migration-edit",
+        "file": "src/auditlog/migrations/0001_initial.py",
+        "message": "Existing migration changed. Verify applied ledgers."
+      }
+    ],
+    "views": [
+      {
+        "base": "e33aef85d5f6d0188ee02a33456b1564dae880a9",
+        "parsed": 41,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "jazzband/django-taggit",
+    "actual": "e7a53796c9ea5bf83dd29e6d13c8de3c7161b2f2",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "migration-edit",
+        "file": "taggit/migrations/0007_alter_taggeditem_options.py",
+        "message": "Existing migration changed. Verify applied ledgers."
+      },
+      {
+        "level": "review",
+        "rule": "migration-edit",
+        "file": "tests/migrations/0008_alter_taggedtrackedpet_options.py",
+        "message": "Existing migration changed. Verify applied ledgers."
+      }
+    ],
+    "views": [
+      {
+        "base": "b04975fcfe1b05d9378a0f86a3863123789e53a7",
+        "parsed": 64,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "jshttp/negotiator",
+    "actual": "4ed759d640870258ce1616bfdf05c725231e7c98",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "package.json",
+        "message": "Check consumers of engines"
+      },
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "package.json",
+        "message": "Check consumers of main"
+      }
+    ],
+    "views": [
+      {
+        "base": "b256a3e626ae4a5c3c3cb53c79a61fb5d974c8b7",
+        "parsed": 13,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "laravel/breeze",
+    "actual": "c45932077db641a2f69e97ad37a0441c4bcc70a5",
+    "findings": [],
+    "views": [
+      {
+        "base": "1e48e29d3f769bb90bbdf2934c52f4612e3b5b47",
+        "parsed": 80,
+        "inputs": {},
+        "diagnostics": [
+          {
+            "file": "stubs/inertia-react-ts/resources/js/ssr.tsx",
+            "ref": "1e48e29d3f769bb90bbdf2934c52f4612e3b5b47",
+            "errors": [
+              {
+                "code": "InvalidLhs",
+                "line": 17
+              }
+            ]
+          },
+          {
+            "file": "stubs/inertia-react-ts/resources/js/ssr.tsx",
+            "ref": "82a88ac35d063702e9224d545a0f659fa5ea65eb",
+            "errors": [
+              {
+                "code": "InvalidLhs",
+                "line": 17
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "laravel/breeze",
+    "actual": "085d17e3bedf3b59c654ad1595e2318d0c56db68",
+    "findings": [],
+    "views": [
+      {
+        "base": "347ddd6ca6e418675610d8ae5d543fe6e88fb3b0",
+        "parsed": 76,
+        "inputs": {},
+        "diagnostics": [
+          {
+            "file": "stubs/inertia-react-ts/resources/js/ssr.tsx",
+            "ref": "347ddd6ca6e418675610d8ae5d543fe6e88fb3b0",
+            "errors": [
+              {
+                "code": "InvalidLhs",
+                "line": 17
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "laravel/breeze",
+    "actual": "f01a3a9c5f158353ff9a5d085e9b1508836c63f9",
+    "findings": [],
+    "views": [
+      {
+        "base": "d46fde79a63a4c0e6c4838c3aa61ae3b82b95fb6",
+        "parsed": 77,
+        "inputs": {},
+        "diagnostics": [
+          {
+            "file": "stubs/inertia-react-ts/resources/js/ssr.tsx",
+            "ref": "d46fde79a63a4c0e6c4838c3aa61ae3b82b95fb6",
+            "errors": [
+              {
+                "code": "InvalidLhs",
+                "line": 17
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "laravel/breeze",
+    "actual": "8db486ab93ca92b4b4f591c3ef2578de2513c868",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "deleted-import",
+        "file": "stubs/inertia-react/resources/js/app.jsx",
+        "message": "Relative import still references stubs/inertia-react/resources/js/bootstrap.js",
+        "line": 1
+      },
+      {
+        "level": "review",
+        "rule": "deleted-import",
+        "file": "stubs/inertia-vue/resources/js/app.js",
+        "message": "Relative import still references stubs/inertia-vue/resources/js/bootstrap.js",
+        "line": 1
+      }
+    ],
+    "views": [
+      {
+        "base": "7679e20052efc63e253a7655da14afd8a42af47d",
+        "parsed": 104,
+        "inputs": {},
+        "diagnostics": [
+          {
+            "file": "stubs/inertia-react-ts/resources/js/ssr.tsx",
+            "ref": "d46fde79a63a4c0e6c4838c3aa61ae3b82b95fb6",
+            "errors": [
+              {
+                "code": "InvalidLhs",
+                "line": 17
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "laravel/sanctum",
+    "actual": "91e51b8cc59eeb3fbb95e5de99e18c5fb76e751b",
+    "findings": [
+      {
+        "level": "break",
+        "rule": "committed-conflict",
+        "file": "tests/HasApiTokensTest.php",
+        "message": "Unresolved Git markers in candidate",
+        "line": 5
+      }
+    ],
+    "views": [
+      {
+        "base": "dd84a9141012c5509922df0c72866110f45026cb",
+        "parsed": 0,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "pillarjs/router",
+    "actual": "168de1d28c9d97e5a9ffe5348e9d10c51321b1f9",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "package.json",
+        "message": "Check consumers of engines"
+      }
+    ],
+    "views": [
+      {
+        "base": "361202d7f89aea10666304aced526b855966b2e5",
+        "parsed": 26,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "pillarjs/send",
+    "actual": "56b1817a4256d7c531ac2650db143921f77e1c27",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "package.json",
+        "message": "Check consumers of engines"
+      }
+    ],
+    "views": [
+      {
+        "base": "b69cbb3dc4c09c37917d08a4c13fcd1bac97ade5",
+        "parsed": 7,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "pmndrs/zustand",
+    "actual": "d46c7586ce6bd4027d7d68b6eab3e39c7fe36d51",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "package.json",
+        "message": "Check consumers of main"
+      }
+    ],
+    "views": [
+      {
+        "base": "7331d65c4a6d93a864509eebbe86f5df53405d3d",
+        "parsed": 9,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "ba7edd8ca3ecd19c887c65d141263be5312ae365",
+    "findings": [],
+    "views": [
+      {
+        "base": "87a76a797af003c5eae948294f6636e2a45a6ebf",
+        "parsed": 674,
+        "inputs": {
+          "formatter input": 180
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "87a76a797af003c5eae948294f6636e2a45a6ebf",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "871d90d6c3f87d045ded1557c4c9f63139e062f1",
+    "findings": [],
+    "views": [
+      {
+        "base": "e49ef73c556f11ccaec5fe68abc7502553e345dc",
+        "parsed": 852,
+        "inputs": {
+          "formatter input": 107
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "e49ef73c556f11ccaec5fe68abc7502553e345dc",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "5fbe909b80fcaa1bfa68c8fc065aa2e92f9cc4ed",
+    "findings": [],
+    "views": [
+      {
+        "base": "8cd4ec1248fd8aa6ff8578caaf2fbc45ac52d042",
+        "parsed": 30,
+        "inputs": {
+          "formatter input": 12
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "8cd4ec1248fd8aa6ff8578caaf2fbc45ac52d042",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "ad4b8704270f6575be2f5002e7b86e915d128284",
+    "findings": [],
+    "views": [
+      {
+        "base": "953b9084329dcd06ed1072a04b333f1e6e9371e8",
+        "parsed": 1076,
+        "inputs": {
+          "formatter input": 899
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "953b9084329dcd06ed1072a04b333f1e6e9371e8",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "124438262b7d7529b16c7de106ff1e68e1b08b1b",
+    "findings": [],
+    "views": [
+      {
+        "base": "f9be58fb8ec62dd47197ea19a30aac5ad26dfee0",
+        "parsed": 1054,
+        "inputs": {
+          "formatter input": 895
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "f9be58fb8ec62dd47197ea19a30aac5ad26dfee0",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "811d2681320902bdf834cff5721ce9d154f9376a",
+    "findings": [],
+    "views": [
+      {
+        "base": "5b142ed2bce0095161bf6865af30df2d5ba99466",
+        "parsed": 1022,
+        "inputs": {
+          "formatter input": 890
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "5b142ed2bce0095161bf6865af30df2d5ba99466",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "b7d73f083efe0cf067371595743eaae66e6e4f24",
+    "findings": [],
+    "views": [
+      {
+        "base": "558e3002a3cc318da6ab0151f003005bed825aa2",
+        "parsed": 1044,
+        "inputs": {
+          "formatter input": 894
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "558e3002a3cc318da6ab0151f003005bed825aa2",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "8609180f56c2f4d497be650e7d0863667b139af1",
+    "findings": [],
+    "views": [
+      {
+        "base": "4a380018608e159ae1c26c45a2bd16a0de35ee42",
+        "parsed": 519,
+        "inputs": {
+          "formatter input": 57
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "4a380018608e159ae1c26c45a2bd16a0de35ee42",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "a207d426d1c7f2209a83894bc85b86d2a2434e97",
+    "findings": [],
+    "views": [
+      {
+        "base": "b19b3a610753c64f2b5cfd6f309ce54f386c3492",
+        "parsed": 17,
+        "inputs": {
+          "formatter input": 3
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "7b7d85f5b1ee1a94567adbdfd260574c29fcaca8",
+    "findings": [],
+    "views": [
+      {
+        "base": "269eee3faa1f82b1de07bb7e4d15e1cee70f80d4",
+        "parsed": 28,
+        "inputs": {
+          "formatter input": 51
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "269eee3faa1f82b1de07bb7e4d15e1cee70f80d4",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "440b36c03cc2463acdc90b277bb90609fc366db4",
+    "findings": [],
+    "views": [
+      {
+        "base": "b7fd58bba027282038ad312af0522d4598e8b769",
+        "parsed": 17,
+        "inputs": {
+          "formatter input": 2
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "afeb915b53f9715d051b7fc7204821b0a27ea920",
+    "findings": [],
+    "views": [
+      {
+        "base": "8b4eb339d43edba35a509ff324d4cdb4416b3efc",
+        "parsed": 2309,
+        "inputs": {
+          "formatter input": 3087
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "ca09efd42c508cae1498f6c0caac8d51aee94c89",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "aa9c17742f0d7f5f3d4f676ca38768c97519afa3",
+    "findings": [],
+    "views": [
+      {
+        "base": "c22a003ae97917c5043e8685b4fdff0f93e978f9",
+        "parsed": 2275,
+        "inputs": {
+          "formatter input": 3077
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "15f13201dc13b497ebdfa44fe4c5b4a47ddc4350",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "8c7e6d43389d0f189ddf397a79133aa458bbd272",
+    "findings": [],
+    "views": [
+      {
+        "base": "1cd40668c3d6f2f4cf9d87bbc9096d92361b2606",
+        "parsed": 2220,
+        "inputs": {
+          "formatter input": 3004
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "1c5e5b4c66a79ddc026222f478769882d4a717c9",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "1c5e5b4c66a79ddc026222f478769882d4a717c9",
+    "findings": [],
+    "views": [
+      {
+        "base": "053fd418e180b12fa2014260212fae831f5fc5ec",
+        "parsed": 2219,
+        "inputs": {
+          "formatter input": 3004
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "e902eba985a219817af958716b9118bd6129d6d1",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "4d42f87154d076a941ab69f320bc9ce5bfb83fa7",
+    "findings": [],
+    "views": [
+      {
+        "base": "07d67240f7a0f2d65014e00395b342bbec5db31b",
+        "parsed": 2220,
+        "inputs": {
+          "formatter input": 3000
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "384cf33671e4eabd09f9e5f5bad3a0f99f19b1d3",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "1ead471b28962123b4c2c86f03cb094352045b81",
+    "findings": [],
+    "views": [
+      {
+        "base": "bece82785141274c12956b0af3bae77a44ae3a9e",
+        "parsed": 898,
+        "inputs": {
+          "formatter input": 224
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "6fe3de301a33e50e111ed14a4b9cf9d5f1a4f7aa",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "01d1469c847a4be89d8e8c4189896dbb4cb1009d",
+    "findings": [],
+    "views": [
+      {
+        "base": "3a88525d4836a79240bee25e56ac50c8f2ca9d12",
+        "parsed": 878,
+        "inputs": {
+          "formatter input": 198
+        },
+        "diagnostics": [
+          {
+            "file": "src/language-js/types/estree.d.ts",
+            "ref": "f48f89e182619ba00898135eab4552c88f956686",
+            "errors": [
+              {
+                "code": "VarRedeclaration",
+                "line": 6
+              }
+            ]
+          }
+        ],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "a3181436d9333865e0ee2b42a468879a4dfc5c3b",
+    "findings": [],
+    "views": [
+      {
+        "base": "fe494348a027cb9fcefd2cab9cd7ab1190d74a1c",
+        "parsed": 265,
+        "inputs": {
+          "formatter input": 54
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "63503cd4142585c9b54629929078a7dbab8ec1f0",
+    "findings": [],
+    "views": [
+      {
+        "base": "4292cbf2ef9db4a272e0747bd90ad567b6b8b05a",
+        "parsed": 902,
+        "inputs": {
+          "formatter input": 304
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "prettier/prettier",
+    "actual": "0a0a16cb97b259a54da10121e5946912cecaafa7",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "package.json",
+        "message": "Check consumers of exports",
+        "observedAgainst": [
+          "143994a875be339520afb49aa89fabad13006a64",
+          "533dc86593c6b37fa0deae67b886c62a83921670"
+        ]
+      }
+    ],
+    "views": [
+      {
+        "base": "143994a875be339520afb49aa89fabad13006a64",
+        "parsed": 1019,
+        "inputs": {
+          "formatter input": 253
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      },
+      {
+        "base": "533dc86593c6b37fa0deae67b886c62a83921670",
+        "parsed": 587,
+        "inputs": {
+          "formatter input": 138
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "reduxjs/react-redux",
+    "actual": "d23a336239b17a5280f4f348a1850c0ba39b3c19",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "website/package.json",
+        "message": "Check consumers of the removed manifest"
+      }
+    ],
+    "views": [
+      {
+        "base": "346a6f8e6c19651f9df95aaa1c18bc7a35c2a52c",
+        "parsed": 82,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "reduxjs/react-redux",
+    "actual": "80e2106b0178828912ee91c9b615cfa99d5a92f2",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "website/package.json",
+        "message": "Check consumers of the removed manifest"
+      }
+    ],
+    "views": [
+      {
+        "base": "dc531f4135b811710134d1da0da54669e4bd5e0a",
+        "parsed": 80,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "reduxjs/react-redux",
+    "actual": "e8672099d6dfa35a504a2e02dcc5025f1211211b",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "website/package.json",
+        "message": "Check consumers of the removed manifest"
+      }
+    ],
+    "views": [
+      {
+        "base": "97d446171cf329a64a59c47156253aac40603874",
+        "parsed": 89,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "reduxjs/react-redux",
+    "actual": "7cc49eb2b6f126ca01ec1393da447c3baa4b0ea6",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "website/package.json",
+        "message": "Check consumers of the removed manifest"
+      }
+    ],
+    "views": [
+      {
+        "base": "16f1a91eb2cc3817bf63753e8c90e528a9f0580c",
+        "parsed": 83,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "reduxjs/react-redux",
+    "actual": "c5f3989ccdd15642ee98e9513113dd34cc5c32a5",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "website/package.json",
+        "message": "Check consumers of the removed manifest"
+      }
+    ],
+    "views": [
+      {
+        "base": "0b4e33307bf077a7756fe6b83a94606b6a3a83c3",
+        "parsed": 66,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "reduxjs/redux",
+    "actual": "911d8b7936dd488eefe7aa8a98324082d1298565",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "examples/async/package.json",
+        "message": "Check consumers of the removed manifest"
+      },
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "examples/real-world/package.json",
+        "message": "Check consumers of the removed manifest"
+      },
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "examples/todomvc/package.json",
+        "message": "Check consumers of the removed manifest"
+      },
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "examples/todos-with-undo/package.json",
+        "message": "Check consumers of the removed manifest"
+      },
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "examples/universal/package.json",
+        "message": "Check consumers of the removed manifest"
+      }
+    ],
+    "views": [
+      {
+        "base": "fe503aa02ab36f4bb2fac235e9aef136b63ec569",
+        "parsed": 205,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "rollup/rollup",
+    "actual": "2af076c6e52144a5b15d2a594a8167bd7a3a1208",
+    "findings": [],
+    "views": [
+      {
+        "base": "e03916713c5575642aeb1747b41fd757df118a00",
+        "parsed": 352,
+        "inputs": {
+          "compiler test input": 3
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "rollup/rollup",
+    "actual": "e03916713c5575642aeb1747b41fd757df118a00",
+    "findings": [],
+    "views": [
+      {
+        "base": "8112edcaaf6ae24b1fce02b192bd4410de73a16c",
+        "parsed": 339,
+        "inputs": {
+          "compiler test input": 3
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "rollup/rollup",
+    "actual": "c1c33f7dbf739803c99bdc2975f3950116e12bee",
+    "findings": [],
+    "views": [
+      {
+        "base": "75fe8da555687a317e8d158cb38a12497b54720b",
+        "parsed": 386,
+        "inputs": {
+          "compiler test input": 1
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "rollup/rollup",
+    "actual": "6f973a4c83f8fb7fdf518a5f6ba011252174629a",
+    "findings": [],
+    "views": [
+      {
+        "base": "4ecbdb5e2d38e45ac23f26c11a70ceb06ae0442e",
+        "parsed": 508,
+        "inputs": {
+          "compiler test input": 3
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "rollup/rollup",
+    "actual": "3e006f5adfc086bb2511e7e85b8e2957f90a6f1b",
+    "findings": [],
+    "views": [
+      {
+        "base": "4ab89afba7510ac444a0c04aa4f4eb0bf6a20225",
+        "parsed": 446,
+        "inputs": {
+          "compiler test input": 3
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "rollup/rollup",
+    "actual": "e6b7049aa09b4d45939ea57e1039e01e52244fd8",
+    "findings": [],
+    "views": [
+      {
+        "base": "4ab89afba7510ac444a0c04aa4f4eb0bf6a20225",
+        "parsed": 336,
+        "inputs": {
+          "compiler test input": 3
+        },
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "vitejs/vite",
+    "actual": "4a7f8d43e6b14b89fef278c3ea86f9e3f64b7fc2",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "packages/vite/package.json",
+        "message": "Check consumers of exports"
+      },
+      {
+        "level": "review",
+        "rule": "package-contract",
+        "file": "packages/vite/package.json",
+        "message": "Check consumers of peerDependencies"
+      },
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "packages/vite/types/package.json",
+        "message": "Check consumers of the removed manifest"
+      },
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "playground/amd/package.json",
+        "message": "Check consumers of the removed manifest"
+      },
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "playground/resolve/browser-module-field2/package.json",
+        "message": "Check consumers of the removed manifest"
+      },
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "playground/resolve/browser-module-field3/package.json",
+        "message": "Check consumers of the removed manifest"
+      }
+    ],
+    "views": [
+      {
+        "base": "ab0c3b26533ebe48c9db3f7238938cec665f64ef",
+        "parsed": 676,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "project": "vitejs/vite",
+    "actual": "0ae0c16545e5f158d49baad7e9d41892be62d033",
+    "findings": [
+      {
+        "level": "review",
+        "rule": "manifest-removed",
+        "file": "packages/vite/types/package.json",
+        "message": "Check consumers of the removed manifest"
+      }
+    ],
+    "views": [
+      {
+        "base": "ed4a0dc9132dc8436760dbd04825e29a57946369",
+        "parsed": 636,
+        "inputs": {},
+        "diagnostics": [],
+        "legacyPrint": [],
+        "gaps": []
+      }
+    ]
+  }
+]

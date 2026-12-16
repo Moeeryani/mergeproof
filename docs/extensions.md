@@ -38,4 +38,4 @@ Review the generated code. From the combined project's root, run either `python3
 
 Deep mode compares literal registrations on one file-local Express, Flask or FastAPI router. It normalizes parameter names, preserves HTTP methods and checks whether both branches added a handler for the same route. Confirm middleware ordering and deliberate chaining. Mount prefixes across files, dynamic paths, factories and custom decorators require review. Django checks also flag missing numbered same-app migration parents when the label is unambiguous.
 
-Read semantic.skippedFiles for up to 40 skipped source versions with reasons. The analyzer examines up to 1,000 relevant modules, 300,000 characters per JavaScript/TypeScript file and 500,000 per Python file. Use a Python interpreter compatible with the project's syntax.
+Read semantic.skippedFiles for up to 40 skipped source versions with reasons. The analyzer examines up to 3,000 relevant modules, 4,000,000 characters per JavaScript/TypeScript file and 500,000 per Python file. Use a Python interpreter compatible with the project's syntax.

@@ -36,7 +36,11 @@ for (const [i, pin] of pins.entries()) {
       unsupported++;
       continue;
     }
-    assert.notEqual(previous[1], "error");
+    if (previous[1] === "error") {
+      const views = evidence.get(sha)?.views ?? [];
+      assert.ok(views.length > 1 && views.length === new Set(views.map(v => v.base)).size);
+      assert.ok(views.every(view => !view.gaps.length));
+    }
     if (JSON.stringify(row) !== JSON.stringify(previous)) changes.push([project, sha]);
     if (verdict === "REVIEW") {
       reviews++;

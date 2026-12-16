@@ -44,7 +44,7 @@ for pin in pins:
     repo = cache / pin["project"].replace("/", "--")
     for actual, target, source in pin["merges"]:
         totals["attempts"] += 1
-        if len(git("merge-base", "--all", target, source).splitlines()) != 1:
+        if "--all-bases" not in sys.argv and len(git("merge-base", "--all", target, source).splitlines()) != 1:
             totals["unsupported"] += 1
             continue
         raw = git("diff-tree", "-r", "--no-renames", "--raw", "--no-abbrev",
@@ -79,4 +79,4 @@ for pin in pins:
                 start = marker(data)
                 if start:
                     labels.append([actual, "committed-conflict", name, start])
-print(json.dumps(dict(counts=totals, labels=sorted(labels)), indent=2))
+print(json.dumps(dict(counts={'unsupported': 0, **totals}, labels=sorted(labels)), indent=2))

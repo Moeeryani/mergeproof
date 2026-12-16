@@ -1,3 +1,7 @@
+# v0.3.1-beta.2
+
+Compare every best common ancestor for histories with up to eight bases. Group repeated review prompts while retaining per-file evidence. Extend module and bundle budgets, batch Python parsing, support ambient TypeScript declarations and CommonJS scripts, and disclose recovered syntax and test inputs separately. See the [verification results](benchmark/review/beta2/README.md).
+
 # v0.3.1-beta.1
 
 Check ordered Git markers including longer delimiters and more file types, surface conditional export reorderings, and mark non-object package manifests incomplete. [Independent checks and replay](benchmark/review/beta1/README.md).
