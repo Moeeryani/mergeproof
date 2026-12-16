@@ -1,0 +1,38 @@
+name: Verify MergeProof
+on:
+  push:
+    branches: [main, feature/v0.3.0]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: node skills/mergeproof/scripts/cli.mjs demo
+      - run: npm pack --dry-run
+      - if: runner.os != 'Windows'
+        run: npm test
+      - if: runner.os == 'Windows'
+        run: node --test tests/alpha3.test.mjs
+      - if: runner.os == 'Linux'
+        uses: ./
+        with:
+          source: HEAD
+          target: HEAD
