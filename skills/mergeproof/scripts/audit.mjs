@@ -207,6 +207,6 @@ export function audit(
     );
     return report;
   } finally {
-    rmSync(temp, { recursive: true, force: true });
+    rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }

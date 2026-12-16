@@ -56,7 +56,7 @@ export function repo() {
     git,
     commit,
     branches,
-    close: () => rmSync(cwd, { recursive: true, force: true }),
+    close: () => rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }),
   };
 }
 // Domains supply a concrete observable and independent runtime predicate.

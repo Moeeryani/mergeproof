@@ -63,6 +63,6 @@ export function demo() {
     if (!r.demo.verified) throw Error("Demo verification failed");
     return r;
   } finally {
-    rmSync(cwd, { force: true, recursive: true });
+    rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }

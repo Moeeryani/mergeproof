@@ -162,7 +162,7 @@ test("standalone Node and Python limit tests fail before a repair and pass after
       [
         pythonCommand(),
         "-c",
-        "from test_check import test_mergeproof_limits; test_mergeproof_limits()",
+        "import runpy; runpy.run_path('test_check.py')['test_mergeproof_limits']()",
       ],
     ]) {
       const p = spawnSync(program, args, {
