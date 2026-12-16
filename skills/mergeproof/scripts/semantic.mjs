@@ -1,3 +1,4 @@
+import { checkRoutes } from "./routes.mjs";
 import { mismatch } from "./binding.mjs";
 import { interfaces } from "./interfaces.mjs";
 import { javascript } from "./javascript.mjs";
@@ -30,6 +31,7 @@ export function semantics(r, store) {
     files: 0,
     parsed: 0,
     skipped: 0,
+    skippedFiles: [],
     rules: [],
     impacted: [],
     languages: {},
@@ -55,12 +57,16 @@ export function semantics(r, store) {
     for (const f of candidates) if (supported(f)) ordered.add(f);
     if (paths.length > 350) info.importerPrefilter = true;
   }
-  const list = [...ordered].filter(supported).slice(0, 500);
+  const list = [...ordered].filter(supported).slice(0, 1000);
   info.files = list.length;
   if (ordered.size > list.length)
     r.gaps.push(
-      "Source analysis limited to 500 modules. Changed modules are prioritized.",
+      "Source analysis limited to 1000 modules. Changed modules are prioritized.",
     );
+  function skipped(file, reason) {
+    info.skipped++;
+    if (info.skippedFiles.length < 40) info.skippedFiles.push({ file, reason });
+  }
   const blobs = new Map(),
     python = [],
     models = new Map();
@@ -83,18 +89,26 @@ export function semantics(r, store) {
       if (blobs.has(id)) continue;
       blobs.set(id, null);
       const src = store.read.optional(ref, f);
-      if (src === undefined || src.length > 300000 || src.includes("\0")) {
-        info.skipped++;
+      const cap = lang === "python" ? 500000 : 300000;
+      if (src === undefined || src.length > cap || src.includes("\0")) {
+        skipped(
+          f,
+          src === undefined
+            ? "unavailable"
+            : src.length > cap
+              ? "size"
+              : "binary",
+        );
         continue;
       }
       info.languages[lang] = (info.languages[lang] ?? 0) + 1;
-      if (lang === "python") python.push([id, src]);
+      if (lang === "python") python.push([id, src, f]);
       else
         try {
           blobs.set(id, javascript(f, src));
           info.parsed++;
         } catch {
-          info.skipped++;
+          skipped(f, "syntax");
         }
     }
   }
@@ -115,12 +129,12 @@ export function semantics(r, store) {
         if (v) {
           blobs.set(python[i][0], v);
           info.parsed++;
-        } else info.skipped++;
+        } else skipped(python[i][2], "syntax");
     } else {
       r.gaps.push(
         "Python AST unavailable. Install Python 3.9+ or check input limits.",
       );
-      info.skipped += python.length;
+      for (const item of python) skipped(item[2], "python unavailable");
     }
   }
   if (info.skipped)
@@ -220,6 +234,12 @@ export function semantics(r, store) {
   for (const f of list) {
     const model = get(r.tree, f);
     if (!model) continue;
+    if (model.routes?.length && changed.has(f))
+      checkRoutes(
+        r,
+        f,
+        statesFor((ref) => get(ref, f)),
+      );
     for (const [mod] of Object.values(model.bindings).concat(
       Object.values(model.forward),
     )) {

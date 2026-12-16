@@ -1,6 +1,6 @@
 {
   "name": "@moeeryani/mergeproof",
-  "version": "0.3.0-alpha.2",
+  "version": "0.3.0-alpha.3",
   "description": "Review the combined behavior of two Git branches, including clean merges.",
   "license": "MIT",
   "type": "module",
@@ -19,7 +19,8 @@
     "docs/discovery.md",
     "docs/runtime.md",
     "docs/alpha.md",
-    "integrations/runners"
+    "integrations/runners",
+    "docs/extensions.md"
   ],
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -30,7 +31,8 @@
     "benchmark:storefront": "node benchmark/storefront.mjs",
     "benchmark:controls": "node benchmark/bench/controls.mjs",
     "benchmark:history": "node benchmark/bench/history.mjs",
-    "mcp": "node skills/mergeproof/scripts/mcp.mjs"
+    "mcp": "node skills/mergeproof/scripts/mcp.mjs",
+    "benchmark:explorer": "node benchmark/explorer.mjs"
   },
   "repository": "github:Moeeryani/mergeproof",
   "keywords": [
@@ -40,5 +42,6 @@
     "agent-skills",
     "code-review",
     "codex"
-  ]
+  ],
+  "exports": "./skills/mergeproof/scripts/audit.mjs"
 }

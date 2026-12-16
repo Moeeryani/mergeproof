@@ -53,7 +53,7 @@ export function migrationGraphs(r, files, read) {
           .matchAll(
             /\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*,?\s*\)/g,
           )) {
-          if (names.has(pair[2])) deps.push([pair[1], pair[2]]);
+          if (/^\d+_/.test(pair[2])) deps.push([pair[1], pair[2]]);
         }
         graph.set(path.basename(f, ".py"), deps);
       }
@@ -67,12 +67,55 @@ export function migrationGraphs(r, files, read) {
     for (const graph of Object.values(data))
       for (const edges of graph.values())
         for (const [label, dep] of edges) {
+          if (!graph.has(dep)) continue;
           if (!labels.has(label)) labels.set(label, new Set());
           labels.get(label).add(dep);
         }
     const ranked = [...labels].sort((a, b) => b[1].size - a[1].size);
     if (!ranked.length || ranked[0][1].size === ranked[1]?.[1].size) continue;
     const app = ranked[0][0];
+    // A missing dependency may leave a deceptively valid, single leaf.
+    const missing = (graph, node, dep) =>
+      graph.get(node)?.some(([label, name]) => label === app && name === dep) &&
+      !graph.has(dep);
+    let unresolved = false;
+    for (const [node, edges] of data.candidate) {
+      for (const [label, dep] of edges) {
+        if (label !== app || !missing(data.candidate, node, dep)) continue;
+        unresolved = true;
+        if (missing(data.target, node, dep)) continue;
+        const states = Object.fromEntries(
+          Object.entries(data).map(([name, graph]) => [
+            name,
+            missing(graph, node, dep)
+              ? "missing"
+              : graph.get(node)?.some(([l, d]) => l === app && d === dep)
+                ? "present"
+                : "not-required",
+          ]),
+        );
+        r.findings.push({
+          level: "review",
+          rule: "migration-parent",
+          file: dir + "/" + node + ".py",
+          app,
+          states,
+          origin:
+            states.source === "missing"
+              ? "incoming"
+              : states.base === "missing"
+                ? "unverified"
+                : "combined-only",
+          message:
+            "Django migration depends on missing " +
+            app +
+            "." +
+            dep +
+            ". Verify the migration graph and any replacements.",
+        });
+      }
+    }
+    if (unresolved) continue;
     const leaves = {};
     for (const [name, graph] of Object.entries(data)) {
       const remaining = new Set(graph.keys());

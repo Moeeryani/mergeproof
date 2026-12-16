@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 
-from django.db.migrations.graph import MigrationGraph
+from django_reference import leaves
 
 HERE = Path(__file__).resolve().parent
 CLI = HERE.parent / "skills/mergeproof/scripts/cli.mjs"
@@ -35,37 +35,6 @@ def run(source, target, actual=None):
     r = json.loads(task.stdout)
     timings.append((project, source, round((time.monotonic()-start)*1000)))
     return r
-
-
-def leaves(rev, directory, app):
-    # Evaluate only literal dependency tuples via Python AST. Keep originals
-    # for squashed migrations whose complete pre-squash lineage is present.
-    graph = MigrationGraph()
-    parents = {}
-    for name in git("ls-tree", "-r", "--name-only", rev, directory).splitlines():
-        path = Path(name)
-        if not path.name[0].isdigit() or path.suffix != ".py":
-            continue
-        module = ast.parse(git("show", rev + ":" + name))
-        cls = next(x for x in module.body if isinstance(x, ast.ClassDef) and x.name == "Migration")
-        attrs = {a.targets[0].id: a.value for a in cls.body
-                 if isinstance(a, ast.Assign) and isinstance(a.targets[0], ast.Name)}
-        if "replaces" in attrs:
-            for _, original in ast.literal_eval(attrs["replaces"]):
-                git("cat-file", "-e", rev + ":" + directory + "/" + original + ".py")
-            continue
-        key = (app, path.stem)
-        graph.add_node(key, None)
-        parents[key] = []
-        for pair in attrs["dependencies"].elts:
-            if isinstance(pair, ast.Tuple) and isinstance(pair.elts[0], ast.Constant) and pair.elts[0].value == app:
-                parents[key].append(ast.literal_eval(pair))
-    for node, dependencies in parents.items():
-        for dep in dependencies:
-            graph.add_dependency("fixture", node, dep)
-    graph.validate_consistency()
-    graph.ensure_not_cyclic()
-    return sorted(n for _, n in graph.leaf_nodes(app))
 
 
 def identifiers(rev, field):
@@ -107,7 +76,7 @@ for pin in PINS:
         before = run(b,a)
         after = run(fix,fix+"^")
         assert before["tree"] == git("rev-parse", m+"^{tree}") and not before["conflicts"]
-        observed = {k:leaves(v,dr,app) for k,v in dict(base=before["base"],target=a,source=b,candidate=m,fix=fix).items()}
+        observed = {k:leaves(git,v,dr,app) for k,v in dict(base=before["base"],target=a,source=b,candidate=m,fix=fix).items()}
         assert [len(x) for x in observed.values()] == [1,1,1,2,1], observed
         alarms = [f for f in before["findings"] if f["rule"]=="migration-leaves" and f["file"]==dr]
         assert len(alarms)==1 and all(alarms[0]["leaves"][k]==observed[k] for k in ("base","source","target","candidate"))

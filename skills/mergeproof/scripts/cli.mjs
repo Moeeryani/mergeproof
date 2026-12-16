@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { contractTest } from "./generate.mjs";
 import { parseArgs, stripVTControlCharacters } from "node:util";
 import { writeFileSync } from "node:fs";
 import { pullRequest } from "./pr.mjs";
@@ -14,6 +15,7 @@ try {
       sarif: { type: "string" },
       dot: { type: "string" },
       "generate-tests": { type: "string" },
+      "contract-test": { type: "string" },
       runner: { type: "string" },
       repeat: { type: "string" },
       image: { type: "string" },
@@ -32,11 +34,11 @@ try {
       "changed-contracts": { type: "boolean" },
     },
   });
-  if (v.version) console.log("0.3.0-alpha.2");
+  if (v.version) console.log("0.3.0-alpha.3");
   else if (v.help)
     console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
 mergeproof pr NUMBER | demo | doctor
-Reports: --json --html FILE --output FILE --draft FILE --annotations FILE --sarif FILE --dot FILE --generate-tests FILE
+Reports: --json --html FILE --output FILE --draft FILE --annotations FILE --sarif FILE --dot FILE --generate-tests FILE --contract-test FILE.py|FILE.mjs
 Comparison: --actual SHA --discover --suggest FILE --changed-contracts
 Opt-in execution: --check FILE [--repeat 1..3] [--runner node|unittest|jest|vitest|pytest|phpunit] [--image DIGEST]
 Exit 0 review required, 1 break, 2 conflict, 3 incomplete or error.`);
@@ -82,6 +84,8 @@ Exit 0 review required, 1 break, 2 conflict, 3 incomplete or error.`);
       writeFileSync(file, contents, { flag: "wx", mode: 0o600 });
     if (v.sarif) save(v.sarif, JSON.stringify(sarif(r), null, 2) + "\n");
     if (v.dot) save(v.dot, dot(r));
+    if (v["contract-test"])
+      save(v["contract-test"], contractTest(r, v["contract-test"]));
     if (v["generate-tests"]) save(v["generate-tests"], regression(r));
     if (v.draft) writeFileSync(v.draft, draft(r), { flag: "wx", mode: 0o600 });
     if (v.annotations)

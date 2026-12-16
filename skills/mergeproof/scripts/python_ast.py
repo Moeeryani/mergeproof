@@ -40,6 +40,83 @@ def scoped(scope, hidden=frozenset()):
             yield node, names, aliases
 
 
+def routes(tree):
+    factories, routers, found = {}, {}, []
+    for node in tree.body:
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.module in ("flask", "fastapi")
+            and not node.level
+        ):
+            for item in node.names:
+                if item.name in ("Flask", "Blueprint", "FastAPI", "APIRouter"):
+                    factories[item.asname or item.name] = node.module
+        if (
+            isinstance(node, ast.Assign)
+            and isinstance(node.value, ast.Call)
+            and isinstance(node.value.func, ast.Name)
+        ):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and node.value.func.id in factories:
+                    routers[target.id] = factories[node.value.func.id]
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for dec in node.decorator_list:
+            if (
+                not isinstance(dec, ast.Call)
+                or not isinstance(dec.func, ast.Attribute)
+                or not isinstance(dec.func.value, ast.Name)
+            ):
+                continue
+            router = dec.func.value.id
+            if router not in routers:
+                continue
+            options = {k.arg: k.value for k in dec.keywords}
+            path = dec.args[0] if dec.args else options.get("path", options.get("rule"))
+            if (
+                not isinstance(path, ast.Constant)
+                or not isinstance(path.value, str)
+                or not path.value.startswith("/")
+            ):
+                continue
+            verb = dec.func.attr.upper()
+            methods = [verb]
+            if verb in ("ROUTE", "API_ROUTE"):
+                if None in options:
+                    continue
+                if "methods" in options:
+                    raw = options["methods"]
+                    if not isinstance(raw, (ast.List, ast.Tuple, ast.Set)):
+                        continue
+                    methods = [
+                        m.value.upper()
+                        for m in raw.elts
+                        if isinstance(m, ast.Constant) and isinstance(m.value, str)
+                    ]
+                else:
+                    methods = ["GET"]
+            for method in sorted(set(methods)):
+                if method in (
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "DELETE",
+                    "HEAD",
+                    "OPTIONS",
+                    "PATCH",
+                ):
+                    found.append(
+                        dict(
+                            router=router,
+                            method=method,
+                            path=path.value,
+                            framework=routers[router],
+                            line=dec.lineno,
+                        )
+                    )
+    return found
+
+
 def extract(source):
     tree = ast.parse(source)
     bindings, defs, values, calls, rules = {}, {}, {}, [], []
@@ -152,6 +229,7 @@ def extract(source):
                     )
                 )
     return dict(
+        routes=routes(tree),
         bindings=bindings,
         defs=defs,
         exports={x: x for x in [*defs, *values]},

@@ -1,3 +1,4 @@
+import { customChecks } from "./custom.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,6 +31,7 @@ export function audit(
     cwd = process.cwd(),
     deep = false,
     actual,
+    checks = [],
     discover = false,
     check,
     repeat,
@@ -94,7 +96,7 @@ export function audit(
       right = changes(base, b),
       set = new Set(left);
     const report = {
-      version: "0.3.0-alpha.2",
+      version: "0.3.0-alpha.3",
       source: b,
       target: a,
       base,
@@ -144,6 +146,7 @@ export function audit(
             .slice(1),
         );
       if (deep || discover) semantics(report, store);
+      customChecks(report, store, checks);
       if (check !== undefined)
         runtime(report, store, check, { repeat, runner, image });
       report.changes = report.changes.sort();

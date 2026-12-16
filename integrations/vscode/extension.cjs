@@ -11,22 +11,26 @@ function review(vscode, channel, run = execFile) {
     );
   channel.show(true);
   channel.replace("Inspecting committed revisions…\n");
-  return run(
-    "mergeproof",
-    ["audit", "HEAD", "--deep"],
-    {
-      cwd: folders[0].uri.fsPath,
-      timeout: 120000,
-      maxBuffer: 8e6,
-      shell: false,
-    },
-    (err, out, stderr) => {
-      channel.replace(out || stderr || String(err ?? "No output"));
-      if (err?.code === "ENOENT")
-        vscode.window.showErrorMessage(
-          "Install the MergeProof CLI and restart VS Code.",
-        );
-    },
+  return new Promise((resolve) =>
+    run(
+      "mergeproof",
+      ["audit", "HEAD", "--deep"],
+      {
+        cwd: folders[0].uri.fsPath,
+        timeout: 120000,
+        maxBuffer: 8e6,
+        shell: false,
+      },
+      (err, out, stderr) => {
+        const text = out || stderr || String(err ?? "No output");
+        channel.replace(text);
+        resolve({ status: err?.code ?? 0, text });
+        if (err?.code === "ENOENT")
+          vscode.window.showErrorMessage(
+            "Install the MergeProof CLI and restart VS Code.",
+          );
+      },
+    ),
   );
 }
 exports.review = review;
@@ -36,7 +40,7 @@ exports.activate = (context) => {
   context.subscriptions.push(
     channel,
     vscode.commands.registerCommand("mergeproof.review", () => {
-      review(vscode, channel);
+      return review(vscode, channel);
     }),
   );
 };

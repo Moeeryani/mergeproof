@@ -1,0 +1,50 @@
+[
+  {
+    "project": "wger-project/wger",
+    "broken": "7037ac9d8be169752d467b67349da2724229e728",
+    "fix": "b912a7546eec24f443f2a3a90b36dd417531fae1",
+    "directory": "wger/nutrition/migrations",
+    "app": "nutrition",
+    "rule": "migration-leaves"
+  },
+  {
+    "project": "wger-project/wger",
+    "broken": "2fc866c1fb957a09971654407945250d2dcb7a38",
+    "fix": "f5d70a55f004a0fccf0ce1160820c0a3cbbd24e3",
+    "directory": "wger/nutrition/migrations",
+    "app": "nutrition",
+    "rule": "migration-leaves"
+  },
+  {
+    "project": "wger-project/wger",
+    "broken": "ed2d7be5d7a4e88c15fc218bebf2b04ca1f735d1",
+    "fix": "b20f14fd7a1a2e6437631c0469dd2f31cbd86570",
+    "directory": "wger/exercises/migrations",
+    "app": "exercises",
+    "rule": "migration-leaves"
+  },
+  {
+    "project": "wger-project/wger",
+    "broken": "f99cfbd17bfc0e8bbe7c6d538038dea7c8fb2c82",
+    "fix": "4d94500c80f835e6dc8a49e8d4a61c43340ebafd",
+    "directory": "wger/core/migrations",
+    "app": "core",
+    "rule": "migration-leaves"
+  },
+  {
+    "project": "django-helpdesk/django-helpdesk",
+    "broken": "a9f073cc48573b56488e837fc95ab8d498683bc2",
+    "fix": "5058790995933b155d87605b7c66b31b403f5b5c",
+    "directory": "helpdesk/migrations",
+    "app": "helpdesk",
+    "rule": "migration-leaves"
+  },
+  {
+    "project": "pretalx/pretalx",
+    "broken": "af580d813d7c8db7b9077dfe044a7bdd29558b12",
+    "fix": "353bb6d66928dfa16cb481539a2e5856e04e2ac8",
+    "directory": "src/pretalx/schedule/migrations",
+    "app": "schedule",
+    "rule": "migration-parent"
+  }
+]

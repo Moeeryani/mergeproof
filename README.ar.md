@@ -1,8 +1,10 @@
 # MergeProof
 
+[نتائج الفحص في 19 مشروعًا](benchmark/frameworks/README.md) · [تصفح النتائج محليًا](benchmark/explorer.html) · [القواعد المخصصة وتوليد الاختبارات](docs/extensions.md)
+
 يفحص [اختبار الإصدار التجريبي الثاني](benchmark/registry/README.md) تفرّد الأسماء في 600 عملية دمج أُعيد بناؤها من تغييرات حقيقية. يشمل فحص Python الآن الوسائط المسمّاة.
 
-> هذا فرع التطوير للإصدار التجريبي 0.3.0-alpha.2. ما زال الإصدار المستقر على npm هو 0.2.0. راجع [دليل التجربة](docs/alpha.md) و[نتائج الاختبارات](benchmark/bench/README.md).
+> هذا فرع التطوير للإصدار التجريبي 0.3.0-alpha.3. ما زال الإصدار المستقر على npm هو 0.2.0. راجع [دليل التجربة](docs/alpha.md) و[نتائج الاختبارات](benchmark/bench/README.md).
 
 ```sh
 node skills/mergeproof/scripts/cli.mjs demo --html checkout.html

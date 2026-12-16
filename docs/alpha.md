@@ -1,4 +1,8 @@
-# MergeProof 0.3.0-alpha.2
+# MergeProof 0.3.0-alpha.3
+
+## New in alpha.3
+
+See [framework rules, trusted checks and generated tests](extensions.md), the [19-project replay](../benchmark/frameworks/README.md) and the [offline explorer](../benchmark/explorer.html).
 
 ## New in alpha.2
 
@@ -33,7 +37,7 @@ No arguments select a deep review of HEAD against the local origin default, conv
 Look for `states` in base, target, source, candidate order. A combined-only source constraint requires passing parents and a failing candidate. An existing incoming failure means the source already violated the constraint. Unknown indicates missing evidence. A new consumer may have no requirement in an earlier snapshot. Inferred source findings are advisory. Review the actual scopes, aliases, execution paths, data types and boundary conditions.
 
 - JavaScript and TypeScript use bundled Babel syntax trees. Python uses an isolated standard-library parser over stdin. They inspect direct imports, selected re-exports, required positional arguments, literal object or dictionary returns, and comparisons between named constants in assertions or throwing guards.
-- Analysis uses at most 500 relevant modules and skips files over 300,000 characters. Above 350 modules per language group it prefilters likely importers. Graph reachability is limited to the extracted edges. Some dynamic imports, scope shadowing, decorators, generated code, package exports, indirect returns and unchanged dependencies can be missed or misinterpreted. Up to 200 inferred guards are displayed. Inspect gaps and skipped counts.
+- Analysis uses at most 1,000 relevant modules and skips files over 300,000 characters for JavaScript/TypeScript or 500,000 for Python. Above 350 modules per language group it prefilters likely importers. Graph reachability is limited to the extracted edges. Some dynamic imports, scope shadowing, decorators, generated code, package exports, indirect returns and unchanged dependencies can be missed or misinterpreted. Up to 200 inferred guards are displayed. Inspect gaps and skipped counts.
 - The experimental Go/PHP check matches a removed exported JSON tag against a new PHP key access on the other branch. SQL checks simple unquoted DROP COLUMN and SELECT statements for the same table and column. These are low-confidence lexical matches in up to 300 changed files. Check service ownership, comments, database identity and migration order manually.
 - Data rule promotion still requires explicit review. The policy exporter handles supported data selectors only.
 
@@ -51,6 +55,6 @@ Run from the clean repository root. The generated Node test rechecks committed H
 - For the read-only MCP stdio server, set the command to node, pass the absolute path to skills/mergeproof/scripts/mcp.mjs, and set the working directory to one trusted checkout. Tools are doctor, audit and graph. The latter two require source and target. Results can include private paths. Only connect clients authorized to see this checkout.
 - The composite GitHub Action in action.yml needs Node 20+, complete history, and explicit source and target SHAs. Use a reviewed pinned action commit and read-only repository permissions. Use the PR head and base SHA, avoiding the synthetic merge ref. The step writes a job summary and temporary SARIF. It sends no comments.
 - The optional integrations/ci templates expect the reviewed CLI on PATH. Verify ref availability and credential scope before using on forked PRs. Inspect the pre-push example before installing manually. It checks updates to existing branches against their remote tip and skips new branches and deletions.
-- Open integrations/vscode as an extension development folder and launch an Extension Development Host with a single trusted checkout. The command “MergeProof: Review Current Branch” uses the installed CLI. Only local command behavior is covered by unit tests. Hosted CI, marketplace packaging and real editor sessions remain release checks.
+- Open integrations/vscode as an extension development folder and launch an Extension Development Host with a single trusted checkout. The command “MergeProof: Review Current Branch” uses the installed CLI. The command has been exercised in the VS Code extension host with a trusted synthetic checkout. Marketplace packaging is separate.
 
 See [runtime isolation](runtime.md) for explicit test execution and [the benchmark](../benchmark/bench/README.md) for evidence and limitations.

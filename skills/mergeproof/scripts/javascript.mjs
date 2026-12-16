@@ -1,3 +1,4 @@
+import { expressRoutes } from "./routes.mjs";
 // Pure AST extraction. No imports or project configuration are evaluated.
 import { parse } from "./vendor/babel.mjs";
 const functions = new Set([
@@ -96,7 +97,6 @@ export function javascript(file, source) {
   const bindings = record(),
     defs = record(),
     values = record(),
-    aliases = record(),
     calls = [],
     rules = [],
     exports = record(),
@@ -180,47 +180,94 @@ export function javascript(file, source) {
       }
     }
   }
-  function addCall(call, member, line) {
-    const name = symbol(call.callee);
-    if (!name || call.arguments.some((x) => x.type === "SpreadElement")) return;
-    calls.push({ name, argc: call.arguments.length, member, line });
-  }
-  function rule(n, negate, kind) {
-    if (n?.type !== "BinaryExpression" || !Object.hasOwn(inverse, n.operator))
-      return;
-    const left = symbol(n.left),
-      right = symbol(n.right);
-    if (!left || !right) return;
-    rules.push({
-      left,
-      right,
-      op: negate ? inverse[n.operator] : n.operator,
-      kind,
-      line: n.loc.start.line,
+  function visit(scope, outer = new Set()) {
+    const hidden = new Set(outer),
+      aliases = record();
+    const nested = (n) =>
+      functions.has(n.type) ||
+      ["ClassMethod", "ObjectMethod", "ClassPrivateMethod"].includes(n.type);
+    function hide(p) {
+      if (!p) return;
+      if (p.type === "Identifier") hidden.add(p.name);
+      if (p.type === "AssignmentPattern") hide(p.left);
+      if (p.type === "RestElement") hide(p.argument);
+      if (p.type === "ArrayPattern") p.elements.forEach(hide);
+      if (p.type === "ObjectPattern")
+        for (const prop of p.properties) hide(prop.value ?? prop.argument);
+    }
+    if (scope !== tree) {
+      for (const param of scope.params ?? []) hide(param);
+      hide(scope.id);
+      walk(scope.body, (n) => {
+        if (nested(n)) {
+          if (n.type === "FunctionDeclaration") hide(n.id);
+          return false;
+        }
+        if (n.type === "VariableDeclarator") hide(n.id);
+      });
+    }
+    const shadowed = (name) => hidden.has(name?.split(".")[0]);
+    function addCall(call, member, line) {
+      const name = symbol(call.callee);
+      if (
+        !name ||
+        shadowed(name) ||
+        call.arguments.some((x) => x.type === "SpreadElement")
+      )
+        return;
+      calls.push({ name, argc: call.arguments.length, member, line });
+    }
+    function rule(n, negate, kind) {
+      if (n?.type !== "BinaryExpression" || !Object.hasOwn(inverse, n.operator))
+        return;
+      const left = symbol(n.left),
+        right = symbol(n.right);
+      if (!left || !right || shadowed(left) || shadowed(right)) return;
+      rules.push({
+        left,
+        right,
+        op: negate ? inverse[n.operator] : n.operator,
+        kind,
+        line: n.loc.start.line,
+      });
+    }
+    walk(scope === tree ? tree : scope.body, (n) => {
+      if (nested(n)) {
+        visit(n, hidden);
+        return false;
+      }
+      const line = n.loc?.start.line;
+      if (
+        n.type === "IfStatement" &&
+        (n.consequent.type === "ThrowStatement" ||
+          n.consequent.body?.[0]?.type === "ThrowStatement")
+      )
+        rule(n.test, true, "guard");
+      if (n.type === "CallExpression") {
+        if (["assert", "assert.ok"].includes(symbol(n.callee)))
+          rule(n.arguments[0], false, "assertion");
+        addCall(n, null, line);
+      }
+      if (n.type === "VariableDeclarator" && callOf(n.init)) {
+        if (n.id.name) aliases[n.id.name] = callOf(n.init);
+        for (const p of n.id.properties ?? [])
+          if (p.key?.name) addCall(callOf(n.init), p.key.name, line);
+      }
+      if (n.type === "MemberExpression" && !n.computed) {
+        const call = callOf(n.object) ?? aliases[symbol(n.object)];
+        if (call) addCall(call, n.property.name, line);
+      }
     });
   }
-  walk(tree, (n) => {
-    const line = n.loc?.start.line;
-    if (
-      n.type === "IfStatement" &&
-      (n.consequent.type === "ThrowStatement" ||
-        n.consequent.body?.[0]?.type === "ThrowStatement")
-    )
-      rule(n.test, true, "guard");
-    if (n.type === "CallExpression") {
-      if (["assert", "assert.ok"].includes(symbol(n.callee)))
-        rule(n.arguments[0], false, "assertion");
-      addCall(n, null, line);
-    }
-    if (n.type === "VariableDeclarator" && callOf(n.init)) {
-      if (n.id.name) aliases[n.id.name] = callOf(n.init);
-      for (const p of n.id.properties ?? [])
-        if (p.key?.name) addCall(callOf(n.init), p.key.name, line);
-    }
-    if (n.type === "MemberExpression" && !n.computed) {
-      const call = callOf(n.object) ?? aliases[symbol(n.object)];
-      if (call) addCall(call, n.property.name, line);
-    }
-  });
-  return { bindings, defs, exports, forward, calls, values, rules };
+  visit(tree);
+  return {
+    routes: expressRoutes(tree),
+    bindings,
+    defs,
+    exports,
+    forward,
+    calls,
+    values,
+    rules,
+  };
 }

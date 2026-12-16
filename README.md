@@ -1,8 +1,10 @@
 # MergeProof
 
+[Framework evidence](benchmark/frameworks/README.md) · [Offline explorer](benchmark/explorer.html) · [Custom checks and generated tests](docs/extensions.md)
+
 [Alpha.2 benchmark](benchmark/registry/README.md) · 600 reconstructed merges check registry uniqueness. Python call checks also cover named and keyword-only arguments.
 
-> **Development branch · 0.3.0-alpha.2** — Try the [alpha guide](docs/alpha.md) and [replay benchmark](benchmark/bench/README.md). The stable install below still selects v0.2.0.
+> **Development branch · 0.3.0-alpha.3** — Try the [alpha guide](docs/alpha.md) and [replay benchmark](benchmark/bench/README.md). The stable install below still selects v0.2.0.
 
 ```sh
 node skills/mergeproof/scripts/cli.mjs demo --html checkout.html

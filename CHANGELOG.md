@@ -1,3 +1,7 @@
+# 0.3.0-alpha.3 • unreleased
+
+Review Flask, FastAPI and Express route collisions and missing Django migration dependencies. Add trusted programmatic checks, standalone Node and pytest integer-limit tests, improved JavaScript scope handling, skipped-file diagnostics, real editor and MCP client smoke tests, and an offline benchmark explorer.
+
 # 0.3.0-alpha.2 • unreleased
 
 Compare Python keyword and positional arguments with scoped import and return analysis. Enumerate conflicting owner pairs across branches. Handle JSON with a leading byte order mark, inspect markers in up to 3,000 changed files and avoid truncation alerts for field roles lacking a counterpart. Add [independent registry and Python checks](benchmark/registry/README.md).
