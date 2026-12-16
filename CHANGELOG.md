@@ -1,3 +1,7 @@
+# v0.4.0-alpha.2 · Unpublished development
+
+Add ten [business rules](docs/contracts.md#business-rules-in-040-alpha2), numeric counterexamples and optional Z3, Hypothesis and fast-check adapters. Keep inferred rules advisory by default. See the [Linux verification](docs/verification/v0.4.0-alpha.2.md) and [alpha.1 evidence mode](docs/verification/v0.4.0-alpha.1.md).
+
 # v0.3.1-rc.1
 
 Freeze features for verification. Use the Windows Python command and UTF-8 parsing, launch generated checks through Node for JavaScript entry points, and verify npm archive contents against Git. [Release evidence](docs/verification/v0.3.1-rc.1.md).

@@ -2,7 +2,7 @@
 
 **v0.3.1 stable preparation · Blocked on native checks.** [Agent handover](HANDOVER.md) · [Verification so far](docs/verification/v0.3.1.md)
 
-[v0.4.0-alpha.1 development](docs/verification/v0.4.0-alpha.1.md) is in progress on feature/v0.4.0. Outstanding 0.3.1 checks still gate the release sequence. Keep npm latest on the last verified stable release. Development work and published releases are tracked separately.
+[v0.4.0-alpha.2](docs/verification/v0.4.0-alpha.2.md) is implemented and verified on Linux on feature/v0.4.0. Next in development is [alpha.3, the semantic dependency graph](docs/releases/v0.4.0.md#alpha3--semantic-dependency-graph). Outstanding 0.3.1 checks still gate the release sequence. Keep npm latest on the last verified stable release. Development work and published releases are tracked separately.
 
 | Sequence | Milestones | Scope |
 | --- | --- | --- |
