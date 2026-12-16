@@ -38,7 +38,11 @@ The working branch is **feature/v0.3.1** in Moeeryani/mergeproof. At handoff mai
 
 The handover commit changes documentation outside the npm package. The archive is reproducible from Git. Scratch clones, dependency caches, local Wine prefixes, credentials and temporary binaries are excluded. The standalone skill lives in skills/mergeproof. Keep the CLI, report, audit, MCP and package versions aligned.
 
-## What remains uncertain
+## Resumed validation
+
+The [current verification record](docs/verification/v0.3.1-rc.1.md#resumed-validation) supersedes the initial Linux and replay notes below. The [new six-job run](https://github.com/Moeeryani/mergeproof/actions/runs/49717926582) still could not start tests. After the owner clears the billing lock, run the full matrix on the current candidate, repeat the native lock-sensitive and editor checks, and attach the evidence here. Keep this work in RC.1. The installation and [archive regressions](TESTING.md#release-archive-regressions) are reproducible from the branch.
+
+## Uncertainties at the original handoff
 
 1. **Native platforms.** [GitHub Actions run 49713640551](https://github.com/Moeeryani/mergeproof/actions/runs/49713640551) could not start any job because GitHub reported a billing lock. The workflow targets Ubuntu, macOS and Windows with Node 20 and 24. The run predates later fixes. Use the current head when runners become available. Only the owner can address account billing. No billing settings were changed.
 2. **Windows compatibility.** An early Wine run had 38 passes, 41 failures and 11 skips. Of the failures, 38 explicitly reported EBUSY. The other three involved the conflict exit code for a path containing spaces, the hostile draft filename and MCP inspection. The first retry implementation still allowed an intermittent MCP failure. The replacement retries the entire removal up to five times and propagates persistent failures. A focused Windows integration rerun passed three tests with two POSIX skips. The final Windows suite was interrupted after 48 reported cases, including one skip. Its remaining cases are unknown. Do not combine results from different revisions into a full pass.

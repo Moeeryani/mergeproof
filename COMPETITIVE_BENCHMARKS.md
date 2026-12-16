@@ -28,6 +28,19 @@ JS
 
 The [fixture](benchmark/fixtures.mjs) declares the rule in advance. Git merges both pairs. Case 0 combines 106 and 102 and breaks the contract. Restoring 108 passes the independent arithmetic check. Observed on Linux with Node 24.22.3 and Git 2.56.1, case 0 returned BLOCK with one finding and case 8 returned REVIEW with none. Case 8 combines 186 and 187 safely. Git supplies a tree, so exclude it from defect precision. Count the named finding independently of the verdict. This tiny controlled comparison measures neither general accuracy nor superiority.
 
+## OpenAPI comparison
+
+Use [oasdiff 1.45.0](https://github.com/oasdiff/oasdiff/releases/tag/v1.45.0) on PATH with default rules. We checked the Linux amd64 tarball against the release asset SHA-256 `faf630348c2618d855cefa27ecb3b35dd72e3cc4b8d938b9bc3a6cc2689c7d38`. Run `oasdiff --version` and `node benchmark/compare-openapi.mjs`. No hosted account or project installation is needed.
+
+The [script](benchmark/compare-openapi.mjs) puts an unrelated note on the target and edits a synthetic OpenAPI 3.0.3 spec on the source. It checks that Git and MergeProof produce the same tree. oasdiff compares the target spec with that actual merged spec using `breaking --fail-on ERR -f json`. MergeProof runs a deep audit of the two refs.
+
+| Observed on Linux, Node 24.22.3 | MergeProof RC.1 | oasdiff 1.45.0 |
+| --- | --- | --- |
+| Remove POST /pay without deprecation | BLOCK, route-removed | Exit 1, api-path-removed-without-deprecation |
+| Change only the API description | REVIEW, zero findings | Exit 0, empty list |
+
+Both tools identified the removal. oasdiff explicitly named the lack of deprecation. The removal was already present on the source branch. This pair tests a structural change, unlike the combined-only checkout example. It gives no basis to claim wider OpenAPI coverage or compare speed.
+
 ## Extension protocol for 0.4 beta.2
 
 1. Freeze the [matrix](COMPETITORS.md), input hashes, editions, configurations, default and configured tracks and expected outcomes before testing. Reserve whole projects for blind evaluation. Have a second reviewer establish labels with a failing test and repair. Disclose that the declared contract gives advance knowledge.

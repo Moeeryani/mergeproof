@@ -1,13 +1,13 @@
 # Competitive feature matrix
 
-Documentation review on 2026-12-16. Each product name links to the source inspected. These are documented workflows, with our assessment of where a separate check helps. A missing capability in a guide is unknown. Editions, configurations and custom integrations can change the answer. Only Git and MergeProof have a [local comparison here](COMPETITIVE_BENCHMARKS.md).
+Documentation review on 2026-12-16. Each product name links to the source inspected. These are documented workflows, with our assessment of where a separate check helps. A missing capability in a guide is unknown. Editions, configurations and custom integrations can change the answer. Git, MergeProof and oasdiff have a [local comparison here](COMPETITIVE_BENCHMARKS.md).
 
 | Tool | Primary input | Useful capability | What to check separately for the checkout case |
 | --- | --- | --- | --- |
 | [MergeProof RC](docs/guide.md) | Two refs and common history | Simulate and inspect the combination, compare declared rules across snapshots | Unsupported semantics, environment and actual payment behavior |
 | [Git](https://git-scm.com/docs/git-merge) | Histories | Three-way integration and conflict reporting | A successful merge alone leaves the amount unchecked |
 | [Mergiraf](https://mergiraf.org/) | Diverging files | Tree-aware resolution for supported languages | Two valid edits in different files can still interact |
-| [SemanticMerge](https://community.chocolatey.org/packages/semanticmerge) | Historical merge tool listing | 2013 package confirmed only | Current distribution, structure-aware behavior and supported languages unverified. Exclude from rankings |
+| [SemanticMerge](https://community.chocolatey.org/packages/semanticmerge) | Historical merge tool listing | 2013 package and [Plastic SCM’s JavaScript parser](https://github.com/PlasticSCM/js-semantic-external-parser/blob/a0838535ea4a7f4610783f7a72159787dd6a6884/jsparser/package.json) confirm historical language tooling | Current distribution, structure-aware behavior and supported languages unverified. Exclude from rankings |
 | [CodeRabbit](https://docs.coderabbit.ai/) | Code changes and review context | Automated review and team standards | Record whether both tips were provided and the numeric contradiction identified |
 | [Greptile](https://www.greptile.com/docs/introduction) | PR and codebase context | Repository-aware review with configurable standards | Test visibility of the other unmerged change |
 | [Qodo](https://docs.qodo.ai/) | PR and project standards | Automated contextual review and governance | Separate a suggested risk from a reproduced failure |
