@@ -1,6 +1,6 @@
 # MergeProof
 
-> **إصدار تجريبي** · جرّب `npx --yes @moeeryani/mergeproof@0.3.1-beta.2 demo`. أوامر التثبيت أدناه مخصصة للإصدار المستقر 0.3.0.
+> **إصدار تجريبي** · جرّب `npx --yes @moeeryani/mergeproof@0.3.1-rc.1 demo`. أوامر التثبيت أدناه مخصصة للإصدار المستقر 0.3.0.
 
 [نتائج الفحص في 19 مشروعًا](benchmark/frameworks/README.md) · [تصفح النتائج محليًا](benchmark/explorer.html) · [القواعد المخصصة وتوليد الاختبارات](docs/extensions.md)
 

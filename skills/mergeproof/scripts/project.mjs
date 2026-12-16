@@ -1,3 +1,4 @@
+import { pythonCommand } from "./python.mjs";
 import { spawnSync } from "node:child_process";
 import { posix as path } from "node:path";
 export function project(cwd = process.cwd()) {
@@ -77,7 +78,7 @@ export function project(cwd = process.cwd()) {
   return {
     node: process.version,
     git: git("--version"),
-    python: run("python3", ["--version"]) || null,
+    python: run(pythonCommand(), ["--version"]) || null,
     docker: run("docker", ["--version"]) || null,
     branch: branch || null,
     target: target ?? null,

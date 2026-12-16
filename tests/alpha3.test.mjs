@@ -1,3 +1,4 @@
+import { pythonCommand } from "../skills/mergeproof/scripts/python.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -159,7 +160,7 @@ test("standalone Node and Python limit tests fail before a repair and pass after
     for (const [program, ...args] of [
       [process.execPath, "--test", "check.mjs"],
       [
-        "python3",
+        pythonCommand(),
         "-c",
         "from test_check import test_mergeproof_limits; test_mergeproof_limits()",
       ],

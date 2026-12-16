@@ -91,11 +91,27 @@ export function regression(r) {
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
+import {createRequire} from 'node:module'
+import {existsSync} from 'node:fs'
+import {delimiter,join,isAbsolute} from 'node:path'
+function launcher(){
+ const bin=process.env.MERGEPROOF_BIN
+ if(bin) return /[.][cm]?js$/i.test(bin)?[process.execPath,bin]:[bin]
+ if(process.platform!=='win32')return ['mergeproof']
+ const script='@moeeryani/mergeproof/skills/mergeproof/scripts/cli.mjs'
+ try{return [process.execPath,createRequire(import.meta.url).resolve(script)]}catch{}
+ for(const dir of (process.env.PATH||'').split(delimiter)){
+   const file=join(dir,'node_modules',script)
+   if(isAbsolute(dir)&&existsSync(file))return [process.execPath,file]
+ }
+ throw Error('Set MERGEPROOF_BIN to the absolute path of cli.mjs')
+}
 const target=${JSON.stringify(r.target)}
 const expectedResolved=${JSON.stringify(ids)}
 test('MergeProof regression against '+target.slice(0,10),()=>{
  let raw
- try { raw=execFileSync(process.env.MERGEPROOF_BIN||'mergeproof',['audit','HEAD',target,'--deep','--json'],{encoding:'utf8',maxBuffer:32e6}) }
+ const [program,...args]=launcher()
+ try { raw=execFileSync(program,[...args,'audit','HEAD',target,'--deep','--json'],{encoding:'utf8',maxBuffer:32e6}) }
  catch(e){if(!e.stdout)throw e;raw=e.stdout}
  const report=JSON.parse(raw)
  assert.ok(report.tree,'Merge simulation failed')

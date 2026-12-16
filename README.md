@@ -1,6 +1,6 @@
 # MergeProof
 
-> **Prerelease** · Try v0.3.1-beta.2 with `npx --yes @moeeryani/mergeproof@0.3.1-beta.2 demo`. The stable commands below target v0.3.0. [Beta verification](https://github.com/Moeeryani/mergeproof/tree/v0.3.1-beta.2/benchmark/review/beta2)
+> **Prerelease** · Try v0.3.1-rc.1 with `npx --yes @moeeryani/mergeproof@0.3.1-rc.1 demo`. The stable commands below target v0.3.0. [RC verification](https://github.com/Moeeryani/mergeproof/blob/v0.3.1-rc.1/docs/verification/v0.3.1-rc.1.md)
 
 **Git merged it. Will it work?** Check how two branches behave together before merging. Run locally as a CLI or use the agent skill for a deeper review.
 

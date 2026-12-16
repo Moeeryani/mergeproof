@@ -1,3 +1,4 @@
+import { pythonCommand } from "./python.mjs";
 import { checkRoutes } from "./routes.mjs";
 import { mismatch } from "./binding.mjs";
 import { interfaces } from "./interfaces.mjs";
@@ -195,8 +196,14 @@ export function semantics(r, store) {
   for (let offset = 0; offset < python.length; offset += 400) {
     const batch = python.slice(offset, offset + 400);
     const p = spawnSync(
-      "python3",
-      ["-I", "-S", fileURLToPath(new URL("./python_ast.py", import.meta.url))],
+      pythonCommand(),
+      [
+        "-I",
+        "-S",
+        "-X",
+        "utf8",
+        fileURLToPath(new URL("./python_ast.py", import.meta.url)),
+      ],
       {
         input: JSON.stringify(batch.map((x) => x[1])),
         encoding: "utf8",

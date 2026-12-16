@@ -34,7 +34,7 @@ try {
       "changed-contracts": { type: "boolean" },
     },
   });
-  if (v.version) console.log("0.3.1-beta.2");
+  if (v.version) console.log("0.3.1-rc.1");
   else if (v.help)
     console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
 mergeproof pr NUMBER | demo | doctor

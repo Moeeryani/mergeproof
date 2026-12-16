@@ -1,7 +1,7 @@
 name: Verify MergeProof
 on:
   push:
-    branches: [main, feature/v0.3.0]
+    branches: [main, feature/v0.3.0, feature/v0.3.1]
   pull_request:
 permissions:
   contents: read
@@ -26,11 +26,18 @@ jobs:
         with:
           python-version: '3.14'
       - run: node skills/mergeproof/scripts/cli.mjs demo
-      - run: npm pack --dry-run
-      - if: runner.os != 'Windows'
-        run: npm test
-      - if: runner.os == 'Windows'
-        run: node --test tests/alpha3.test.mjs
+      - run: npm test
+      - name: Verify and install the packed archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive=$(npm pack --silent)
+          python scripts/verify-package.py "$archive"
+          expected=$(node -p "require('./package.json').version")
+          npm install --prefix "clean install" --ignore-scripts --no-audit --no-fund "./$archive"
+          cd "clean install"
+          test "$(node_modules/.bin/mergeproof --version)" = "$expected"
+          node_modules/.bin/mergeproof demo
       - if: runner.os == 'Linux'
         uses: ./
         with:

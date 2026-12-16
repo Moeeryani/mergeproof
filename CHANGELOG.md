@@ -1,3 +1,7 @@
+# v0.3.1-rc.1
+
+Freeze features for verification. Use the Windows Python command and UTF-8 parsing, launch generated checks through Node for JavaScript entry points, and verify npm archive contents against Git. [Release evidence](docs/verification/v0.3.1-rc.1.md).
+
 # v0.3.1-beta.2
 
 Compare every best common ancestor for histories with up to eight bases. Group repeated review prompts while retaining per-file evidence. Extend module and bundle budgets, batch Python parsing, support ambient TypeScript declarations and CommonJS scripts, and disclose recovered syntax and test inputs separately. See the [verification results](benchmark/review/beta2/README.md).

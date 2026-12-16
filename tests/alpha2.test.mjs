@@ -1,3 +1,4 @@
+import { pythonCommand } from "../skills/mergeproof/scripts/python.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -88,13 +89,13 @@ for fn in [f,g,h,k]:
    except TypeError:valid=False
    print(json.dumps([fn.__name__,n,kw,valid]))
 `;
-  const data = spawnSync("python3", ["-I", "-S", "-c", checker], {
+  const data = spawnSync(pythonCommand(), ["-I", "-S", "-c", checker], {
     encoding: "utf8",
   });
   assert.equal(data.status, 0, data.stderr);
   const source = checker.split("for fn")[0];
   const extracted = spawnSync(
-    "python3",
+    pythonCommand(),
     ["-I", "-S", "skills/mergeproof/scripts/python_ast.py"],
     { input: JSON.stringify([source]), encoding: "utf8" },
   );
@@ -223,4 +224,9 @@ test("discovery identifies an unreadable baseline by path without exposing the c
   );
   assert.deepEqual(r.discovery.unreadable, ["invalid.json"]);
   assert.doesNotMatch(JSON.stringify(r.discovery), /secret/);
+});
+test("Python launcher follows platform naming", () => {
+  assert.equal(pythonCommand("win32"), "python");
+  for (const os of ["linux", "darwin"])
+    assert.equal(pythonCommand(os), "python3");
 });

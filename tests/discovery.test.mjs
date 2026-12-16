@@ -151,12 +151,13 @@ test("named TypeScript consumer and escaped local annotations", (t) => {
     t,
     {
       "types.ts": "export interface Customer {}",
-      "a,\n::bad.ts": 'import type { Customer as User } from "./types"',
+      "a,bad.ts": 'import type { Customer as User } from "./types"',
     },
     {},
     { "types.ts": "export interface Buyer {}" },
   ).scan();
   assert.ok(r.findings.some((f) => f.rule === "typed-consumer"));
+  r.findings[0].file = "a,\n::bad.ts";
   assert.match(annotations(r), /%2C%0A%3A%3A/);
 });
 test(
