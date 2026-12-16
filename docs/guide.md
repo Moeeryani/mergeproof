@@ -1,4 +1,78 @@
-# MergeProof 0.4.0-alpha.4
+# MergeProof 0.4.0-alpha.5
+
+## Repair previews and regression tests
+
+From the development checkout, run `npm run demo:repair` to see a provider limit change from 102 to 106. The [demo](../benchmark/repair.mjs) uses a disposable checkout, applies the preview to a real merge and checks the checkout calculation independently. The repair command itself **never applies a patch**.
+
+### Inspect a patch
+
+Use two local revisions and fresh output paths. The following examples assume a declared `checkout` rule and a feature branch entering main.
+
+```sh
+node skills/mergeproof/scripts/cli.mjs repair feature main --rule checkout
+node skills/mergeproof/scripts/cli.mjs repair feature main --rule checkout \
+  --patch /tmp/checkout.patch --test-out /tmp/mergeproof.test.cjs --output /tmp/preview.json
+```
+
+Only committed trees participate. Review the diff against the simulated **merged** tree, identified by `before.tree`. The private Git index and objects disappear at exit. Keep exported patches and reports private. Diff context can reveal nearby values. A file export uses exclusive creation and never overwrites an existing path.
+
+The command selects a failing rule in the unchanged target `.mergeproof.json` policy. Specify `--rule ID` if more than one qualifies. The base and both parents must pass, the clean merge must fail, and there must be exactly one merge base. Supported [contracts](contracts.md) use simple relative JSON files and JSON pointers without selectors.
+
+| Rule | Proposed change |
+| --- | --- |
+| `lte` | Raise the right limit to the largest observed request. Values must be nonnegative safe integers in decimal integer notation. |
+| `subset` | Append missing strings to the right list to accept the requests from all four snapshots. |
+| `contains` | Append missing strings to the left list to include the values requested on the right. |
+
+The simulation edits one provider value and preserves surrounding bytes and file mode. It tests the selected requests from all four snapshots against the new provider, then repeats impact and evidence analysis using the same parents. It rejects new finding fingerprints and remaining failed contracts. Check `compatible`, `added`, `failed`, both coverage views and outstanding warnings. This protects the observed requests only. Raising limits or restoring removed entries can undermine intentional business restrictions. Confirm the policy with its owner.
+
+Regular UTF-8 JSON without a BOM is required. Each endpoint document is limited to 256,000 UTF-16 code units and 100 levels of nesting. Duplicate keys, pointers over 1,024 characters, lists over 500 entries and duplicate candidate provider entries are unsupported. Use simple names with letters, digits, underscores and hyphens. Filenames also allow internal dots.
+
+### Generate and run a regression
+
+Choose `--runner node` (default), `jest`, `vitest`, `pytest`, `unittest` or `phpunit`. Use `--test-out FILE` to write the generated source, or inspect `test.code` in JSON. The test reads the merged application's JSON files directly from the project root. Endpoint paths, pointer segments and the optional adapter path are encoded as a base64 JSON record so repository text stays data. The test runs independently of MergeProof.
+
+To exercise application behavior, supply a reviewed synchronous `--adapter FILE` tracked in each snapshot. It receives one request value and must return a boolean. The generated assertion requires the application result to agree with the contract. A disagreement cannot verify the repair.
+
+| Runner | Generated filename | Adapter contract |
+| --- | --- | --- |
+| Node | `mergeproof.test.cjs` | A CommonJS `.cjs` file exports `accepts` |
+| Jest, Vitest | `mergeproof.test.js` | Same CommonJS adapter, global test and expect functions |
+| pytest, unittest | `test_mergeproof.py` | A `.py` file defines `accepts` |
+| PHPUnit | `MergeProofTest.php` | A `.php` file returns a callable |
+
+For example, a tracked `cart.cjs` could expose `exports.accepts = charge => charge <= require('./provider.json').limit`. Review the test, adapter, other project code, tracked data, local Docker socket and image before enabling execution.
+
+```sh
+node skills/mergeproof/scripts/cli.mjs repair feature main --rule checkout \
+  --adapter cart.cjs --runner node --verify --repeat 2 --json
+```
+
+Only `--verify` runs the generated test. The [Docker isolation and runner requirements](runtime.md#runner-selection) apply. Repair verification needs a local Unix Docker socket without a DOCKER_CONTEXT override. Jest, Vitest, pytest and PHPUnit require a reviewed local `--image` pinned by digest or SHA-256 ID. The same temporary test overlays each snapshot. Each attempt gets a fresh container. Choose two (default) or three attempts. The generated test records the assertion outcome in a temporary marker. Both the marker and framework exit status must agree. Setup errors and missing markers are inconclusive. This check cannot authenticate malicious code.
+
+| Status | Meaning |
+| --- | --- |
+| `preview` | Static checks permit review. No application test ran. |
+| `verified` | All attempts passed on the base and both parents, failed on the candidate and passed on the repair. Check whether an application adapter was included. |
+| `rejected` | A regression, unresolved contract or different stable outcome blocks the proposal. |
+| `unstable` or `incomplete` | Attempts differ or coverage is insufficient. Inspect `runtime.attempts` and gaps. |
+
+Only preview and verified states allow `--patch` export. JSON retains the simulated diff for diagnosis. Exit 0 includes REVIEW, 1 indicates a rejected proposal and 3 indicates incomplete evidence or error. No outcome authorizes changing a branch or deploying the result.
+
+### Optional model assistance
+
+Model calls are off by default. Use a trusted OpenAI-compatible chat completions endpoint. The following example uses a local server you have already started and a model name you have selected.
+
+```sh
+node skills/mergeproof/scripts/cli.mjs repair feature main --rule checkout \
+  --ai-url http://127.0.0.1:11434/v1/chat/completions --model "$MODEL" --share-repair
+```
+
+The URL, model and explicit sharing flag are all required. Loopback IPs are 127.0.0.1 and ::1. Other endpoints require HTTPS and `--allow-remote`. Only `--use-api-key` sends MERGEPROOF_AI_KEY as a bearer token. Check the destination before using it. URLs cannot contain credentials, query strings or fragments. Redirects are refused. The request has a 30-second deadline and a 64 KiB response limit.
+
+The request sends the model name, fixed instructions, operator and either the current, minimum and maximum limits or current and proposed list counts. Business limits can be sensitive. Source, filenames, rule identifiers, diffs and list contents stay local. For numeric rules the response must contain a JSON explanation and an integer `capacity` between the required minimum and largest observed limit. List repairs accept an explanation only. Treat all returned text as untrusted. Model code and arbitrary edits are refused. The CLI rechecks pinned revisions and simulates the proposal again. Execution still requires `--verify`.
+
+The asynchronous package export is `await repair(source, target, {cwd, rule, runner, adapter, verify, repeat, image, ai})`. Omit unneeded options. The optional `ai` object accepts `url`, `model`, `share: true`, `allowRemote` and `useKey`.
 
 ## Parallel changes and merge order
 

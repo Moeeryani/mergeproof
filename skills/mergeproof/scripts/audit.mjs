@@ -9,10 +9,13 @@ import { semantics } from "./semantic.mjs";
 import { analyze } from "./rules.mjs";
 
 import { withRepository } from "./git-session.mjs";
+import { repairPlan } from "./repair.mjs";
 import { plan, monitor } from "./parallel.mjs";
 
 const list = (text) => text.split("\0").filter(Boolean);
 
+export const repair = (source, target, options) =>
+  repairPlan(source, target, options, inspect);
 export const matrix = (refs, options) => plan("matrix", refs, options, inspect);
 export const stack = (refs, options) => plan("stack", refs, options, inspect);
 export const worktrees = (options) => plan("worktrees", [], options, inspect);
@@ -75,7 +78,7 @@ function inspect(
       right = changes(base, b),
       set = new Set(left);
     const report = {
-      version: "0.4.0-alpha.4",
+      version: "0.4.0-alpha.5",
       source: b,
       target: a,
       base,

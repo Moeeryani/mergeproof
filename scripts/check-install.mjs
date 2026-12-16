@@ -45,6 +45,14 @@ try {
   assert.equal(stack.status, 1, stack.stderr);
   assert.equal(JSON.parse(stack.stdout).requested.tree, report.tree);
   assert.equal(api.stack(["feature"], { cwd: f.cwd, target: "main" }).verdict, "BLOCK");
+  const repair = spawnSync(process.execPath, [cli, "repair", "feature", "main", "--json"],
+    { cwd: f.cwd, encoding: "utf8" });
+  assert.equal(repair.status, 0, repair.stderr);
+  const preview = JSON.parse(repair.stdout);
+  assert.equal(preview.status, "preview");
+  assert.equal(preview.runtime, undefined);
+  assert.equal(preview.edit.replacement, 106);
+  assert.equal(preview.patch, (await api.repair("feature", "main", { cwd: f.cwd })).patch);
   const modeled = api.audit("feature", "main", { cwd: f.cwd, counterexamples: true });
   assert.equal(modeled.properties[0].witness, 106);
   assert.equal(demo.decision.legacyVerdict, "REVIEW");

@@ -26,6 +26,10 @@ mergeproof audit feature main --deep --check test_cart.py --runner pytest --imag
 
 Repeat accepts 1–3 attempts per snapshot. Different statuses mark the evidence unstable. A consistent failing exit can reflect setup errors. Inspect the test independently. Image IDs and digests identify content and do not establish trust. To enable optional repository tests set MERGEPROOF_DOCKER=1 and MP_JEST, MP_VITEST, MP_PHPUNIT and MP_PYTEST to the corresponding local image IDs.
 
+## Repair verification
+
+The [repair command](guide.md#generate-and-run-a-regression) adds a fifth snapshot for the simulated patch. It overlays an identical generated test on each tree and requires two or three matching attempts. A test file or result marker collision prevents verification. Use a reviewed local Unix socket with no DOCKER_CONTEXT override. Review the full snapshots and the optional application adapter before enabling `--verify`. Model sharing is a separate opt-in.
+
 ## Local annotations
 
 `mergeproof pr 42 --deep --annotations warnings.txt` writes escaped GitHub workflow command lines to a fresh file. Inspect it locally before using it in a trusted workflow. The file includes gaps and conflicts. No comment, workflow or check is created automatically. File paths can refer to unchanged consumers.

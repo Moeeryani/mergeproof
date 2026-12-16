@@ -1,6 +1,6 @@
 {
   "name": "@moeeryani/mergeproof",
-  "version": "0.4.0-alpha.4",
+  "version": "0.4.0-alpha.5",
   "description": "Review the combined behavior of two Git branches, including clean merges.",
   "license": "MIT",
   "type": "module",
@@ -28,6 +28,7 @@
     "demo": "node benchmark/demo.mjs",
     "demo:impact": "node benchmark/impact.mjs",
     "demo:parallel": "node benchmark/parallel.mjs",
+    "demo:repair": "node benchmark/repair.mjs",
     "demo:discover": "node benchmark/discovery-demo.mjs",
     "benchmark:public": "node benchmark/public.mjs",
     "benchmark:storefront": "node benchmark/storefront.mjs",
