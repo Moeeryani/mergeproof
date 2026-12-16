@@ -23,6 +23,7 @@ See `discovery.suggestions` in JSON for the exact endpoints, operator, stable ID
 ## How proposals are chosen
 
 - Check ordered bounds and defaults in JSON records, including arrays of storefront settings. Check scalar defaults against lists of choices.
+- Look for [structured business rules](contracts.md#business-rules-in-040-alpha2) such as an order and payment policy, a transition and its allowed destinations, or two integer ranges. Add `--counterexamples` to include numeric witnesses for supported comparisons. Keep these reports private.
 - Match named business roles such as charge and limit, quantity and stock, required fields and fields, or currency and supported currencies. The [role list](../skills/mergeproof/scripts/discover.mjs) is finite. Similar names can belong to unrelated services.
 - Compare package.json fields against adjacent npm lockfiles, including nested projects. An intentional dependency difference may warrant an exception.
 - Learn equality across differently named scalar fields when a shared value occurs in two distinct scanned files, the relationship changes in the proposed result and at least three distinct matching values occur along the base and up to eight earlier first-parent commits. The evidence array records their commit IDs. This is correlation. Validate it against project requirements.

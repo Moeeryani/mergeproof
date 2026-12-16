@@ -12,6 +12,7 @@ try {
   const { values: v, positionals: p } = parseArgs({
     allowPositionals: true,
     options: {
+      counterexamples: { type: "boolean" },
       evidence: { type: "boolean" },
       "block-on-review": { type: "boolean" },
       suppress: { type: "string", multiple: true },
@@ -37,12 +38,13 @@ try {
       "changed-contracts": { type: "boolean" },
     },
   });
-  if (v.version) console.log("0.4.0-alpha.1");
+  if (v.version) console.log("0.4.0-alpha.2");
   else if (v.help)
     console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
 mergeproof pr NUMBER | demo | doctor
 Reports: --json --html FILE --output FILE --draft FILE --annotations FILE --sarif FILE --dot FILE --generate-tests FILE --contract-test FILE.py|FILE.mjs
 Comparison: --actual SHA --discover --suggest FILE --changed-contracts
+Numeric witnesses: --counterexamples (includes discovery and numeric values)
 Opt-in execution: --check FILE [--repeat 1..3] [--runner node|unittest|jest|vitest|pytest|phpunit] [--image DIGEST]
 Evidence mode: --evidence [--block-on-review] [--suppress SHA256 ...]
 Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
@@ -88,7 +90,7 @@ Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
     } else if (v["block-on-review"] || v.suppress) {
       throw Error("Decision policy requires --evidence");
     }
-    let r = cmd === "demo" ? demo() : audit(...refs, v);
+    let r = cmd === "demo" ? demo(v) : audit(...refs, v);
     if (cmd === "demo" && v.evidence) r = evaluate(r, v.policy);
     r.risk = risk(r);
     pr?.verify();

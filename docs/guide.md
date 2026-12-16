@@ -1,4 +1,8 @@
-# MergeProof 0.4.0-alpha.1
+# MergeProof 0.4.0-alpha.2
+
+## Business rules and counterexamples
+
+Run `node skills/mergeproof/scripts/cli.mjs demo --evidence --counterexamples` to see the charge of 106 exceed the new limit of 102. The option includes discovery and can expose numeric configuration values. See [business rules](contracts.md#business-rules-in-040-alpha2) for cross-file constraints, an exact payment example, supported input domains and three optional property checks.
 
 ## Framework checks and extensions
 

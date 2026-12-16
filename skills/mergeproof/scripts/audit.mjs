@@ -38,12 +38,16 @@ export function audit(
     actual,
     checks = [],
     discover = false,
+    counterexamples = false,
     check,
     repeat,
     runner,
     image,
   } = {},
 ) {
+  if (typeof counterexamples !== "boolean")
+    throw Error("Expected a boolean for counterexamples");
+  if (counterexamples) discover = true;
   if (typeof evidence !== "boolean" || (!evidence && policy !== undefined))
     throw Error("Policy requires evidence mode");
   if (policy !== undefined) validatePolicy(policy);
@@ -108,7 +112,7 @@ export function audit(
         right = changes(base, b),
         set = new Set(left);
       const report = {
-        version: "0.4.0-alpha.1",
+        version: "0.4.0-alpha.2",
         source: b,
         target: a,
         base,
@@ -158,6 +162,7 @@ export function audit(
       if (report.tree) {
         report.changes = changes(a, report.tree);
         const store = snapshots(git, temp, env, report);
+        if (counterexamples) report.properties = [];
         analyze(report, store.files, store.read);
         if (deep || discover)
           discoverRules(report, store, () =>

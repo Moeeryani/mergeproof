@@ -2,12 +2,12 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
-**v0.4.0-alpha.1 development branch.** Use this checkout for [evidence mode](docs/guide.md#evidence-mode). Published npm versions do not yet include these flags.
+**v0.4.0-alpha.2 development branch.** Use this checkout for [evidence mode](docs/guide.md#evidence-mode) and [business rules](docs/contracts.md#business-rules-in-040-alpha2). Add `--counterexamples` to show numeric inputs that violate supported rules. Keep reports private. Published npm versions do not yet include these flags.
 
 Try a checkout failure where both branches pass in isolation. Open the generated report locally to trace the price and provider changes and see the repair verified in a second simulation.
 
 ```sh
-node skills/mergeproof/scripts/cli.mjs demo --evidence --html checkout.html
+node skills/mergeproof/scripts/cli.mjs demo --evidence --counterexamples --html checkout.html
 ```
 
 [Release guide](docs/guide.md) · [Framework evidence](benchmark/frameworks/README.md) · [Offline explorer](benchmark/explorer.html) · [Custom checks and generated tests](docs/extensions.md)

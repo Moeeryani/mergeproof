@@ -4,7 +4,7 @@ import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { audit } from "./audit.mjs";
-export function demo() {
+export function demo({ counterexamples = false } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), "mergeproof-demo-"));
   try {
     const env = Object.fromEntries(
@@ -47,7 +47,7 @@ export function demo() {
     commit("Change provider", { "provider.ts": "export const limit = 102" });
     git("switch", "-q", "main");
     commit("Change cart", { "cart.ts": "export const charge = 106" });
-    const r = audit("feature", "main", { cwd, deep: true });
+    const r = audit("feature", "main", { cwd, deep: true, counterexamples });
     git("switch", "-q", "feature");
     commit("Restore headroom", {
       "provider.ts": "export const limit = 108 // confirmed",

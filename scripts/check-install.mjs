@@ -29,11 +29,15 @@ try {
   assert.equal(signal.evidence, "E3");
   assert.equal(signal.attribution, "merge-induced");
   const strict = spawnSync(process.execPath,
-    [cli, "demo", "--evidence", "--block-on-review", "--json"],
+    [cli, "demo", "--evidence", "--block-on-review", "--counterexamples", "--json"],
     { cwd: f.cwd, encoding: "utf8" });
   assert.equal(strict.status, 1, strict.stderr);
   const demo = JSON.parse(strict.stdout);
   assert.equal(demo.verdict, "BLOCK");
+  assert.equal(demo.properties[0].witness, 106);
+  assert.equal(demo.properties[0].accepted[1], 102);
+  const modeled = api.audit("feature", "main", { cwd: f.cwd, counterexamples: true });
+  assert.equal(modeled.properties[0].witness, 106);
   assert.equal(demo.decision.legacyVerdict, "REVIEW");
   assert.equal(demo.decision.signals[0].severity, "warning");
   assert.ok(readFileSync(join(prefix, "demo.html"), "utf8").includes(`MergeProof / ${version}<`));

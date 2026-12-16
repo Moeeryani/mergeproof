@@ -1,3 +1,4 @@
+import { ops, comparison, property } from "./business.mjs";
 import { parseData, lookup } from "./data.mjs";
 import { migrationGraphs } from "./migrations.mjs";
 import { apiFile, schemaReader } from "./schema.mjs";
@@ -44,16 +45,7 @@ function exportOrderChanged(a, b) {
   return keys.some(k => exportOrderChanged(a[k], b[k]));
 }
 
-export const ops = {
-  equal,
-  subset: (l, r) =>
-    Array.isArray(l) &&
-    Array.isArray(r) &&
-    l.every((x) => r.some((y) => equal(x, y))),
-  contains: (l, r) => Array.isArray(l) && l.some((x) => equal(x, r)),
-  lte: (l, r) => Number.isFinite(l) && Number.isFinite(r) && l <= r,
-  different: (l, r) => !equal(l, r),
-};
+export { ops } from "./business.mjs";
 export function analyze(r, files, read) {
   const { source: b, target: a, tree: t, base } = r,
     changes = new Set(r.changes);
@@ -76,6 +68,7 @@ export function analyze(r, files, read) {
         typeof id !== "string" ||
         !id ||
         ids.has(id) ||
+        typeof op !== "string" ||
         !Object.hasOwn(ops, op)
       )
         throw Error("Invalid policy rule or duplicate ID");
@@ -89,7 +82,7 @@ export function analyze(r, files, read) {
         )
           throw Error("Invalid data endpoint");
       r.edges.push({ from: left.file, to: right.file, kind: id });
-      const probe = (ref) => {
+      const probe = (name, ref) => {
         const val = (side) =>
           files(ref).has(side.file)
             ? lookup(
@@ -100,15 +93,12 @@ export function analyze(r, files, read) {
             : undefined;
         const x = val(left),
           y = val(right);
-        return x === undefined || y === undefined
-          ? "missing"
-          : ops[op](x, y)
-            ? "pass"
-            : "mismatch";
+        if (name === "candidate") property(r, id, op, x, y);
+        return comparison(op, x, y);
       };
       const states = Object.fromEntries(
         Object.entries({ base, target: a, source: b, candidate: t }).map(
-          ([name, ref]) => [name, probe(ref)],
+          ([name, ref]) => [name, probe(name, ref)],
         ),
       );
       r.probes ??= [];

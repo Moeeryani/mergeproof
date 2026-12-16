@@ -1,3 +1,4 @@
+import { property } from "./business.mjs";
 import { pythonCommand } from "./python.mjs";
 import { checkRoutes } from "./routes.mjs";
 import { mismatch } from "./binding.mjs";
@@ -440,8 +441,19 @@ export function semantics(r, store) {
         return cmp[op](a, b) ? "pass" : "fail";
       });
       const text = left + " " + op + " " + right;
-      if (info.rules.length < 200)
+      if (info.rules.length < 200) {
         info.rules.push({ file: f, ...rule, states });
+        if (r.properties && ["<=", ">="].includes(op)) {
+          const [a, b] = op === "<=" ? [left, right] : [right, left];
+          property(
+            r,
+            f + ":" + rule.line + " " + text,
+            "lte",
+            operand(r.tree, a),
+            operand(r.tree, b),
+          );
+        }
+      }
       if (states.target === "pass" || states.source === "pass")
         report(
           "source-constraint",

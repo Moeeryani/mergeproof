@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { posix as path } from "node:path";
 import { checkCollections } from "./collections.mjs";
 import { lookup, anchor, parseData } from "./data.mjs";
-import { ops } from "./rules.mjs";
+import { businessPairs, comparison, ops, property } from "./business.mjs";
 
 const pointer = (s) => s.replaceAll("~", "~0").replaceAll("/", "~1");
 const normalize = (s) => s.toLowerCase().replace(/[_-]/g, "");
@@ -35,7 +35,11 @@ const pairs = [
   ["requiredScopes", "scopes", "subset"],
   ["enabledFeatures", "availableFeatures", "subset"],
   ["currency", "settlementCurrency", "equal"],
+  ...businessPairs,
 ];
+const businessRoles = new Set(
+  businessPairs.flatMap(([x, y]) => [normalize(x), normalize(y)]),
+);
 const roles = new Set(pairs.flatMap(([x, y]) => [normalize(x), normalize(y)]));
 export function discoverRules(r, { files, read, preload }, history) {
   const refs = {
@@ -114,12 +118,7 @@ export function discoverRules(r, { files, read, preload }, history) {
     for (const [key, ref] of Object.entries(refs)) {
       const x = value(ref, left),
         y = value(ref, right);
-      states[key] =
-        x === undefined || y === undefined
-          ? "missing"
-          : ops[op](x, y)
-            ? "pass"
-            : "mismatch";
+      states[key] = comparison(op, x, y);
       if ((key === "base" || key === "target") && states[key] !== "pass")
         return;
     }
@@ -140,6 +139,8 @@ export function discoverRules(r, { files, read, preload }, history) {
         : states.source === "pass"
           ? "combined-only"
           : "incoming";
+    if (r.properties)
+      property(r, id, op, value(r.tree, left), value(r.tree, right));
     result.suggestions.push({ id, op, left, right, states, reason, status });
     if (status !== "consistent") {
       r.edges.push({ from: left.file, to: right.file, kind: id });
@@ -175,10 +176,15 @@ export function discoverRules(r, { files, read, preload }, history) {
       const lock = path.join(path.dirname(file), "package-lock.json");
       // A removed package no longer has a mirror to compare. Keep the
       // manifest warning and retain field evidence for one-sided deletions.
-      if ([file, lock].every(f =>
-        !files(r.source).has(f) && !files(r.tree).has(f) &&
-        !r.targetChanges.includes(f)
-      )) continue;
+      if (
+        [file, lock].every(
+          (f) =>
+            !files(r.source).has(f) &&
+            !files(r.tree).has(f) &&
+            !r.targetChanges.includes(f),
+        )
+      )
+        continue;
       if (files(r.base).has(lock)) {
         for (const k of [
           "version",
@@ -247,12 +253,24 @@ export function discoverRules(r, { files, read, preload }, history) {
           else result.skipped++;
           break;
         }
+        const name = normalize(k);
+        // Index the whole record (including nulls and flags) before walking
+        // inside it. History seeds still require scalar values.
+        if (
+          !Array.isArray(o) &&
+          roles.has(name) &&
+          (businessRoles.has(name) || scalar(v) || array(v))
+        ) {
+          if (!groups.has(name)) groups.set(name, []);
+          if (groups.get(name).length < 80)
+            groups.get(name).push({ e: ref(k), v });
+          else truncatedRoles.add(name);
+        }
         if (typeof v === "object" && !array(v)) {
           walk(v, ref(k).pointer, depth + 1);
           continue;
         }
         if (!(scalar(v) || array(v)) || Array.isArray(o)) continue;
-        const name = normalize(k);
         if (
           scalar(v) &&
           v !== "" &&
@@ -262,11 +280,6 @@ export function discoverRules(r, { files, read, preload }, history) {
           const bucket = candidates.get(v);
           if (bucket.length < 3) bucket.push(ref(k));
         }
-        if (!roles.has(name)) continue;
-        if (!groups.has(name)) groups.set(name, []);
-        if (groups.get(name).length < 80)
-          groups.get(name).push({ e: ref(k), v });
-        else truncatedRoles.add(name);
       }
     }
     if (
@@ -296,6 +309,9 @@ export function discoverRules(r, { files, read, preload }, history) {
           path.dirname(a.e.pointer) !== path.dirname(b.e.pointer)
         )
           continue;
+        // Avoid spending the signature budget on unrelated records with
+        // common field names such as order or permissions.
+        if (businessRoles.has(left) && !ops[op](a.v, b.v)) continue;
         if (op === "lte" && (!Number.isFinite(a.v) || !Number.isFinite(b.v)))
           continue;
         if (op === "contains" && (!array(b.v) || !scalar(a.v))) continue;
