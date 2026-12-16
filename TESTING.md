@@ -25,3 +25,18 @@ Run `node --test tests/evidence.test.mjs` for the verdict table, CLI migration, 
 ## Alpha.2
 
 Run `node --test tests/business.test.mjs` to check discovery, explicit rules, safe boundaries, combined-only failures, repairs and numeric witnesses. See [the business rule guide](docs/contracts.md#optional-property-checks) for optional adapter dependencies. Set MERGEPROOF_PROPERTIES=1 to enable all three adapter tests. For the complete suite add the [local Docker settings](docs/runtime.md#runner-selection) and run `node --test` with each supported Node executable. Verify the executable when a parent directory supplies npm binaries. Run `node benchmark/review/business.mjs` and `node benchmark/review/holdout.mjs` alongside the contract and source controls. Keep [alpha.2 results](docs/verification/v0.4.0-alpha.2.md) separate from the pinned alpha.1 replay.
+
+## Alpha.3
+
+Use Node 20 and 24 in clean clones. Enable the Docker and property adapters described above for full coverage. The [impact tests](tests/impact.test.mjs) require Git and Python with the standard library. Check [the supported contracts](docs/guide.md#semantic-dependency-graph) before interpreting a scoped pass.
+
+```sh
+node --test tests/impact.test.mjs
+node --test
+node benchmark/impact.mjs example.html
+node scripts/check-impact-browser.cjs example.html
+```
+
+The SQLite demo uses a synthetic repository. Supply a fresh output path. The optional final step uses Playwright with offline Chromium and checks navigation, filters and overflow at 1200 and 375 pixels. Install Playwright in a separate test environment and make the module available to Node. Set MP_CHROMIUM to a local Chromium executable or use the default Playwright browser. The script loads the generated HTML directly into an offline page. Use a trusted demo report.
+
+Repeat the [parser build](skills/mergeproof/scripts/vendor/README.md#graphql-parser) and check the diff. Verify the archive and upgrades, including a graph audit from the installed CLI. See [alpha.3 evidence](docs/verification/v0.4.0-alpha.3.md). Keep testing local and skip GitHub Actions.

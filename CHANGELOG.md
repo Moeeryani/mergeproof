@@ -1,3 +1,7 @@
+# v0.4.0-alpha.3 · Unpublished development
+
+Add an [interactive semantic dependency graph](docs/guide.md#semantic-dependency-graph) with typed links, four-snapshot comparisons, declaration changes and advisory findings. Graph and DOT commands include impact analysis. Other audits can opt in with `--impact`. See the [SQLite demo](benchmark/impact.mjs) and [local verification](docs/verification/v0.4.0-alpha.3.md).
+
 # v0.4.0-alpha.2 · Unpublished development
 
 Add ten [business rules](docs/contracts.md#business-rules-in-040-alpha2), numeric counterexamples and optional Z3, Hypothesis and fast-check adapters. Keep inferred rules advisory by default. See the [Linux verification](docs/verification/v0.4.0-alpha.2.md) and [alpha.1 evidence mode](docs/verification/v0.4.0-alpha.1.md).

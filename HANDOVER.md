@@ -4,7 +4,9 @@
 
 ## Current development
 
-**Feature branch update** · [Alpha.2](docs/verification/v0.4.0-alpha.2.md) is implemented at 1173030. Try `node skills/mergeproof/scripts/cli.mjs demo --evidence --counterexamples`. Review the [supported constraints](docs/contracts.md#business-rules-in-040-alpha2) and keep numeric evidence private. Next is [alpha.3](docs/releases/v0.4.0.md#alpha3--semantic-dependency-graph). Keep development separate from publication.
+**Feature branch update** · [Alpha.3 verification](docs/verification/v0.4.0-alpha.3.md) covers implementation 9621b5a. Run `npm run demo:impact -- example.html` and follow the [impact explorer guide](docs/guide.md#semantic-dependency-graph). The graph is opt-in via `graph`, `--dot` or `--impact`. The next development milestone is [alpha.4, branches and parallel agents](docs/releases/v0.4.0.md#alpha4--branches-and-parallel-agents). Nothing has been published from this branch.
+
+**Earlier development** · [Alpha.2](docs/verification/v0.4.0-alpha.2.md) is implemented at 1173030. Try `node skills/mergeproof/scripts/cli.mjs demo --evidence --counterexamples`. Review the [supported constraints](docs/contracts.md#business-rules-in-040-alpha2) and keep numeric evidence private. Keep development separate from publication.
 
 The owner requested no further GitHub Actions testing. Use local suites and independent native Windows and macOS machines when available. Skip Actions on development pushes with `[skip ci]`. The earlier workflow references below are historical.
 
@@ -97,4 +99,4 @@ npm publish moeeryani-mergeproof-0.3.1.tgz --access public --dry-run
 
 Record outstanding platform gaps and resolve failures before publication. Preserve the published GitHub tag. Leave npm rc on the published candidate. Stable publication requires separate owner approval and the verified stable archive. Use a fresh official npm web authorization if required. Never put tokens in Git or chat. Confirm the public package integrity, install it in a clean directory, verify the tag SHA and recheck latest and beta. If one service succeeds and the other fails, check both before retrying. Published npm versions are immutable.
 
-Keep stable promotion separate. Retain 0.3.0 as the fallback. Alpha.2 is on the separate v0.4.0 feature branch. Preserve release order. Keep routine reviews separate from actionable failures. Preserve all planned stages and record evidence for any deferred work.
+Keep stable promotion separate. Retain 0.3.0 as the fallback. Alpha.3 is on the separate v0.4.0 feature branch. Preserve release order. Keep routine reviews separate from actionable failures. Preserve all planned stages and record evidence for any deferred work.
