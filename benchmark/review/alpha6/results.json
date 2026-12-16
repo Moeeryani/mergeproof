@@ -1,0 +1,237 @@
+{
+  "implementation": "0500ebecf7a497908f6be59a726b16ef9ea46131",
+  "host": {
+    "node": "v24.22.3",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "parallelism": 4,
+    "platform": "linux"
+  },
+  "exploratory": [
+    {
+      "modules": 100,
+      "changed": 2,
+      "referenceMs": [
+        416,
+        316,
+        360
+      ],
+      "warmMs": [
+        458,
+        433,
+        408
+      ],
+      "referenceFindings": 1,
+      "referenceVerdict": "REVIEW",
+      "coldMs": 481,
+      "verdict": "REVIEW",
+      "findings": 1,
+      "omitted": 0,
+      "peakRssKiB": 52664,
+      "hits": 102,
+      "editedMs": 353,
+      "referenceMedian": 360,
+      "warmMedian": 433,
+      "warmDeltaPercent": 20,
+      "targetMs": 1000,
+      "withinTimeTarget": true
+    },
+    {
+      "modules": 800,
+      "changed": 2,
+      "referenceMs": [
+        688,
+        952,
+        560
+      ],
+      "warmMs": [
+        421,
+        669,
+        507
+      ],
+      "referenceFindings": 1,
+      "referenceVerdict": "REVIEW",
+      "coldMs": 569,
+      "verdict": "REVIEW",
+      "findings": 1,
+      "omitted": 0,
+      "peakRssKiB": 79296,
+      "hits": 802,
+      "editedMs": 626,
+      "referenceMedian": 688,
+      "warmMedian": 507,
+      "warmDeltaPercent": -26,
+      "targetMs": 5000,
+      "withinTimeTarget": true
+    },
+    {
+      "modules": 3000,
+      "changed": 2,
+      "referenceMs": [
+        2215,
+        1156,
+        948
+      ],
+      "warmMs": [
+        1146,
+        1046,
+        832
+      ],
+      "referenceFindings": 1,
+      "referenceVerdict": "REVIEW",
+      "coldMs": 1266,
+      "verdict": "REVIEW",
+      "findings": 1,
+      "omitted": 0,
+      "peakRssKiB": 101364,
+      "hits": 3002,
+      "editedMs": 1275,
+      "referenceMedian": 1156,
+      "warmMedian": 1046,
+      "warmDeltaPercent": -10,
+      "targetMs": 15000,
+      "withinTimeTarget": true
+    },
+    {
+      "modules": 12000,
+      "changed": 2,
+      "referenceMs": [
+        2040,
+        953,
+        753
+      ],
+      "warmMs": [
+        750,
+        1290,
+        1165
+      ],
+      "referenceFindings": 0,
+      "referenceVerdict": "INCOMPLETE",
+      "coldMs": 1230,
+      "verdict": "INCOMPLETE",
+      "findings": 1,
+      "omitted": 9000,
+      "peakRssKiB": 162844,
+      "hits": 3002,
+      "editedMs": 1449,
+      "referenceMedian": 953,
+      "warmMedian": 1165,
+      "warmDeltaPercent": 22,
+      "targetMs": 60000,
+      "withinTimeTarget": true
+    }
+  ],
+  "packed": [
+    {
+      "modules": 100,
+      "changed": 2,
+      "referenceMs": [
+        352,
+        711,
+        381
+      ],
+      "warmMs": [
+        318,
+        395,
+        310
+      ],
+      "referenceFindings": 1,
+      "referenceVerdict": "REVIEW",
+      "coldMs": 424,
+      "verdict": "REVIEW",
+      "findings": 1,
+      "omitted": 0,
+      "peakRssKiB": 51960,
+      "hits": 102,
+      "editedMs": 346,
+      "referenceMedian": 381,
+      "warmMedian": 318,
+      "warmDeltaPercent": -17,
+      "targetMs": 1000,
+      "withinTimeTarget": true
+    },
+    {
+      "modules": 800,
+      "changed": 2,
+      "referenceMs": [
+        459,
+        913,
+        608
+      ],
+      "warmMs": [
+        450,
+        452,
+        874
+      ],
+      "referenceFindings": 1,
+      "referenceVerdict": "REVIEW",
+      "coldMs": 576,
+      "verdict": "REVIEW",
+      "findings": 1,
+      "omitted": 0,
+      "peakRssKiB": 74208,
+      "hits": 802,
+      "editedMs": 519,
+      "referenceMedian": 608,
+      "warmMedian": 452,
+      "warmDeltaPercent": -26,
+      "targetMs": 5000,
+      "withinTimeTarget": true
+    },
+    {
+      "modules": 3000,
+      "changed": 2,
+      "referenceMs": [
+        1200,
+        603,
+        687
+      ],
+      "warmMs": [
+        588,
+        650,
+        530
+      ],
+      "referenceFindings": 1,
+      "referenceVerdict": "REVIEW",
+      "coldMs": 874,
+      "verdict": "REVIEW",
+      "findings": 1,
+      "omitted": 0,
+      "peakRssKiB": 104480,
+      "hits": 3002,
+      "editedMs": 1094,
+      "referenceMedian": 687,
+      "warmMedian": 588,
+      "warmDeltaPercent": -14,
+      "targetMs": 15000,
+      "withinTimeTarget": true
+    },
+    {
+      "modules": 12000,
+      "changed": 2,
+      "referenceMs": [
+        1792,
+        1391,
+        1291
+      ],
+      "warmMs": [
+        1513,
+        918,
+        831
+      ],
+      "referenceFindings": 0,
+      "referenceVerdict": "INCOMPLETE",
+      "coldMs": 1676,
+      "verdict": "INCOMPLETE",
+      "findings": 1,
+      "omitted": 9000,
+      "peakRssKiB": 161656,
+      "hits": 3002,
+      "editedMs": 1573,
+      "referenceMedian": 1391,
+      "warmMedian": 918,
+      "warmDeltaPercent": -34,
+      "targetMs": 60000,
+      "withinTimeTarget": true
+    }
+  ]
+}

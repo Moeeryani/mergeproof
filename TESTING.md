@@ -67,3 +67,16 @@ The benchmark applies each eligible patch to a real merge in a disposable reposi
 For [application verification](tests/repair-runtime.test.mjs), review the test fixtures, local Unix Docker socket, pinned images and [runtime instructions](docs/runtime.md#repair-verification). Set MERGEPROOF_DOCKER=1 and the four runner image IDs as described above. Use a local socket without a DOCKER_CONTEXT override. Run `node --test tests/repair-runtime.test.mjs` or the complete `node --test` suite. The six new cases each launch ten containers. The same generated assertion calls a tracked adapter twice on each of five snapshots. Only the unmodified merge should fail. Check the actual attempt histories. Treat skipped tests as unverified.
 
 Repeat on Node 20 and 24 with the optional property adapters enabled. Run all earlier local controls, installation checks and upgrades, including a repair preview from the installed CLI and package API. See [alpha.5 verification](docs/verification/v0.4.0-alpha.5.md).
+
+## Alpha.6
+
+Run [scan regressions](tests/scan.test.mjs) on Node 20 and 24, then repeat the full suites, earlier controls, builds and upgrades. Check the installed CLI and asynchronous API with a known contract violation. Use a private cache outside the repository for opt-in tests. Set aside a quiet machine for the [performance benchmark](benchmark/performance.mjs).
+
+```sh
+node --test tests/scan.test.mjs
+npm run benchmark:performance
+```
+
+The benchmark creates four disposable Git repositories and packs each before timing. Each has two changed files and an unchanged re-export between them. The input sizes are 100, 800, 3,000 and 12,000 TypeScript modules. Compare candidate trees, findings, verdicts, parser misses and omissions as well as elapsed time. Below and at the 3,000-module limit, the reference audit and scan must agree. The 12,000-module case must detect the return-field regression and report incomplete coverage. The benchmark also changes one file and checks that only one parser model and import record miss the cache.
+
+For a manual cancellation check, use a disposable large fixture and a fresh temporary directory. Run the installed scan with a 96 MiB old-space budget, then retry with SIGINT, SIGTERM and `--timeout-ms 350`. Check exit 3, incomplete evidence and cleanup. Compare refs, index bytes, cache contents and sorted Git object identifiers before and after. Background Git maintenance can change loose-object counts without changing identities. See [alpha.6 verification](docs/verification/v0.4.0-alpha.6.md).

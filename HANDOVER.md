@@ -4,7 +4,9 @@
 
 ## Current development
 
-**Feature branch update** · [Alpha.5 verification](docs/verification/v0.4.0-alpha.5.md) covers implementation ed9fe83. Run `npm run demo:repair` and review [supported repairs and opt-ins](docs/guide.md#repair-previews-and-regression-tests). Keep execution and model sharing separate. The next development milestone is [alpha.6, performance](docs/releases/v0.4.0.md#alpha6--performance). Nothing has been published from this branch.
+**Feature branch update** · [Alpha.6 verification](docs/verification/v0.4.0-alpha.6.md) covers implementation 0500ebe. Use `npm run benchmark:performance` and follow the [incremental scan guide](docs/guide.md#incremental-scans-and-resource-limits). Retain the resource and coverage caveats, including omissions on the largest fixture. The next development milestone is [beta.1, developer experience](docs/releases/v0.4.0.md#beta1--developer-experience). Keep testing local and keep all external posting, releases and Marketplace distribution opt-in. Nothing has been published from this branch.
+
+[Alpha.5 verification](docs/verification/v0.4.0-alpha.5.md) covers implementation ed9fe83. Run `npm run demo:repair` and review [supported repairs and opt-ins](docs/guide.md#repair-previews-and-regression-tests). Keep execution and model sharing separate.
 
 [Alpha.4 verification](docs/verification/v0.4.0-alpha.4.md) covers implementation 261d203. Run `npm run demo:parallel` and follow the [merge planning guide](docs/guide.md#parallel-changes-and-merge-order).
 

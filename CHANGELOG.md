@@ -1,3 +1,7 @@
+# v0.4.0-alpha.6 · Unpublished development
+
+Add opt-in [incremental scans](docs/guide.md#incremental-scans-and-resource-limits) and bounded asynchronous batches. Reuse compact parser results and dependency indexes, prioritize changed workspace dependencies and report omissions. Support cancellation, deadlines and adaptive budgets. See the [synthetic benchmark](benchmark/performance.mjs) and [Linux verification](docs/verification/v0.4.0-alpha.6.md).
+
 # v0.4.0-alpha.5 · Unpublished development
 
 [Preview a repair](docs/guide.md#repair-previews-and-regression-tests) for a declared JSON limit, membership or subset failure. Recheck both parents' requests, competing contracts and other findings in an isolated Git tree. Generate Node, Jest, Vitest, pytest, unittest or PHPUnit tests, optionally with an application adapter. Explicit verification compares repeated runs across five snapshots. Model explanations and bounded capacity suggestions require separate consent. See the [demo](benchmark/repair.mjs) and [local checks](docs/verification/v0.4.0-alpha.5.md).

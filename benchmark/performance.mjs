@@ -34,6 +34,9 @@ if (process.argv[2] === "--reference") {
     const f = repo(),
       cacheDir = mkdtempSync(join(tmpdir(), "mp-bench-"));
     try {
+      // Avoid background packing during a sample. Pack each fixture once
+      // before timing so reference and scan see the same storage layout.
+      f.git("config", "gc.auto", "0");
       const files = {
         "package.json": { workspaces: ["packages/*"] },
         "packages/core/package.json": { name: "core" },
@@ -53,9 +56,9 @@ if (process.argv[2] === "--reference") {
             'import {buy as checkout} from "../core"; checkout().price',
         },
       );
+      f.git("repack", "-ad");
       const row = { modules: n, changed: 2, referenceMs: [], warmMs: [] };
-      let ref;
-      for (let i = 0; i < 3; i++) {
+      function reference() {
         const start = performance.now();
         const proc = spawnSync(
           process.execPath,
@@ -64,10 +67,8 @@ if (process.argv[2] === "--reference") {
         );
         row.referenceMs.push(Math.round(performance.now() - start));
         assert.equal(proc.status, 0, proc.stderr);
-        ref = JSON.parse(proc.stdout);
+        return JSON.parse(proc.stdout);
       }
-      row.referenceFindings = ref.findings.length;
-      row.referenceVerdict = ref.verdict;
       const run = () =>
         scan("feature", "main", { cwd: f.cwd, cacheDir, memoryMb: 384 });
       const cold = await run();
@@ -76,6 +77,9 @@ if (process.argv[2] === "--reference") {
         "completed",
         JSON.stringify(cold.gaps),
       );
+      const ref = reference();
+      row.referenceFindings = ref.findings.length;
+      row.referenceVerdict = ref.verdict;
       assert.equal(cold.tree, ref.tree);
       assert.ok(cold.findings.some((x) => x.rule === "return-field"));
       assert.equal(cold.schedule.omitted, Math.max(0, n - 3000));
@@ -89,12 +93,14 @@ if (process.argv[2] === "--reference") {
       row.omitted = cold.schedule.omitted;
       row.peakRssKiB = cold.performance.peakRssKiB;
       for (let i = 0; i < 3; i++) {
+        if (i > 0) assert.deepEqual(reference().findings, ref.findings);
         const warm = await run();
         const { performance: p, ...report } = warm;
         const { performance: ignored, ...before } = cold;
         assert.deepEqual(report, before);
         assert.equal(p.cache.modelMisses, 0);
         assert.equal(p.cache.indexMisses, 0);
+        assert.equal(p.cache.graphHits, 1);
         row.peakRssKiB = Math.max(row.peakRssKiB, p.peakRssKiB);
         row.warmMs.push(p.elapsedMs);
         row.hits = p.cache.modelHits;

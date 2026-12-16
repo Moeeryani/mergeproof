@@ -19,3 +19,9 @@ Separate [controlled cases](benchmark/README.md), [history](benchmark/bench/READ
 | Silent analysis failures | 0 |
 
 Reserve unseen projects before tuning. Require an external oracle such as a failing test and upstream repair. Match the failure identity across revisions. Publish confusion matrices by detector, denominators, confidence intervals, unsupported cases and unscored observations. Keep unlabeled cases out of accuracy calculations. Disclose hardware, runtime, peak memory and change size. Target warm audits under 1, 5, 15 and 60 seconds on small, medium, large and very large monorepo workloads respectively. Define workload sizes before timing.
+
+## Local alpha.6 performance protocol
+
+The [synthetic benchmark](benchmark/performance.mjs) defines small, medium, large and very large workloads as 100, 800, 3,000 and 12,000 TypeScript modules. Two files change across two packages. Background modules have distinct content. A third, unchanged module re-exports a function across the changed boundary. A direct check of the consumer identifies the expected return-field failure. The benchmark pre-packs each repository before timing and uses a fresh worker for each scan. It records a cold sample, three alternating reference and warm pairs and a one-file edit. The reference uses the synchronous impact audit with evidence in a fresh process. The scan uses a 384 MiB worker old-space limit and a private cache.
+
+Report median elapsed times, signed differences and raw samples. The time thresholds above are planning targets. The largest fixture deliberately exceeds the parsing ceiling and cannot count as complete coverage even if its timing falls within target. Keep this experiment separate from public-repository evaluation. See the [recorded run](docs/verification/v0.4.0-alpha.6.md).
