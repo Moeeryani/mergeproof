@@ -2,6 +2,8 @@
 
 **[RC.1 GitHub prerelease](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) published at 678f4c0 and verified on [npm rc](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.3.1-rc.1).** The owner approved deferring native Windows and macOS validation for this candidate only. Complete those checks before stable. Keep main and npm latest unchanged until explicit stable approval.
 
+**Current stage** · Read the [v0.3.1 stable readiness report](docs/verification/v0.3.1.md) first. The branch stages version 0.3.1 for local testing. Its npm and Git tag examples are prospective. Use `node skills/mergeproof/scripts/cli.mjs demo` or the published RC until promotion. [Stable CI](https://github.com/Moeeryani/mergeproof/actions/runs/49722596476) remains blocked before execution.
+
 ## Product and launch strategy
 
 > Git says your branches merge cleanly. MergeProof checks whether they still work together.
@@ -34,13 +36,13 @@ The working branch is **feature/v0.3.1** in Moeeryani/mergeproof. The stable fal
 | 3e99ef9 | First attempt at retrying temporary directory locks and execution of generated Python tests by path |
 | 1dcf9d1 | VS Code resolves Windows Node and globally installed npm CLI paths without shell interpolation. Added editor tests |
 | 7405cb1 | Shared cleanup helper covering locks before recursive removal, regression for persistent failure, portable hostile-filename fixture |
-| a3430dc | Optional strict permission check for release archives. This is the source of the last verified tarball |
+| a3430dc | Optional strict permission check for release archives. Original RC package input |
 
-The handover commit changes documentation outside the npm package. The archive is reproducible from Git. Scratch clones, dependency caches, local Wine prefixes, credentials and temporary binaries are excluded. The standalone skill lives in skills/mergeproof. Keep the CLI, report, audit, MCP and package versions aligned.
+The stable build uses 149cc14. The archive is reproducible from Git. Scratch clones, dependency caches, local Wine prefixes, credentials and temporary binaries are excluded. The standalone skill lives in skills/mergeproof. Keep the CLI, report, audit, MCP and package versions aligned.
 
-## Resumed validation
+## RC.1 validation history
 
-The [current verification record](docs/verification/v0.3.1-rc.1.md#resumed-validation) supersedes the initial Linux and replay notes below. The [new six-job run](https://github.com/Moeeryani/mergeproof/actions/runs/49717926582) still could not start tests. After the owner clears the billing lock, run the full matrix on the current candidate, repeat the native lock-sensitive and editor checks, and attach the evidence here. These checks remain mandatory for 0.3.1 stable. The installation and [archive regressions](TESTING.md#release-archive-regressions) are reproducible from the branch.
+The [RC verification record](docs/verification/v0.3.1-rc.1.md#resumed-validation) supersedes the initial Linux and replay notes below. The [earlier six-job run](https://github.com/Moeeryani/mergeproof/actions/runs/49717926582) still could not start tests. After the owner clears the billing lock, run the full matrix on the current candidate, repeat the native lock-sensitive and editor checks, and attach the evidence here. These checks remain mandatory for 0.3.1 stable. The installation and [archive regressions](TESTING.md#release-archive-regressions) are reproducible from the branch.
 
 ## Uncertainties at the original handoff
 
@@ -60,7 +62,7 @@ cd mergeproof
 git status --short --branch
 git log -7 --oneline
 git diff --stat v0.3.1-beta.2..HEAD
-git ls-remote origin refs/heads/main refs/tags/v0.3.1-rc.1
+git ls-remote origin refs/heads/main refs/tags/v0.3.1-rc.1 refs/tags/v0.3.1
 npm view @moeeryani/mergeproof dist-tags --json
 node skills/mergeproof/scripts/cli.mjs --version
 node skills/mergeproof/scripts/cli.mjs demo
@@ -69,7 +71,7 @@ node skills/mergeproof/scripts/cli.mjs demo
 1. Prioritize native Windows. Run the focused tests below, then the full suite on both supported Node versions. Repeat on macOS and Linux. Record OS, Git, Node and Python versions, failed test names and skips. Exercise a path containing spaces, the installed npm shim, a global CLI in VS Code and the generated check before and after a repair. Verify exit code 2 for a text conflict and 3 for an actual inspection error. Check that audit and graph work in one MCP session. Repeat the lock-sensitive checks to expose intermittent failures.
 2. Run the additional Docker suites using the reviewed images and environment settings in the runtime guide. Plain npm test skips these unless enabled. Recheck the SDK, editor and standalone skill whenever their launch paths change.
 3. Compare benchmarks to the pinned results. Follow [replay instructions](benchmark/review/beta2/README.md#reproduce) with complete bare clones and a fresh output directory. Compare candidate.jsonl, stats.json, oracle.json and score.json against the committed beta.2 data. Investigate every difference. Keep independent labels separate from predictions. Avoid executing code from historical repositories.
-4. Rebuild twice from independent checkouts of the same candidate. Use the [verification record](docs/verification/v0.3.1-rc.1.md) for the expected hashes on unchanged inputs. Install the exact tarball into empty directories and over stable and beta.2. Check the version, demo HTML, public audit API and deep imports. Repeat verification after every package change.
+4. Rebuild twice from independent checkouts of the same candidate. Use the [stable verification record](docs/verification/v0.3.1.md) for the expected hashes on unchanged inputs. Install the exact tarball into empty directories and over 0.3.0, beta.2 and RC.1. Check the version, demo HTML, public audit API and deep imports. Repeat verification after every package change.
 
 ```sh
 node --test tests/audit.test.mjs tests/discovery.test.mjs tests/integrations.test.mjs tests/semantic.test.mjs
@@ -79,12 +81,12 @@ npm run benchmark:controls
 node benchmark/review/business.mjs
 node benchmark/review/holdout.mjs
 npm pack
-python3 scripts/verify-package.py moeeryani-mergeproof-0.3.1-rc.1.tgz HEAD --release
-npm publish moeeryani-mergeproof-0.3.1-rc.1.tgz --tag rc --access public --dry-run
+python3 scripts/verify-package.py moeeryani-mergeproof-0.3.1.tgz HEAD --release
+npm publish moeeryani-mergeproof-0.3.1.tgz --access public --dry-run
 ```
 
 ## Release decision
 
-Record outstanding platform gaps and resolve failures before publication. Preserve the published GitHub tag. Only the checked tarball belongs on npm rc. Use a fresh official npm web authorization if required. Never put tokens in Git or chat. Confirm the public package integrity, install it in a clean directory, verify the tag SHA and recheck latest and beta. If one service succeeds and the other fails, check both before retrying. Published npm versions are immutable.
+Record outstanding platform gaps and resolve failures before publication. Preserve the published GitHub tag. Leave npm rc on the published candidate. Stable publication requires separate owner approval and the verified stable archive. Use a fresh official npm web authorization if required. Never put tokens in Git or chat. Confirm the public package integrity, install it in a clean directory, verify the tag SHA and recheck latest and beta. If one service succeeds and the other fails, check both before retrying. Published npm versions are immutable.
 
 Keep stable promotion separate. Retain 0.3.0 as the fallback. After stabilization, begin v0.4.0 alpha.1 with verdicts, evidence levels, policy and coverage. Keep routine reviews separate from actionable failures. Preserve all planned stages and record evidence for any deferred work.
