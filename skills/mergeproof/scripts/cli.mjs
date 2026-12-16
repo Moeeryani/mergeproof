@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { scanCommand, scanFlags } from "./scan-cli.mjs";
 import { repairCommand, repairFlags } from "./repair-cli.mjs";
 import { commands, planningFlags, planningCommand } from "./parallel-cli.mjs";
 import { contractTest } from "./generate.mjs";
@@ -14,6 +15,7 @@ try {
   const { values: v, positionals: p } = parseArgs({
     allowPositionals: true,
     options: {
+      ...scanFlags,
       ...repairFlags,
       target: { type: "string" },
       "max-size": { type: "string" },
@@ -49,10 +51,11 @@ try {
       "changed-contracts": { type: "boolean" },
     },
   });
-  if (v.version) console.log("0.4.0-alpha.5");
+  if (v.version) console.log("0.4.0-alpha.6");
   else if (v.help)
     console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
 mergeproof pr NUMBER | demo | doctor
+mergeproof scan SOURCE TARGET [--cache-dir DIR] [--memory-mb 96..1536] [--max-modules 1..3000] [--timeout-ms MS] [--json]
 mergeproof repair SOURCE TARGET [--rule ID] [--patch FILE] [--runner NAME] [--test-out FILE] [--adapter FILE]
 Optional repair verification: --verify [--repeat 2..3] [--image DIGEST]
 Optional model advice: --ai-url URL --model NAME --share-repair [--allow-remote] [--use-api-key]
@@ -68,6 +71,9 @@ Numeric witnesses: --counterexamples (includes discovery and numeric values)
 Opt-in execution: --check FILE [--repeat 1..3] [--runner node|unittest|jest|vitest|pytest|phpunit] [--image DIGEST]
 Evidence mode: --evidence [--block-on-review] [--suppress SHA256 ...]
 Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
+  else if (p[0] === "scan") await scanCommand(p, v);
+  else if (Object.keys(scanFlags).some((k) => Object.hasOwn(v, k)))
+    throw Error("Scan options require scan");
   else if (p[0] === "repair") await repairCommand(p, v);
   else if (Object.keys(repairFlags).some((k) => Object.hasOwn(v, k)))
     throw Error("Repair options require the repair command");

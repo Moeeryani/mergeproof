@@ -2,7 +2,9 @@
 
 **يُتمّ Git دمج الفرعين دون تعارض. يتحقّق MergeProof مما إذا كانا لا يزالان يعملان معًا.**
 
-**نسخة التطوير v0.4.0-alpha.5** · يعرض [مستكشف التأثير](docs/guide.md#semantic-dependency-graph) الروابط بين الواجهة الأمامية والخادم وقاعدة البيانات. جرّب `npm run demo:impact -- impact.html` ثم افتح التقرير محليًا. يتحقق المثال من الخطأ والإصلاح باستخدام SQLite.
+**نسخة التطوير v0.4.0-alpha.6** · يعرض [مستكشف التأثير](docs/guide.md#semantic-dependency-graph) الروابط بين الواجهة الأمامية والخادم وقاعدة البيانات. جرّب `npm run demo:impact -- impact.html` ثم افتح التقرير محليًا. يتحقق المثال من الخطأ والإصلاح باستخدام SQLite.
+
+جرّب [الفحص التدريجي](docs/guide.md#incremental-scans-and-resource-limits) بالأمر `node skills/mergeproof/scripts/cli.mjs scan feature main`. يعطي الفحص الأولوية للملفات المتغيّرة وتبعياتها ويعرض عدد الملفات المستبعَدة. التخزين المؤقت الدائم اختياري، وقد يحتوي على قيم حساسة. احتفظ به في مجلد خاص خارج المشروع.
 
 شغّل `npm run demo:repair` لتجربة إصلاح معزول. يتيح الأمر `repair SOURCE TARGET` [معاينة التعديل وتوليد اختبار](docs/guide.md#repair-previews-and-regression-tests) دون تطبيقه على ملفاتك. يتطلّب تشغيل الاختبارات ومشاركة ملخّص مع نموذج اختياري موافقتين منفصلتين.
 

@@ -1,3 +1,4 @@
+import { prioritize } from "./prioritize.mjs";
 import { impactGraph } from "./impact.mjs";
 import { property } from "./business.mjs";
 import { pythonCommand } from "./python.mjs";
@@ -22,7 +23,7 @@ const cmp = {
   "!==": (a, b) => a !== b,
 };
 const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
-export function semantics(r, store, impact = false) {
+export function semantics(r, store, impact = false, context) {
   interfaces(r, store);
   const refs = {
     base: r.base,
@@ -108,11 +109,22 @@ export function semantics(r, store, impact = false) {
     }
     return true;
   });
-  const list = modules.slice(0, 3000);
+  const index = context?.index;
+  const list = context
+    ? prioritize(
+        modules,
+        changed,
+        store.priorityStore(context.limits.indexBytes),
+        r,
+        context,
+      )
+    : modules.slice(0, 3000);
   info.files = list.length;
   if (modules.length > list.length)
     r.gaps.push(
-      "Source analysis limited to 3000 modules. Changed modules are prioritized.",
+      "Source analysis limited to " +
+        list.length +
+        " modules. Changed modules are prioritized.",
     );
   function skipped(file, reason) {
     info.skipped++;
@@ -145,7 +157,10 @@ export function semantics(r, store, impact = false) {
                 ? "declaration"
                 : path.extname(f));
       map.set(f, id);
-      if (blobs.has(id)) continue;
+      if (blobs.has(id)) {
+        if (index) index.stats.shared++;
+        continue;
+      }
       blobs.set(id, null);
       const src = store.read.optional(ref, f);
       const cap = lang === "python" ? 500000 : 4000000;
@@ -161,7 +176,18 @@ export function semantics(r, store, impact = false) {
         continue;
       }
       info.languages[lang] = (info.languages[lang] ?? 0) + 1;
-      if (lang === "python") python.push([id, src, f]);
+      // Model identifiers already distinguish declaration files, syntax
+      // variants and test data. Git links resolve in each individual tree.
+      const key = index && e.mode !== "120000" ? index.modelKey(id, f) : null;
+      const cached = index?.get("model", key);
+      if (cached) {
+        if (cached.legacyPrintLines?.length)
+          info.legacyPrint.push({ file: f, lines: cached.legacyPrintLines });
+        blobs.set(id, cached);
+        info.parsed++;
+        continue;
+      }
+      if (lang === "python") python.push([id, src, f, key]);
       else
         try {
           const model = javascript(f, src, impact);
@@ -169,6 +195,7 @@ export function semantics(r, store, impact = false) {
             info.diagnostics.push({ file: f, ref, errors: model.diagnostics });
             // No contract inference from ambiguous recovered bindings.
           } else {
+            index?.remember(key, model);
             blobs.set(id, model);
             info.parsed++;
           }
@@ -198,8 +225,9 @@ export function semantics(r, store, impact = false) {
   }
   // Bound each Python process independently so one timeout cannot discard
   // unrelated modules. Limit the number of batches with the module budget.
-  for (let offset = 0; offset < python.length; offset += 400) {
-    const batch = python.slice(offset, offset + 400);
+  const batchSize = context?.limits.pythonBatch ?? 400;
+  for (let offset = 0; offset < python.length; offset += batchSize) {
+    const batch = python.slice(offset, offset + batchSize);
     const p = spawnSync(
       pythonCommand(),
       [
@@ -226,6 +254,7 @@ export function semantics(r, store, impact = false) {
               file: batch[i][2],
               lines: v.legacyPrintLines,
             });
+          index?.remember(batch[i][3], v);
           blobs.set(batch[i][0], v);
           info.parsed++;
         } else skipped(batch[i][2], "syntax");
@@ -458,7 +487,8 @@ export function semantics(r, store, impact = false) {
             operand(r.tree, b),
           );
         }
-      }
+      } else if (r.schedule)
+        r.schedule.omittedRules = (r.schedule.omittedRules ?? 0) + 1;
       if (states.target === "pass" || states.source === "pass")
         report(
           "source-constraint",
@@ -472,6 +502,16 @@ export function semantics(r, store, impact = false) {
           },
         );
     }
+  }
+  if (r.schedule) {
+    r.schedule.ignoredScripts = [...store.files(r.tree)].filter(
+      (f) => code.test(f) && skip.test(f),
+    ).length;
+    r.schedule.omittedSkipDetails = info.skipped - info.skippedFiles.length;
+    if (r.schedule.omittedRules)
+      r.gaps.push(
+        "Source rule display limited to 200. See schedule for the omitted count.",
+      );
   }
   const impacted = new Set(changed);
   const rev = new Map();

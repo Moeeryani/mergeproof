@@ -1,7 +1,9 @@
+export { scan, scanMany } from "./scan.mjs";
 import { evaluate, validatePolicy } from "./evidence.mjs";
 export { evaluate, compareEnvironments } from "./evidence.mjs";
 import { customChecks } from "./custom.mjs";
 import { readFileSync } from "node:fs";
+import { scanContext } from "./scan-cache.mjs";
 import { snapshots } from "./objects.mjs";
 import { discoverRules } from "./discover.mjs";
 import { runtime } from "./runtime.mjs";
@@ -51,6 +53,7 @@ function inspect(
   b,
   a,
   {
+    [scanContext]: context,
     deep = false,
     impact = false,
     evidence = false,
@@ -78,7 +81,7 @@ function inspect(
       right = changes(base, b),
       set = new Set(left);
     const report = {
-      version: "0.4.0-alpha.5",
+      version: "0.4.0-alpha.6",
       source: b,
       target: a,
       base,
@@ -118,7 +121,13 @@ function inspect(
     }
     if (report.tree) {
       report.changes = changes(a, report.tree);
-      const store = snapshots(git, temp, env, report);
+      const store = snapshots(
+        git,
+        temp,
+        env,
+        report,
+        context?.limits.blobBytes,
+      );
       if (counterexamples) report.properties = [];
       analyze(report, store.files, store.read, policyRef);
       if (deep || discover)
@@ -128,7 +137,7 @@ function inspect(
             .split("\n")
             .slice(1),
         );
-      if (deep || discover) semantics(report, store, impact);
+      if (deep || discover) semantics(report, store, impact, context);
       customChecks(report, store, checks);
       if (check !== undefined)
         runtime(report, store, check, { repeat, runner, image });

@@ -53,6 +53,13 @@ try {
   assert.equal(preview.runtime, undefined);
   assert.equal(preview.edit.replacement, 106);
   assert.equal(preview.patch, (await api.repair("feature", "main", { cwd: f.cwd })).patch);
+  const scan = spawnSync(process.execPath, [cli, "scan", "feature", "main", "--json"],
+    { cwd: f.cwd, encoding: "utf8" });
+  assert.equal(scan.status, 1, scan.stderr);
+  const scanned = JSON.parse(scan.stdout);
+  assert.equal(scanned.tree, report.tree);
+  assert.equal(scanned.performance.cache.state, "disabled");
+  assert.equal((await api.scan("feature", "main", { cwd: f.cwd })).verdict, "BLOCK");
   const modeled = api.audit("feature", "main", { cwd: f.cwd, counterexamples: true });
   assert.equal(modeled.properties[0].witness, 106);
   assert.equal(demo.decision.legacyVerdict, "REVIEW");

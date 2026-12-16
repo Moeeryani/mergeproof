@@ -3,9 +3,15 @@ import { writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 // Deduplicate by object ID across all four snapshots. Keep binary data intact.
-export function snapshots(git, cwd, env, r) {
-  const trees = new Map(),
-    cache = new Map();
+export function snapshots(
+  git,
+  cwd,
+  env,
+  r,
+  maxBytes = 32e6,
+  trees = new Map(),
+) {
+  const cache = new Map();
   let bytes = 0;
   function tree(ref) {
     if (!trees.has(ref)) {
@@ -50,7 +56,7 @@ export function snapshots(git, cwd, env, r) {
     const selected = [];
     for (const row of info) {
       const [id, type, n] = row.split(" ");
-      if (type !== "blob" || !(+n <= 4e6) || bytes + +n > 32e6) {
+      if (type !== "blob" || !(+n <= 4e6) || bytes + +n > maxBytes) {
         cache.set(id, null);
         continue;
       }
@@ -170,5 +176,12 @@ export function snapshots(git, cwd, env, r) {
         r.gaps.push(e.message);
     }
   };
-  return { files, read, blob, tree, preload };
+  return {
+    files,
+    read,
+    blob,
+    tree,
+    preload,
+    priorityStore: (budget) => snapshots(git, cwd, env, r, budget, trees),
+  };
 }

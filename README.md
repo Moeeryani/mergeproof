@@ -2,7 +2,9 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
-**v0.4.0-alpha.5 development branch.** Trace a frontend request to a backend handler and a SQL migration with the [impact explorer](docs/guide.md#semantic-dependency-graph). Run `npm run demo:impact -- impact.html` for a temporary Git merge checked against SQLite.
+**v0.4.0-alpha.6 development branch.** Trace a frontend request to a backend handler and a SQL migration with the [impact explorer](docs/guide.md#semantic-dependency-graph). Run `npm run demo:impact -- impact.html` for a temporary Git merge checked against SQLite.
+
+Use [incremental scans](docs/guide.md#incremental-scans-and-resource-limits) with `node skills/mergeproof/scripts/cli.mjs scan feature main`. Review changed dependencies first, limit work and see which modules were omitted. Persistent caching is opt-in. Try `npm run benchmark:performance` for four synthetic monorepos.
 
 Run `npm run demo:repair` for an isolated checkout repair. [Preview a patch and generate a regression test](docs/guide.md#repair-previews-and-regression-tests) with `repair SOURCE TARGET`. Executing tests and sharing a summary with an optional model each require explicit opt-in.
 

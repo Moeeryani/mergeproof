@@ -1,4 +1,50 @@
-# MergeProof 0.4.0-alpha.5
+# MergeProof 0.4.0-alpha.6
+
+## Incremental scans and resource limits
+
+Use `scan` for a bounded static comparison of two local revisions. The command includes evidence, discovery, deep source analysis and impact checks. It does not run tests, call a model or fetch revisions. Existing `audit`, `graph`, planning and repair commands retain their own execution modes.
+
+```sh
+node skills/mergeproof/scripts/cli.mjs scan feature main
+node skills/mergeproof/scripts/cli.mjs scan feature main --memory-mb 256 --timeout-ms 30000 --json
+```
+
+### Reuse work between scans
+
+By default the worker shares identical inputs within a scan and keeps no persistent files. To opt in, choose a **dedicated private directory outside the repository and every registered worktree**. The following example uses a fresh directory under the system temporary directory. Use a trusted location and keep the same path for repeated scans.
+
+```sh
+cache=$(mktemp -d)
+node skills/mergeproof/scripts/cli.mjs scan feature main --cache-dir "$cache"
+node skills/mergeproof/scripts/cli.mjs scan feature main --cache-dir "$cache" --json
+```
+
+The worker keys compact AST-derived models by Git blob ID and parser context. Parsing one identical source version supplies all four snapshots. JavaScript and TypeScript extractors share a Babel tree during parsing. Python models are grouped by runtime version. Links are read in each revision. Diagnostic and incomplete parses are retried. On edits, unchanged models and per-blob import hints can be reused. The resolved scheduling graph is reused only for the same candidate tree, module list and index scope. Policy checks, binding analysis, candidate construction and the final verdict run again. Local edits are excluded and reported as a gap.
+
+The cache can contain literals, file paths, symbol names and inferred relationships. Protect it like source code. Keep it out of shared and untrusted locations. Use a separate directory per repository. Its parent must exist. On POSIX the directory must be owned by the current user and inaccessible to group and other users. Verify Windows permissions independently. The dedicated file `mergeproof-v1.json` includes a checksum header and a versioned JSON payload. A checksum helps detect damage but cannot authenticate untrusted files. A corrupted or incompatible cache is rebuilt. Successful writes replace the index atomically. Concurrent writers can evict one another's entries. Remove the dedicated cache when it is no longer needed.
+
+### Understand coverage
+
+Read `performance.status` before using a report. Only `completed` indicates that a comparison finished. Review `decision.coverage`, `gaps` and `performance.views` for each merge base. A completed scan can still have incomplete coverage or confirmed blockers. Cancellation, timeout, a full queue or a worker failure returns INCOMPLETE with no partial verdict. Exit codes are 0 for PASS or REVIEW, 1 for BLOCK, 2 for CONFLICT and 3 for incomplete evidence or an error. Use `--output FILE` for a private JSON report at a fresh path.
+
+- `schedule.workspace` identifies probable project roots by package, Python, Rust, Go, Maven and Composer manifests. It recognizes workspace markers such as pnpm, npm workspaces, Go workspaces, Lerna, Nx, Turbo and Rush. These are hints. The changed root list shows up to 100 entries with an omitted count.
+- Changed modules are considered first. The scanner follows candidate imports in both directions, including unchanged re-exports. It then selects other modules under changed project roots before filling the remaining budget. Relative JavaScript imports and common Python imports guide scheduling. Dynamic imports, aliases, generated code and build configuration may require manual review. Only the regular analyzers produce findings.
+- `schedule` counts eligible, connected, selected and omitted modules, including omitted changed modules, ignored scripts and priority index gaps. Hints are limited to 128 distinct imports per module and 512 characters per specifier. Truncated priority analysis or an omitted eligible module creates a gap. Existing evidence limits still apply. In particular, the report shows up to 200 source rules and 40 skipped source details with overflow counts in the schedule.
+- `performance.cache` distinguishes model, import index and resolved graph hits. `shared` counts repeated snapshot references. `notStored` and `writeFailed` describe missed cache writes. Cache storage limits do not discard analysis already performed. Compare `elapsedMs` and worker `peakRssKiB` alongside coverage. RSS excludes child processes and is sampled before report serialization.
+
+### Choose a budget
+
+| Setting | Default and range |
+| --- | --- |
+| `--memory-mb` | Worker V8 old-space limit, 96–1,536 MiB. Defaults to a quarter of detected memory, clamped to 96–384 MiB. |
+| `--max-modules` | Request 1–3,000 source modules, default 3,000. The memory budget can lower this ceiling. |
+| `--timeout-ms` | 1–600,000 ms, default 60,000. Includes the worker queue. Use Ctrl+C to cancel. |
+
+At 384 MiB and above, the default analysis budget reads up to 32 MB of unique blobs per merge base, with a separate 16 MB scheduling index covering up to 20,000 modules and 50,000 resolved links. Python batches contain at most 400 inputs. Cache and report limits are 12 MB and 16 MB. These budgets scale down proportionally below 384 MiB. Inspect `performance.limits` for exact values. The V8 setting bounds old space only. Native allocations, Git, Python, output buffers and retained batch results need additional memory. Use OS limits for a hard process-tree ceiling.
+
+The package exports asynchronous `scan(source, target, options)` and `scanMany([[source, target], ...], options)`. Options are `cwd`, `cacheDir`, `maxModules`, `memoryMb`, `timeoutMs` and an AbortSignal under `signal`. A batch accepts up to 64 pairs and `workers` from 1 through 4. The local scheduler caps concurrent jobs by available CPU and memory, queues up to 64 waiting jobs and preserves input order. Each comparison has its own deadline and returns its own status. Results accumulate in the caller. Use smaller batches for large reports. On POSIX cancellation stops the worker process group. On Windows the worker is stopped directly and child cleanup needs native verification.
+
+Run `npm run benchmark:performance` from the development checkout for [four controlled workloads](../benchmark/performance.mjs). The benchmark compares fresh processes, checks repeatability and measures an edit to one consumer. Timing alone does not measure coverage.
 
 ## Repair previews and regression tests
 
