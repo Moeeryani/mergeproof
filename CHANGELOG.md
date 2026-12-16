@@ -1,3 +1,7 @@
+# v0.4.0-alpha.4 · Unpublished development
+
+Add local [merge planning](docs/guide.md#parallel-changes-and-merge-order) with `matrix`, `stack`, `worktrees` and `watch`. Check every simulated prefix against the original target policy. Show shared dependencies, conflicting orders, budget gaps and sequencing suggestions. Worktree scans use private indexes and require opt-in for untracked contents. See the [three-branch demo](benchmark/parallel.mjs) and [verification record](docs/verification/v0.4.0-alpha.4.md).
+
 # v0.4.0-alpha.3 · Unpublished development
 
 Add an [interactive semantic dependency graph](docs/guide.md#semantic-dependency-graph) with typed links, four-snapshot comparisons, declaration changes and advisory findings. Graph and DOT commands include impact analysis. Other audits can opt in with `--impact`. See the [SQLite demo](benchmark/impact.mjs) and [local verification](docs/verification/v0.4.0-alpha.3.md).

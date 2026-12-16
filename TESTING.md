@@ -40,3 +40,14 @@ node scripts/check-impact-browser.cjs example.html
 The SQLite demo uses a synthetic repository. Supply a fresh output path. The optional final step uses Playwright with offline Chromium and checks navigation, filters and overflow at 1200 and 375 pixels. Install Playwright in a separate test environment and make the module available to Node. Set MP_CHROMIUM to a local Chromium executable or use the default Playwright browser. The script loads the generated HTML directly into an offline page. Use a trusted demo report.
 
 Repeat the [parser build](skills/mergeproof/scripts/vendor/README.md#graphql-parser) and check the diff. Verify the archive and upgrades, including a graph audit from the installed CLI. See [alpha.3 evidence](docs/verification/v0.4.0-alpha.3.md). Keep testing local and skip GitHub Actions.
+
+## Alpha.4
+
+Run the [planning regressions](tests/parallel.test.mjs) and [three-branch demo](benchmark/parallel.mjs) in addition to the full local suites, controlled benchmarks, offline checks and package tests above.
+
+```sh
+node --test tests/parallel.test.mjs
+npm run demo:parallel
+```
+
+The demo must match all twelve temporary Git merge trees. Expect six ordered pairs to pass and six ordered triples to block. The tests compare indexes, refs and object counts before and after scans, exercise both clean and conflicting orders, and check interruptions and limits. For an installed CLI, try `mergeproof watch --once --json` in a disposable checkout. A clean single checkout at the target should report REVIEW with no active inputs. Inspect `gaps`, `excluded`, `untested` and `unattempted` before relying on an order. See the [command guide](docs/guide.md#parallel-changes-and-merge-order) and [verification record](docs/verification/v0.4.0-alpha.4.md).
