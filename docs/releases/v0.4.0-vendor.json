@@ -1,0 +1,44 @@
+[
+  {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "license": "MIT",
+    "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA=="
+  },
+  {
+    "name": "yaml",
+    "version": "2.9.1",
+    "license": "ISC",
+    "integrity": "sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==",
+    "id": "yaml",
+    "entry": "yaml",
+    "symbol": "parseDocument",
+    "platform": "browser",
+    "sha256": "cc6cf6b6879117f1a9c2d1886bfb8fbc63faf6ecacb989ce6836346234e2c40e",
+    "licenseSha256": "5bba27375d93e9119f76c1015f7672cf9ad5f70952296e0842fb2243d6376869"
+  },
+  {
+    "name": "@babel/parser",
+    "version": "7.28.5",
+    "license": "MIT",
+    "integrity": "sha512-KKBU1VGYR7ORr3At5HAtUQ+TV3SzRCXmA/8OdDZiLDBIZxVyzXuztPjfLd3BV1PRAQGCMWWSHYhL0F8d5uHBDQ==",
+    "id": "babel",
+    "entry": "@babel/parser",
+    "symbol": "parse",
+    "platform": "node",
+    "sha256": "f22510475f1cbab16d1a5aef509abb858906fddd41a15f214cfacabf284e50e9",
+    "licenseSha256": "2e97627cb278aa7556fb9e8817368302301a595b6c7582512b8d74c57b773652"
+  },
+  {
+    "name": "graphql",
+    "version": "16.15.0",
+    "license": "MIT",
+    "integrity": "sha512-32kz9FecohDiC/tgcViwnRXM7HFBVTPiW7pHO+DikKOI5KjhU/jNULOReXsrFqt2WAYbE9xFXsTffJw6iTO8qw==",
+    "id": "graphql",
+    "entry": "graphql/language/parser.mjs",
+    "symbol": "parse",
+    "platform": "node",
+    "sha256": "468ad3c25d493db759bbc3156fa60344d4ff711f492ea5d0cd5737127c23c663",
+    "licenseSha256": "35a11da7e877009ddc57405844209908cfc567adda0ec1daf410368c9f5b0d01"
+  }
+]

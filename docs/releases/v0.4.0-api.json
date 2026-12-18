@@ -1,0 +1,374 @@
+{
+  "package": {
+    "name": "@moeeryani/mergeproof",
+    "type": "module",
+    "license": "MIT",
+    "main": "./skills/mergeproof/scripts/audit.mjs",
+    "bin": {
+      "mergeproof": "skills/mergeproof/scripts/cli.mjs"
+    },
+    "engines": {
+      "node": ">=20"
+    }
+  },
+  "api": {
+    "audit": "function",
+    "compareEnvironments": "function",
+    "evaluate": "function",
+    "matrix": "function",
+    "repair": "function",
+    "scan": "function",
+    "scanMany": "function",
+    "stack": "function",
+    "watch": "function",
+    "worktrees": "function"
+  },
+  "options": [
+    "--actual",
+    "--adapter",
+    "--ai-url",
+    "--allow-remote",
+    "--annotations",
+    "--block-on-review",
+    "--brief",
+    "--cache-dir",
+    "--changed-contracts",
+    "--check",
+    "--contract-test",
+    "--count",
+    "--counterexamples",
+    "--deep",
+    "--discover",
+    "--dot",
+    "--draft",
+    "--evidence",
+    "--generate-tests",
+    "--github-preview",
+    "--html",
+    "--image",
+    "--impact",
+    "--include-untracked",
+    "--interval",
+    "--json",
+    "--limit",
+    "--max-modules",
+    "--max-size",
+    "--memory-mb",
+    "--model",
+    "--once",
+    "--output",
+    "--patch",
+    "--post-check",
+    "--post-comment",
+    "--repeat",
+    "--repo",
+    "--rule",
+    "--runner",
+    "--sarif",
+    "--share-repair",
+    "--suggest",
+    "--suppress",
+    "--target",
+    "--test-out",
+    "--timeout-ms",
+    "--use-api-key",
+    "--verify"
+  ],
+  "examples": {
+    "legacy": {
+      "status": 0,
+      "verdict": "REVIEW",
+      "report": {
+        "base": "string",
+        "changes": "array",
+        "checks": "array",
+        "conflicts": "array",
+        "demo": "object",
+        "dirty": "boolean",
+        "discovery": "object",
+        "edges": "array",
+        "findings": "array",
+        "gaps": "array",
+        "importScan": "object",
+        "mode": "string",
+        "overlap": "array",
+        "recorded": "null",
+        "risk": "object",
+        "semantic": "object",
+        "source": "string",
+        "sourceChanges": "array",
+        "target": "string",
+        "targetChanges": "array",
+        "tree": "string",
+        "verdict": "string",
+        "version": "string"
+      },
+      "finding": {
+        "confidence": "string",
+        "file": "string",
+        "level": "string",
+        "line": "number",
+        "message": "string",
+        "origin": "string",
+        "remedy": "string",
+        "rule": "string",
+        "states": "object"
+      }
+    },
+    "evidence": {
+      "status": 0,
+      "verdict": "REVIEW",
+      "report": {
+        "base": "string",
+        "changes": "array",
+        "checks": "array",
+        "conflicts": "array",
+        "decision": "object",
+        "demo": "object",
+        "dirty": "boolean",
+        "discovery": "object",
+        "edges": "array",
+        "findings": "array",
+        "gaps": "array",
+        "importScan": "object",
+        "mode": "string",
+        "overlap": "array",
+        "overview": "object",
+        "recorded": "null",
+        "risk": "object",
+        "semantic": "object",
+        "source": "string",
+        "sourceChanges": "array",
+        "target": "string",
+        "targetChanges": "array",
+        "tree": "string",
+        "verdict": "string",
+        "version": "string"
+      },
+      "finding": {
+        "confidence": "string",
+        "file": "string",
+        "level": "string",
+        "line": "number",
+        "message": "string",
+        "origin": "string",
+        "remedy": "string",
+        "rule": "string",
+        "states": "object"
+      },
+      "schemaVersion": 1,
+      "overview": {
+        "conflicts": "number",
+        "coverageComplete": "boolean",
+        "errors": "number",
+        "gaps": "number",
+        "manual": "number",
+        "schemaVersion": "number",
+        "source": "string",
+        "suppressed": "number",
+        "target": "string",
+        "verdict": "string",
+        "warnings": "number"
+      },
+      "decision": {
+        "blockOnReview": "boolean",
+        "comparisons": "array",
+        "coverage": "object",
+        "legacyVerdict": "string",
+        "signals": "array"
+      },
+      "coverage": {
+        "base": "string",
+        "complete": "boolean",
+        "diagnostics": "number",
+        "discoverySkipped": "number",
+        "excluded": "number",
+        "gaps": "number",
+        "parsed": "number",
+        "probes": "number",
+        "recovered": "number",
+        "ruleLimit": "number",
+        "runtime": "string",
+        "skipped": "number",
+        "unresolved": "number"
+      },
+      "signal": {
+        "attribution": "string",
+        "evidence": "string",
+        "fingerprint": "string",
+        "indices": "array",
+        "rule": "string",
+        "severity": "string",
+        "suppressed": "boolean"
+      },
+      "evidence": "E2",
+      "attribution": "merge-induced",
+      "rule": "source-constraint",
+      "legacyVerdict": "REVIEW"
+    },
+    "strict": {
+      "status": 1,
+      "verdict": "BLOCK",
+      "report": {
+        "base": "string",
+        "changes": "array",
+        "checks": "array",
+        "conflicts": "array",
+        "decision": "object",
+        "demo": "object",
+        "dirty": "boolean",
+        "discovery": "object",
+        "edges": "array",
+        "findings": "array",
+        "gaps": "array",
+        "importScan": "object",
+        "mode": "string",
+        "overlap": "array",
+        "overview": "object",
+        "recorded": "null",
+        "risk": "object",
+        "semantic": "object",
+        "source": "string",
+        "sourceChanges": "array",
+        "target": "string",
+        "targetChanges": "array",
+        "tree": "string",
+        "verdict": "string",
+        "version": "string"
+      },
+      "finding": {
+        "confidence": "string",
+        "file": "string",
+        "level": "string",
+        "line": "number",
+        "message": "string",
+        "origin": "string",
+        "remedy": "string",
+        "rule": "string",
+        "states": "object"
+      },
+      "schemaVersion": 1,
+      "overview": {
+        "conflicts": "number",
+        "coverageComplete": "boolean",
+        "errors": "number",
+        "gaps": "number",
+        "manual": "number",
+        "schemaVersion": "number",
+        "source": "string",
+        "suppressed": "number",
+        "target": "string",
+        "verdict": "string",
+        "warnings": "number"
+      },
+      "decision": {
+        "blockOnReview": "boolean",
+        "comparisons": "array",
+        "coverage": "object",
+        "legacyVerdict": "string",
+        "signals": "array"
+      },
+      "coverage": {
+        "base": "string",
+        "complete": "boolean",
+        "diagnostics": "number",
+        "discoverySkipped": "number",
+        "excluded": "number",
+        "gaps": "number",
+        "parsed": "number",
+        "probes": "number",
+        "recovered": "number",
+        "ruleLimit": "number",
+        "runtime": "string",
+        "skipped": "number",
+        "unresolved": "number"
+      },
+      "signal": {
+        "attribution": "string",
+        "evidence": "string",
+        "fingerprint": "string",
+        "indices": "array",
+        "rule": "string",
+        "severity": "string",
+        "suppressed": "boolean"
+      },
+      "evidence": "E2",
+      "attribution": "merge-induced",
+      "rule": "source-constraint",
+      "legacyVerdict": "REVIEW"
+    }
+  },
+  "mcp": {
+    "protocols": [
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26",
+      "2024-11-05"
+    ],
+    "tools": [
+      {
+        "name": "doctor",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "audit",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "target": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "boolean",
+              "description": "Include a structured verdict and coverage counts"
+            }
+          },
+          "required": [
+            "source",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        }
+      },
+      {
+        "name": "graph",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "target": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        }
+      }
+    ]
+  }
+}
