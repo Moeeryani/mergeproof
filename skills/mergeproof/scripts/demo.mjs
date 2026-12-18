@@ -37,6 +37,7 @@ export function demo({ counterexamples = false, impact = false } = {}) {
       git("commit", "-qm", msg);
     };
     git("init", "-q", "--template=", "-b", "main");
+    git("config", "--local", "maintenance.auto", "false");
     commit("Initial checkout", {
       "cart.ts": "export const charge = 100",
       "provider.ts": "export const limit = 108",
