@@ -79,6 +79,12 @@ try {
     assert.equal(pkg.name, expected.name);
     if (file === candidate) {
       for (const path of [
+        "integrations/runners/javascript.Dockerfile",
+        "integrations/runners/javascript/package.json",
+        "integrations/runners/javascript/npm-shrinkwrap.json",
+        "integrations/runners/python.Dockerfile",
+        "integrations/runners/python-requirements.txt",
+        "integrations/runners/php.Dockerfile",
         "docs/handbook.md",
         "docs/handbook.ar.md",
         "docs/beta.md",

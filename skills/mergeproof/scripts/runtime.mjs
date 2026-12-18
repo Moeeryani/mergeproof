@@ -14,7 +14,7 @@ for(const [file,data] of files){
  fs.writeFileSync(file,Buffer.from(data,'base64'),{flag:'wx'})
 }
 if(generated) process.env.MERGEPROOF_RECORD='1'
-const args=runner==='jest'?['/opt/mergeproof/node_modules/jest/bin/jest.js','--runInBand',...(generated?['--config={}']:[]),'--runTestsByPath','./'+test]:runner==='vitest'?['/opt/mergeproof/node_modules/vitest/vitest.mjs','run','--globals','--maxWorkers=1','--minWorkers=1','./'+test]:['--test','--','./'+test]
+const args=runner==='jest'?['/opt/mergeproof/node_modules/jest/bin/jest.js','--runInBand',...(generated?['--config={}']:[]),'--runTestsByPath','./'+test]:runner==='vitest'?['/opt/mergeproof/node_modules/vitest/vitest.mjs','run','--globals','--maxWorkers=1','--no-file-parallelism','./'+test]:['--test','--','./'+test]
 const result=require('node:child_process').spawnSync(process.execPath,args,{stdio:'ignore',timeout:40000})
 if(generated){
  let marker

@@ -11,3 +11,9 @@ Use current patched Git and Node versions. Audit in a trusted local clone. Use a
 The [GitHub write path](docs/guide.md#github-review-delivery) requires explicit flags. Preview locally, verify the base repository and approve the destination separately before sending anything. Use trusted code, an isolated checkout and minimal permissions. Never run repository-controlled scripts or pipelines with a write token. Inline annotations expose path and rule metadata. Checks and comments are separate requests with no automatic rollback or retry.
 
 Reports can contain commit IDs, internal paths, schema names and policy details. Store them privately. A review verdict never grants permission to deploy or merge.
+
+## Reviewing the release candidate
+
+Verify the package against the reviewed commit before executing it. Check the [bundled parser inventory](docs/releases/v0.4.0-vendor.json) with `node scripts/check-vendor.mjs`. The package contains offline parser bundles and their license notices, with no npm runtime dependencies. Review the separate [optional runner recipes](docs/runtime.md#runner-selection) before building images. An audit of the CLI package alone cannot cover packages inside Docker. Rebuild the optional JavaScript and Python runners from the RC.1 recipes before testing reviewed code. Reusing a beta image keeps its previous dependencies.
+
+The trusted machine, repository configuration, Git and Docker installations, optional callbacks and approved image are part of the trust boundary. Disable unnecessary integrations and restrict access to local caches, archives and reports. A clean dependency audit only covers the queried packages and known advisories at the time of the check.

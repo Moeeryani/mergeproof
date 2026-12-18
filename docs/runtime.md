@@ -16,9 +16,16 @@ Containers cannot remove every risk. Avoid untrusted code on sensitive hosts. Re
 
 ## Runner selection
 
-Node and Python unittest default to pinned images based on the test extension. Preload the Python image with the digest in scripts/runtime.mjs. Optional Jest, Vitest, PHPUnit and pytest adapters require reviewed local images. The sample Dockerfiles install runner dependencies during build, which requires network access. The PHP image includes Python for the launcher. Pin and review transitive dependencies before distributing any image. No dependencies are installed during the audit.
+Node and Python unittest default to pinned images based on the test extension. Preload the Python image with the digest in scripts/runtime.mjs. Optional Jest, Vitest, PHPUnit and pytest adapters require reviewed local images. The sample Dockerfiles install runner dependencies during build, which requires network access. Build from the matching `integrations/runners` directory as context. The Dockerfiles now require the adjacent lock files. No dependencies are installed during the audit.
+
+- The optional JavaScript recipe uses npm ci with lifecycle scripts disabled. The lock pins Jest 30.5.2 and Vitest 5.1.2, including overrides for glob and minimatch. The launcher requests a single worker and disables file parallelism. Rebuild older images to pick up the dependency fixes. Vitest runs inside the pinned Node 22 image independently of the host Node version.
+- The Python recipe requires exact, hashed wheels for pip, pytest and dependencies on Python 3.12 Linux. To refresh, review releases and licenses, regenerate the full hash list, rebuild and repeat both failing and passing cases.
+- The PHP recipe pins the Debian base digest and installs PHPUnit and Python for the launcher. Debian package selection still depends on repository state at build time. Record the built image ID and package versions. Review the resulting image before use.
+
+A pinned version can still have known defects. Review the lock and image advisories whenever you rebuild. Never let an untrusted project provide a runner image. The examples below build optional local runners. Set the desired image by its full SHA-256 ID.
 
 ```sh
+docker build -f integrations/runners/javascript.Dockerfile -t mp-js integrations/runners
 docker build -f integrations/runners/python.Dockerfile -t mp-pytest integrations/runners
 id=$(docker image inspect --format '{{.Id}}' mp-pytest)
 mergeproof audit feature main --deep --check test_cart.py --runner pytest --image "$id" --repeat 2
