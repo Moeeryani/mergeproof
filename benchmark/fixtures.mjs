@@ -29,6 +29,9 @@ export function repo() {
       { cwd, env, encoding: "utf8", stdio: "pipe" },
     ).trim();
   git("init", "--quiet", "--template=", "-b", "main");
+  // Disposable repositories need no background work. Detached maintenance can
+  // outlive the fixture and accumulate on hosts whose PID 1 never waits.
+  git("config", "--local", "maintenance.auto", "false");
   function commit(message, files) {
     for (const [name, data] of Object.entries(files)) {
       const file = path.join(cwd, name);

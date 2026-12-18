@@ -4,8 +4,10 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const cwd = fileURLToPath(new URL("../", import.meta.url));
+// Avoid competing for the same Docker daemon across test files.
+const concurrency = process.env.MERGEPROOF_DOCKER === "1" ? 1 : 4;
 const run = (...args) =>
-  execFileSync(process.execPath, ["--test", "--test-concurrency=4", ...args], {
+  execFileSync(process.execPath, ["--test", "--test-concurrency=" + concurrency, ...args], {
     cwd,
     stdio: "inherit",
   });

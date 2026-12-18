@@ -64,6 +64,7 @@ def run_api(remove):
     }
     spec = cwd / "openapi.json"
     git("init", "-q", "--template=", "--object-format=sha1", "-b", "main")
+    git("config", "--local", "maintenance.auto", "false")
     spec.write_text(json.dumps(base, indent=2) + "\n")
     git("add", ".")
     git("commit", "-qm", "base")
