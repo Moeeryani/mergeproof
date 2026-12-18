@@ -1,0 +1,15 @@
+# MergeProof Bench · beta.2 protocol
+
+Freeze the detector at the beta.1 implementation before inspecting results. Use only release metadata changes during evaluation. Keep prior projects separate using the earlier merge, public, scale, path, framework and external manifests. For other projects assign the entire repository to holdout if the first byte of SHA-256 of its lowercase owner/name is below 128. Repositories are a convenience sample of public libraries. No tuning on this split. Retain all [pins](pins.json) including those with no eligible observations. Do not count aliases or duplicate merges twice.
+
+## Historical scope
+
+Take up to 80 two-parent commits in Git topological order from each pinned tip. Compare the recorded tree with parent one. Evaluate complete Git conflict hunks in changed regular text files and structural changes to engines, exports, main, type and peerDependencies in modified root package.json files. The unit for each detector is a merge, positive if any expected event is present. Match exact path and opening line or field within the merge. Report identity disagreements separately. Compare export objects with order preserved. Ignore order for other objects. Track scope exclusions and skipped inputs. These are detector replays on selected blobs, with no merge simulation or implication about runtime behavior.
+
+Separately inspect up to 160 first-parent revisions affecting root npm manifest or lock files. A repair requires a previously matched field to disagree and then agree again within five subsequent pair changes. Require both values to exist. Prefer dependency fields before version and name. Select one field per transition and the first matching repair. Keep the first eight equal-to-equal changed pairs per project as controls. The test is equality of mirror fields. A failure does not establish a broken install. Report missing data and unpaired changes. Evaluate detection at the original transition and again on the repaired revision against the same baseline.
+
+## Controls and comparison
+
+Use isolated Git merges of authored fixtures with an independent arithmetic oracle. Separate configured limits from inferred guards. Reserve the boundary and deliberately unsupported cases. For the tool comparison use the two OpenAPI fixtures and oasdiff 1.45.0 pinned in [the comparison plan](../../COMPETITIVE_BENCHMARKS.md). Compare identical target and candidate inputs, under defaults and with an explicit assertion when relevant. Git supplies trees. Never score it as a semantic detector.
+
+Record detector, cohort, intended evidence tier, true and false positives, misses, true negatives, unscored rows, precision, recall and false blocks per independently verified negative. Show 95% Wilson intervals and denominators. Missing denominators are undefined. Incomplete execution is an abstention. A supported positive without a signal remains a miss. Keep grouped cases, project clustering, enrichment, unsupported scope and costs visible. No general product accuracy or popularity estimate follows from this design.
