@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runnerImages } from "../scripts/runner-images.mjs";
 import { repo } from "../benchmark/fixtures.mjs";
 import { verifyTrees } from "../benchmark/bench/verify-trees.mjs";
 import { audit } from "../skills/mergeproof/scripts/audit.mjs";
@@ -80,4 +81,17 @@ test("plain runners require immutable reviewed IDs and respect explicit images",
     process.env[key] = id;
     assert.equal(run().image, id);
   }
+});
+
+test("only Jest and Vitest may share a release image", () => {
+  const id = (n) => "sha256:" + String(n).repeat(64);
+  const env = {
+    MP_NODE: id(1), MP_UNITTEST: id(2), MP_JEST: id(3),
+    MP_VITEST: id(3), MP_PYTEST: id(4), MP_PHPUNIT: id(5),
+  };
+  assert.equal([...runnerImages(env)].length, 5);
+  assert.equal([...runnerImages({ ...env, MP_VITEST: id(6) })].length, 6);
+  assert.throws(() => runnerImages({ ...env, MP_UNITTEST: id(4) }), /distinct/);
+  assert.throws(() => runnerImages({ ...env, MP_NODE: id(3) }), /distinct/);
+  assert.throws(() => runnerImages({ ...env, MP_UNITTEST: "" }), /MP_UNITTEST/);
 });

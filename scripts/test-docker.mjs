@@ -1,5 +1,6 @@
 // Run just the container portion of the local release matrix. Never pull.
 import { execFileSync, spawnSync } from "node:child_process";
+import { runnerImages } from "./runner-images.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -25,15 +26,7 @@ function checkEngine() {
     throw Error("Expected a local Unix Docker socket");
   const server = docker("info", "--format", "{{.ServerVersion}}");
   console.log("Docker", server, "Node", process.version);
-  const images = new Set();
-  for (const key of ["MP_NODE", "MP_UNITTEST", "MP_JEST", "MP_VITEST", "MP_PYTEST", "MP_PHPUNIT"]) {
-    if (!/^sha256:[a-f0-9]{64}$/.test(env[key] ?? ""))
-      throw Error("Set " + key + " to a reviewed local image ID");
-    images.add(env[key]);
-  }
-  if (env.MP_UNITTEST === env.MP_PYTEST)
-    throw Error("Plain unittest and pytest must use distinct images");
-  for (const image of images) {
+  for (const image of runnerImages(env)) {
     const id = docker("image", "inspect", "--format", "{{.Id}}", image);
     if (id !== image)
       throw Error("Missing local Docker image " + image);
