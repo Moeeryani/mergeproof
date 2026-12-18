@@ -1,5 +1,9 @@
 # Benchmark plan
 
+[Beta.2 results and limitations](docs/verification/v0.4.0-beta.2.md) · [Reproduction and offline dashboard](benchmark/mergeproof-bench/README.md)
+
+The local replay covers 18,589 historical merges from 403 projects. It also tests 256 repaired manifest discrepancies, 6,000 constructed catalog merges and 80 boundary cases. The advisory precision target was missed for inferred limits. Structural repairs and hypothetical controls do not establish production accuracy.
+
 [Stable REVIEW baseline and independent npm checks](benchmark/review/README.md)
 
 Separate [controlled cases](benchmark/README.md), [history](benchmark/bench/README.md), [reconstructed merges](benchmark/registry/README.md) and [framework studies](benchmark/frameworks/README.md). Tree agreement verifies reconstruction only.

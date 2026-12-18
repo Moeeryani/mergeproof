@@ -1,5 +1,21 @@
 # Competitive benchmarks
 
+## Beta.2 local comparisons
+
+[Reproduce the runs](benchmark/mergeproof-bench/README.md) · [Raw observations](benchmark/mergeproof-bench/compare.json) · [Linux environment and limitations](docs/verification/v0.4.0-beta.2.md)
+
+| Workflow | Matched expectations | Median ms | p95 ms | Maximum RSS KiB |
+| --- | ---: | ---: | ---: | ---: |
+| MergeProof scan, OpenAPI pair | 12/12 | 333.13 | 400.35 | 46,744 |
+| oasdiff 1.45.0, same specifications | 12/12 | 12.96 | 19.79 | 20,944 |
+| Git diff --check, marker paths | 31/33 | 2.13 | 3.02 | 11,648 |
+
+For each of two one-file changes, use three pairs of fresh processes. MergeProof reuses a private cache within each pair. The oasdiff command compares two extracted specifications directly. Both tools identified the removed POST /pay and stayed silent on the control for that operation. The phase labels describe run order. OS caches were uncontrolled. Timings include process startup, exclude installation and use nearest-rank percentiles.
+
+Separately, check only Git’s leftover-marker diagnostic on 17 positive paths and 16 repairs. Two paths with eight-character markers in actions/cache went unreported. Git examines added lines and MergeProof inspects the resulting file. The repeated fixtures and different workloads cannot establish a tool ranking.
+
+## Charge and limit
+
 Start with a narrow question. Does a clean Git merge preserve charge ≤ limit? Reproduce from the feature checkout with Node 24 and Git 2.56. This creates disposable repositories, uses the same commits for both tools and checks the actual merge independently of the report.
 
 ```sh

@@ -101,3 +101,7 @@ unshare -Urn node scripts/check-offline.mjs "$CLI" "$SARIF_SCHEMA"
 ```
 
 Expect PASS, REVIEW, BLOCK, INCOMPLETE and CONFLICT with consistent JSON, HTML, SARIF and local GitHub preview data. Repeat the [impact browser checks](scripts/check-impact-browser.cjs) with a fresh report to exercise filtering, navigation, severity selection and reset offline. See [beta.1 evidence](docs/verification/v0.4.0-beta.1.md).
+
+## Beta.2
+
+Run `npm run benchmark:verify` and `node --test tests/measurement.test.mjs` from the repository root. For an offline browser check, make Playwright available to Node and run `node scripts/check-bench-browser.cjs`. Set `MP_CHROMIUM` to a system Chromium executable if needed. Follow the [replay instructions](benchmark/mergeproof-bench/README.md) to reproduce the Git, SQLite, mutation and tool comparisons. Keep raw input blobs out of the repository.

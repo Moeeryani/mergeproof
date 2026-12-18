@@ -1,10 +1,12 @@
-# MergeProof agent handover · 16 December 2026
+# MergeProof agent handover · 18 December 2026
 
 **[RC.1 GitHub prerelease](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) published at 678f4c0 and verified on [npm rc](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.3.1-rc.1).** The owner approved deferring native Windows and macOS validation for this candidate only. Complete those checks before stable. Keep main and npm latest unchanged until explicit stable approval.
 
 ## Current development
 
-**Feature branch update** · [Beta.1 verification](docs/verification/v0.4.0-beta.1.md) covers 774a11f and the editor compatibility fix at d9a27ca. Try `node skills/mergeproof/scripts/cli.mjs setup --brief`. Follow the [offline export instructions](TESTING.md#beta1) and [integration notes](integrations/DISTRIBUTION.md). GitHub writes were mocked locally. No listings, hosted jobs or live PR writes were performed. The next milestone is [beta.2, independent measurement](docs/releases/v0.4.0.md#beta2--independent-measurement). Separate synthetic controls from independently labeled examples and keep any dashboard local pending approval. Keep the publication gates below.
+**Feature branch update** · [Beta.2 verification](docs/verification/v0.4.0-beta.2.md) covers d1d3b75. Run `npm run benchmark:verify` and follow the [reproduction guide](benchmark/mergeproof-bench/README.md). The dashboard remains local. Preserve the four false warnings, four unsupported misses and two unresolved self-scan rules in the record. Use fresh holdouts for detector changes. [Beta.3, external validation](docs/releases/v0.4.0.md#beta3--external-validation) is next. External outreach and publication require owner approval. Keep the publication gates below.
+
+[Beta.1 verification](docs/verification/v0.4.0-beta.1.md) covers 774a11f and the editor compatibility fix at d9a27ca. Try `node skills/mergeproof/scripts/cli.mjs setup --brief`. Follow the [offline export instructions](TESTING.md#beta1) and [integration notes](integrations/DISTRIBUTION.md). GitHub writes were mocked locally. No listings, hosted jobs or live PR writes were performed.
 
 [Alpha.6 verification](docs/verification/v0.4.0-alpha.6.md) covers implementation 0500ebe. Use `npm run benchmark:performance` and follow the [incremental scan guide](docs/guide.md#incremental-scans-and-resource-limits). Retain the resource and coverage caveats, including omissions on the largest fixture. Keep testing local and keep all external posting, releases and Marketplace distribution opt-in. Nothing has been published from this branch.
 

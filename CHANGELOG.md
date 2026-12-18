@@ -1,3 +1,7 @@
+# v0.4.0-beta.2 · Unpublished development
+
+Add [MergeProof Bench](benchmark/mergeproof-bench/README.md), an offline dashboard, reproducible Git history and repair checks, controlled catalog merges and boundary tests. The [verification report](docs/verification/v0.4.0-beta.2.md) documents four false warnings and four missed dynamic violations. Detector behavior is unchanged from beta.1.
+
 # v0.4.0-beta.1 · Unpublished development
 
 Add [guided setup and compact evidence](docs/guide.md#guided-review-and-reports), filterable signal groups, versioned JSON counts and indexed SARIF rules. Preview GitHub comments and Checks offline. [Sending](docs/guide.md#github-review-delivery) requires explicit flags and a verified same-repository PR. Add VS Code diagnostics, structured MCP evidence and local CI checks. See [verification and limits](docs/verification/v0.4.0-beta.1.md).
