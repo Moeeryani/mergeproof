@@ -192,7 +192,7 @@ On a fresh [checkout fixture](integrations/fixture.mjs), run the [guide examples
 
 ### Docker verification
 
-Run one Node version at a time on a healthy local Linux Docker engine. Use a host that reaps exited child processes. If Docker stops responding, stop the matrix and restore the managed service before retrying. The [test driver](scripts/test-docker.mjs) needs the two pinned default images and all three reviewed optional images from [runner selection](docs/runtime.md#runner-selection). No images are downloaded by the driver.
+Run one Node version at a time per local Linux Docker engine. Use a host that reaps exited child processes. If Docker stops responding, stop the matrix on that engine. Restore the service or use a [fresh local guest](docs/verification/v0.4.0-rc.2-docker.md#fresh-linux-environment) with its own daemon and storage. Recheck the images and rerun the entire affected Node version. The [test driver](scripts/test-docker.mjs) needs the two pinned default images and all three reviewed optional images from [runner selection](docs/runtime.md#runner-selection). No images are downloaded by the driver.
 
 After reviewing the image IDs and confirming the local socket, use the following commands with the corresponding Node version on PATH. Replace the socket path for rootless installations if necessary.
 
