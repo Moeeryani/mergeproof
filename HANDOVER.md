@@ -4,9 +4,9 @@
 
 ## Current development
 
-**Feature branch update** · [RC.2 readiness report](docs/verification/v0.4.0-rc.2.md) covers a01b8ab. Hold publication. The [feature and API freeze](docs/releases/v0.4.0-freeze.md) remains in effect. Run the [candidate comparison](TESTING.md#rc2) again whenever the target or source advances. Both installed checks matched Git against 7b43f7c but returned INCOMPLETE.
+**Feature branch update** · [RC.2 readiness report](docs/verification/v0.4.0-rc.2.md) now covers 879fef9. The previous a01b8ab archive predates the demo fix. Hold publication. The [feature and API freeze](docs/releases/v0.4.0-freeze.md) remains in effect. Run the [candidate comparison](TESTING.md#rc2) again whenever the target or source advances. Both installed checks matched Git against 7b43f7c but returned INCOMPLETE.
 
-Use a healthy Linux Docker environment for the outstanding 13 runtime cases per Node version. The previous environment exhausted process capacity and lost its managed daemon. Preload the [new default digests](docs/runtime.md) and review fresh optional builds and advisories. Avoid running the entire matrix concurrently. Complete native installs, external developer validation, independent labels and release review before any launch. Keep work local. No outreach, hosted workflows or publishing.
+Use a healthy Linux Docker environment and the [serial Docker check](TESTING.md#docker-verification) for the outstanding 13 runtime cases per Node version. The supplemental namespace checks do not exercise Docker. The previous environment exhausted process capacity and lost its managed daemon. Preload the [new default digests](docs/runtime.md) and review fresh optional builds and advisories. Avoid running the entire matrix concurrently. Complete native installs, external developer validation, independent labels and release review before any launch. Keep work local. No outreach, hosted workflows or publishing.
 
 [RC.1 local verification](docs/verification/v0.4.0-rc.1.md) covers the previous package at 6638287. Its image IDs predate the RC.2 updates.
 

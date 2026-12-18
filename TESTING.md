@@ -189,3 +189,24 @@ node "$OUT/skill/skills/mergeproof/scripts/cli.mjs" demo --evidence --counterexa
 ```
 
 On a fresh [checkout fixture](integrations/fixture.mjs), run the [guide examples](docs/guide.md#guided-review-and-reports) with private output paths. For the [generated contracts](docs/extensions.md), use the fixture’s local main branch as the target. Expect a block while generating the files. Verify both tests fail on a committed merge with price 106 and limit 102, then pass after committing a restoration of the limit to 108. Do this only inside the disposable repository.
+
+### Docker verification
+
+Run one Node version at a time on a healthy local Linux Docker engine. Use a host that reaps exited child processes. If Docker stops responding, stop the matrix and restore the managed service before retrying. The [test driver](scripts/test-docker.mjs) needs the two pinned default images and all three reviewed optional images from [runner selection](docs/runtime.md#runner-selection). No images are downloaded by the driver.
+
+After reviewing the image IDs and confirming the local socket, use the following commands with the corresponding Node version on PATH. Replace the socket path for rootless installations if necessary.
+
+```sh
+export DOCKER_HOST=unix:///var/run/docker.sock
+unset DOCKER_CONTEXT DOCKER_TLS DOCKER_TLS_VERIFY DOCKER_CERT_PATH
+docker info --format '{{.ServerVersion}}'
+export MP_JEST="$(docker image inspect --format '{{.Id}}' mp-js)"
+export MP_VITEST="$MP_JEST"
+export MP_PYTEST="$(docker image inspect --format '{{.Id}}' mp-pytest)"
+export MP_PHPUNIT="$(docker image inspect --format '{{.Id}}' mp-phpunit)"
+node scripts/test-docker.mjs
+```
+
+Require exit 0 and 13 passes on **each** of Node 20, 22, 24 and 26. These cover one discovery probe, one Python environment comparison, six repair cases and five runner cases. The driver uses one test file at a time and checks image availability first. It rejects remote sockets, context overrides and missing image IDs. A skipped or partial matrix cannot satisfy this gate. The broader `node scripts/test-local.mjs` also uses serial test files when MERGEPROOF_DOCKER=1.
+
+The synthetic repositories created by the test fixture, CLI demo and OpenAPI comparison disable automatic Git maintenance locally. This keeps Git from detaching unnecessary maintenance processes during rapid commits. It does not change global Git settings, repair a failed daemon or remove existing orphaned processes.

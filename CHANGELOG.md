@@ -1,5 +1,7 @@
 # v0.4.0-rc.2 · Unpublished candidate
 
+Disable automatic Git maintenance in disposable fixtures and the CLI demo to prevent detached jobs from accumulating. The [local Docker check](TESTING.md#docker-verification) verifies the engine and local images before running the 13 cases serially.
+
 Refresh the pinned Node and Python runtime images. The optional Alpine and Debian runner builds now update installed OS packages before installing test tools. [Preload the new digests and rebuild optional images](docs/runtime.md#runner-selection) before using runtime checks. Review outstanding advisories first. Static checks and the frozen API are unchanged.
 
 Compare the installed deep audit and scan with Git in a disposable clone using the [candidate check](TESTING.md#rc2). See the [readiness decision, exact artifact hashes and remaining blockers](docs/verification/v0.4.0-rc.2.md).
