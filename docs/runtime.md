@@ -10,7 +10,7 @@ npm run demo:discover -- --docker
 mergeproof audit feature main --deep --check tests/cart.test.cjs --json
 ```
 
-Use a local Linux Docker engine. The CLI requires the pinned image locally. It sends tracked regular files over stdin to fresh non-root containers. Each has networking disabled, a read-only root, a temporary 48 MB working directory, no host mounts, no added credentials, no Linux capabilities, one CPU, 256 MB RAM and 64 processes. Each child process gets 40 seconds with a 60 second container deadline. Output is suppressed. Recorded statuses are available in `runtime.states`.
+Use a local Linux Docker engine. The CLI requires the pinned image locally. It sends tracked regular files over stdin to fresh non-root containers. Each has networking disabled, a read-only root, a temporary 48 MiB working directory, no host mounts, no added credentials and no Linux capabilities. MergeProof requests one CPU, 256 MiB RAM and 64 processes. A rootless engine without cgroup delegation may accept these flags while leaving the host limits in effect. Check `docker info` and the effective limits before relying on them. Leave execution off if required limits cannot be enforced. Each child process gets 40 seconds with a 60 second container deadline. Output is suppressed. Recorded statuses are available in `runtime.states`.
 
 A test passing on the target and failing on the candidate blocks the recommendation. If both parents passed, investigate a combination failure. Reproduce independently to rule out flaky tests, missing dependencies or resource limits. A failed target weakens the baseline. Runner errors, changed tests and unsupported snapshots produce gaps. Symlinks, submodules and snapshots with over 3,000 entries are unsupported. Shared inspection limits still apply.
 
@@ -39,7 +39,7 @@ id=$(docker image inspect --format '{{.Id}}' mp-pytest)
 mergeproof audit feature main --deep --check test_cart.py --runner pytest --image "$id" --repeat 2
 ```
 
-Repeat accepts 1–3 attempts per snapshot. Different statuses mark the evidence unstable. A consistent failing exit can reflect setup errors. Inspect the test independently. Image IDs and digests identify content and do not establish trust. To enable optional repository tests set MERGEPROOF_DOCKER=1 and MP_JEST, MP_VITEST, MP_PHPUNIT and MP_PYTEST to the corresponding local image IDs.
+Repeat accepts 1–3 attempts per snapshot. Different statuses mark the evidence unstable. A consistent failing exit can reflect setup errors. Inspect the test independently. Image IDs and digests identify content and do not establish trust. For the full repository Docker suite, set MERGEPROOF_DOCKER=1 and supply all six local image variables. Set MP_NODE and MP_UNITTEST to the plain image IDs, MP_JEST and MP_VITEST to the JavaScript image ID, MP_PHPUNIT to the PHPUnit image ID and MP_PYTEST to the pytest image ID.
 
 ## Repair verification
 

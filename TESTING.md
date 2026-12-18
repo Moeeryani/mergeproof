@@ -20,7 +20,7 @@ On Windows and macOS follow the [local native procedure](#beta3). The installati
 
 ## Alpha.1
 
-Run `node --test tests/evidence.test.mjs` for the verdict table, CLI migration, coverage, policy, fingerprints, SARIF and environment comparison. The additional Docker comparison requires MERGEPROOF_DOCKER=1, the pinned Python image and MP_PYTEST pointing to the reviewed pytest image. The test runs unittest in both images and intentionally requires pytest only on the combined revision. Use the [runtime isolation instructions](docs/runtime.md). See [replay instructions](benchmark/review/alpha1/README.md) for the separate historical comparison.
+Run `node --test tests/evidence.test.mjs` for the verdict table, CLI migration, coverage, policy, fingerprints, SARIF and environment comparison. The additional Docker comparison requires MERGEPROOF_DOCKER=1, MP_UNITTEST pointing to the plain Python image and MP_PYTEST pointing to the separate pytest image. The test runs unittest in both images and intentionally requires pytest only on the combined revision. Use the [runtime isolation instructions](docs/runtime.md). See [replay instructions](benchmark/review/alpha1/README.md) for the separate historical comparison.
 
 ## Alpha.2
 
@@ -64,7 +64,7 @@ npm run demo:repair -- --all
 
 The benchmark applies each eligible patch to a real merge in a disposable repository and compares the resulting Git tree with the private simulation. Expect 48 repaired cases across six domains and 12 safe cases without a proposal. The tests also check independent generated Node assertions, rejection of a second broken rule, mixed attempts, missing evidence, adapter disagreement, strict model response validation and opt-in boundaries.
 
-For [application verification](tests/repair-runtime.test.mjs), review the test fixtures, local Unix Docker socket, pinned images and [runtime instructions](docs/runtime.md#repair-verification). Set MERGEPROOF_DOCKER=1 and the four runner image IDs as described above. Use a local socket without a DOCKER_CONTEXT override. Run `node --test tests/repair-runtime.test.mjs` or the complete `node --test` suite. The six new cases each launch ten containers. The same generated assertion calls a tracked adapter twice on each of five snapshots. Only the unmodified merge should fail. Check the actual attempt histories. Treat skipped tests as unverified.
+For [application verification](tests/repair-runtime.test.mjs), review the test fixtures, local Unix Docker socket, pinned images and [runtime instructions](docs/runtime.md#repair-verification). Set MERGEPROOF_DOCKER=1 and the six image variables from [Docker verification](#docker-verification). Use a local socket without a DOCKER_CONTEXT override. Run `node --test tests/repair-runtime.test.mjs` or the complete `node --test` suite. The six new cases each launch ten containers. The same generated assertion calls a tracked adapter twice on each of five snapshots. Only the unmodified merge should fail. Check the actual attempt histories. Treat skipped tests as unverified.
 
 Repeat on Node 20 and 24 with the optional property adapters enabled. Run all earlier local controls, installation checks and upgrades, including a repair preview from the installed CLI and package API. See [alpha.5 verification](docs/verification/v0.4.0-alpha.5.md).
 

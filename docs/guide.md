@@ -154,7 +154,7 @@ To exercise application behavior, supply a reviewed synchronous `--adapter FILE`
 | pytest, unittest | `test_mergeproof.py` | A `.py` file defines `accepts` |
 | PHPUnit | `MergeProofTest.php` | A `.php` file returns a callable |
 
-For example, a tracked `cart.cjs` could expose `exports.accepts = charge => charge <= require('./provider.json').limit`. Review the test, adapter, other project code, tracked data, local Docker socket and image before enabling execution.
+For example, a tracked `cart.cjs` could expose `exports.accepts = charge => charge <= require('./provider.json').limit`. Review the test, adapter, other project code, tracked data, local Docker socket and image before enabling execution. Set `MP_NODE` to the reviewed plain Node image ID for the following example, or pass an explicit `--image`.
 
 ```sh
 node skills/mergeproof/scripts/cli.mjs repair feature main --rule checkout \
