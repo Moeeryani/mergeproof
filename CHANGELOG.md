@@ -1,3 +1,7 @@
+# v0.4.0-beta.3 · Unpublished development
+
+Explore [five offline demos](examples/playground/index.html) in English or Arabic. Reproduce the results with Git and check the migration with SQLite. Add [English](docs/handbook.md) and [Arabic](docs/handbook.ar.md) handbooks, a tested trusted plugin example, a [local installation and upgrade checker](TESTING.md#beta3) and a voluntary [feedback protocol](docs/beta.md). See [verification and remaining gates](docs/verification/v0.4.0-beta.3.md).
+
 # v0.4.0-beta.2 · Unpublished development
 
 Add [MergeProof Bench](benchmark/mergeproof-bench/README.md), an offline dashboard, reproducible Git history and repair checks, controlled catalog merges and boundary tests. The [verification report](docs/verification/v0.4.0-beta.2.md) documents four false warnings and four missed dynamic violations. Detector behavior is unchanged from beta.1.

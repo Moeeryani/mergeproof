@@ -16,7 +16,7 @@ python3 scripts/check-verifier.py "$archive"
 bash scripts/check-install.sh "./$archive"
 ```
 
-On Windows and macOS follow the [native workflow](.github/workflows/verify.yml). The installation script exercises the editor adapter against an actual global installation. Also test the extension in VS Code with the global npm bin directory on the extension host PATH. Restart VS Code from a shell that can run `mergeproof --version` after changing PATH. Run [the extension smoke test](integrations/vscode/smoke.cjs) with the [synthetic project](integrations/fixture.mjs) as the trusted workspace. The adapter check alone cannot verify editor activation.
+On Windows and macOS follow the [local native procedure](#beta3). The installation script exercises the editor adapter against an actual global installation. Also test the extension in VS Code with the global npm bin directory on the extension host PATH. Restart VS Code from a shell that can run `mergeproof --version` after changing PATH. Run [the extension smoke test](integrations/vscode/smoke.cjs) with the [synthetic project](integrations/fixture.mjs) as the trusted workspace. The adapter check alone cannot verify editor activation.
 
 ## Alpha.1
 
@@ -105,3 +105,32 @@ Expect PASS, REVIEW, BLOCK, INCOMPLETE and CONFLICT with consistent JSON, HTML, 
 ## Beta.2
 
 Run `npm run benchmark:verify` and `node --test tests/measurement.test.mjs` from the repository root. For an offline browser check, make Playwright available to Node and run `node scripts/check-bench-browser.cjs`. Set `MP_CHROMIUM` to a system Chromium executable if needed. Follow the [replay instructions](benchmark/mergeproof-bench/README.md) to reproduce the Git, SQLite, mutation and tool comparisons. Keep raw input blobs out of the repository.
+
+## Beta.3
+
+### Local native procedure
+
+Run locally on Windows, macOS and Linux with a full checkout of the tested commit. Use a clean working tree with LF files, Node 20 or newer, npm, Git 2.38+ and Python 3.10+ with SQLite. On Windows use a machine that supports Git symlinks for the full suite. Record the real OS, architecture, tool versions and any skipped tests. Container results on Linux cannot establish native behavior on another OS.
+
+Use the same reviewed candidate and previous archives on each machine. Compare their SHA-256 digests with the verification reports **before running them**. On the build machine, use `npm pack` in a clean checkout with umask 022 and verify the file list, contents and permissions with `python3 scripts/verify-package.py candidate.tgz HEAD --release`. Replace both filenames below with the actual local paths.
+
+```sh
+npm run check:native -- "candidate.tgz" "previous.tgz"
+node --test tests/handbook.test.mjs tests/playground.test.mjs
+npm run playground:verify
+npm run benchmark:verify
+```
+
+The [native checker](scripts/check-native.mjs) invokes npm offline with scripts disabled, using private temporary prefixes with spaces in their names. It exercises the CLI launcher, global and clean local installation, local upgrade, packaged guides, standalone HTML, demo, editor adapter, MCP and public API. It runs trusted code from the supplied archives. It removes the prefixes on completion and prints a local JSON summary. Omitting the previous archive skips the upgrade. Keep that result separate from a full upgrade test.
+
+For local suites excluding the composite Action, run this command from a shell with Node on PATH. The explicit integration pattern selects MCP, editor and pre-push checks. See the earlier sections for property and isolated Docker options. Verify the test count against the checkout. The optional model tests use a local HTTP stub. In an isolated network namespace keep the loopback interface up. No remote model credentials are required.
+
+```sh
+node scripts/test-local.mjs
+```
+
+### Offline playground
+
+Open [index.html](examples/playground/index.html) locally. For the optional headless test, make Playwright available to Node and run `node scripts/check-playground-browser.cjs`. Set `MP_CHROMIUM` if using system Chromium. The test loads the document into an offline page, checks all choices in both languages and fails on unexpected requests, script errors or page overflow at mobile and desktop widths.
+
+Edit [the generator](benchmark/playground.mjs), [template](examples/playground/template.html) or [browser code](examples/playground/app.js). Rebuild with `npm run playground:build` only after examining changed outcomes. The generated report includes a script digest and committed observations. See the [private feedback card](docs/beta.md) for voluntary sessions. Never count synthetic checks as developer feedback.

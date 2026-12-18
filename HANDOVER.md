@@ -4,7 +4,9 @@
 
 ## Current development
 
-**Feature branch update** · [Beta.2 verification](docs/verification/v0.4.0-beta.2.md) covers d1d3b75. Run `npm run benchmark:verify` and follow the [reproduction guide](benchmark/mergeproof-bench/README.md). The dashboard remains local. Preserve the four false warnings, four unsupported misses and two unresolved self-scan rules in the record. Use fresh holdouts for detector changes. [Beta.3, external validation](docs/releases/v0.4.0.md#beta3--external-validation) is next. External outreach and publication require owner approval. Keep the publication gates below.
+**Feature branch update** · [Beta.3 local validation](docs/verification/v0.4.0-beta.3.md) covers 0801f45 and b9616c1. Use the [portable check](TESTING.md#beta3) with reviewed archives and the [voluntary session guide](docs/beta.md). Native Windows and macOS and actual developer sessions remain open before the freeze. No participants have been contacted. Obtain owner approval before outreach or publishing. Keep tests local.
+
+[Beta.2 verification](docs/verification/v0.4.0-beta.2.md) covers d1d3b75. Run `npm run benchmark:verify` and follow the [reproduction guide](benchmark/mergeproof-bench/README.md). The dashboard remains local. Preserve the four false warnings, four unsupported misses and two unresolved self-scan rules in the record. Use fresh holdouts for detector changes. [Beta.3, external validation](docs/releases/v0.4.0.md#beta3--external-validation) remains in progress. External outreach and publication require owner approval. Keep the publication gates below.
 
 [Beta.1 verification](docs/verification/v0.4.0-beta.1.md) covers 774a11f and the editor compatibility fix at d9a27ca. Try `node skills/mergeproof/scripts/cli.mjs setup --brief`. Follow the [offline export instructions](TESTING.md#beta1) and [integration notes](integrations/DISTRIBUTION.md). GitHub writes were mocked locally. No listings, hosted jobs or live PR writes were performed.
 
