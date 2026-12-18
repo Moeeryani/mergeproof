@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-I5mT2ip1kNSc1+eF2fALRt/SKt4AbtRmRObKeoSuOhw='; base-uri 'none'; form-action 'none'">
+<title>MergeProof · Merge playground</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f38;--muted:#44616b;--line:#cfdfdc;--green:#006756;--mint:#d1f7e8;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;color:var(--ink);background:#f4f7f5;font:16px/1.55 system-ui,sans-serif}
+header{background:var(--ink);color:white}
+.bar,main{max-width:1150px;margin:auto;padding:0 24px}
+.bar,.brand,nav,.choices,.row,.meta,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar,.row,footer{justify-content:space-between}
+.bar{min-height:66px}.brand{font-weight:750;font-size:20px;letter-spacing:-.5px}
+small,.meta,p{color:var(--muted)}.meta{font-size:14px}
+button,select{font:inherit;font-weight:600;color:var(--ink);background:white;cursor:pointer;border:1px solid #aec4c2;border-radius:9px;padding:10px 15px;max-width:100%}
+button:hover,select:hover{background:#e3f5ee}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #da9100;outline-offset:3px}
+#language{background:transparent;color:white;padding:6px 13px;border-color:#75a29f}
+#language:hover{background:#284750}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.045em;line-height:1.16;margin:6px 0 10px}
+h2{font-size:23px;letter-spacing:-.025em}
+h3{font-size:16px;margin-bottom:10px}
+.intro{padding:36px 0 24px}.eyebrow{font:bold 13px/1.6 var(--mono);color:var(--green);letter-spacing:.07em;text-transform:uppercase}
+nav{gap:6px;border-bottom:1px solid var(--line);padding-bottom:16px}
+nav button{flex:1 1 auto;border-color:transparent;background:transparent;padding:10px}
+nav button[aria-pressed=true]{background:var(--ink);color:white}
+nav span{font:13px var(--mono);margin-inline-end:8px;opacity:.85}
+section,details{border-radius:16px;background:white;border:1px solid var(--line);margin-top:18px;padding:24px}
+#choices{margin-top:15px}.choices button[aria-pressed=true]{color:var(--green);background:var(--mint);border-color:var(--green);box-shadow:inset 0 0 0 1px}
+#goal{margin-top:4px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.grid>*{min-width:0}
+#snapshots{display:grid;gap:8px;margin-top:16px}
+.snapshot{padding:12px 14px;background:#f4f7f6;border-inline-start:3px solid #89a7a7;border-radius:5px;min-width:0}
+.snapshot:last-child{background:#e7f6f0;border-color:var(--green)}
+.snapshot:last-child.fail{background:#fff0ec;border-color:#b84332}
+code,.mono{font:14px/1.6 var(--mono);overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+code{display:block}.snapshot code{margin-top:4px}.snapshot b{font-size:14px}
+.good{color:var(--green)}.bad{color:#9d3326}
+#result{background:#102f38;color:#fff;display:flex;flex-direction:column}
+#result small,#result p,#result .eyebrow{color:#bcd7d8}
+#verdict{font:bold 32px/1.15 var(--mono);color:#89f4cb;margin:16px 0}
+#verdict[data-value=BLOCK]{color:#ffab99}#verdict[data-value=REVIEW]{color:#ffda85}
+#result h2{margin-bottom:8px;line-height:1.35}
+#signals{margin:18px 0 12px;padding-top:14px;border-top:1px solid #47646b;display:grid;gap:5px}
+#signals code{color:#dbefeb}
+#result .scope{margin-top:auto;padding-top:12px;font-size:14px}
+#orders{margin-top:16px}#orders select{display:block;margin-top:6px;width:100%;font-family:var(--mono);direction:ltr}
+summary{font-weight:700;cursor:pointer}details code{padding:10px 12px;border-radius:6px;background:#f2f6f5;margin:6px 0 12px;text-align:left}
+details p,details .meta{margin-top:14px}
+footer{font-size:14px;color:var(--muted);padding:20px 0 36px}
+[dir=rtl] :is(h1,h2,.eyebrow){letter-spacing:normal;font-family:system-ui,sans-serif;line-height:1.55}
+@media(max-width:780px){.grid{grid-template-columns:1fr;gap:0}.bar,main{padding:0 16px}section,details{padding:18px}nav button{font-size:14px;flex:1 1 42%}.intro{padding:24px 0 18px}.choices button{flex:auto;font-size:15px}.snapshot code{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand" dir="ltr"><svg aria-hidden="true" width="25" height="30" viewBox="0 0 24 30" fill="none" stroke="#77efc7" stroke-width="2.3"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="25" r="3"/><path d="M5 8v14m14-14c0 11-14 3-14 12"/></svg>MergeProof</div><button id="language" lang="ar">العربية</button></div></header>
+<main>
+<div class="intro"><div class="eyebrow" id="kicker"></div><h1 id="title"></h1><p id="intro"></p></div>
+<nav id="demos"></nav>
+<section><h2 id="question"></h2><p id="goal"></p><div class="choices" id="choices"></div>
+<label id="orders" hidden><span id="orderLabel"></span><select id="order"></select></label>
+</section>
+<div class="grid">
+<section><div class="row"><h2 id="states"></h2><strong class="good" id="clean"></strong></div><div id="snapshots"></div></section>
+<section id="result" aria-live="polite" aria-atomic="true"><div class="eyebrow" id="decision"></div><div id="verdict" dir="ltr"></div><h2 id="outcome"></h2><p id="why"></p><div id="signals"></div><p class="scope" id="scope"></p></section>
+</div>
+<details><summary id="more"></summary><p id="instructions"></p><code id="command"></code><span class="meta" id="treeLabel"></span><code id="tree"></code><span class="meta" id="filesLabel"></span><code id="files"></code><p id="method"></p></details>
+<footer><span id="privacy"></span><span dir="ltr">MergeProof · 0.4.0-beta.3</span></footer>
+<noscript>Enable JavaScript to explore the local examples. فعّل جافاسكربت لاستعراض الأمثلة محلياً.</noscript>
+</main>
+<script type="application/json" id="data">{"checkout":[{"files":["cart.json","gateway.json"],"rule":"checkout","tree":"e8c5da4d20ba8cce3f32922cab061319522bcec9","verdict":"BLOCK","snapshots":[{"values":[100,108],"ok":true},{"values":[106,108],"ok":true},{"values":[100,102],"ok":true},{"values":[106,102],"ok":false}],"coverage":true,"signals":[{"rule":"checkout","evidence":"E3","attribution":"merge-induced"}]},{"files":["cart.json","gateway.json"],"rule":"checkout","tree":"594ecd69c9295911bf7cf94c9b1aef477ade893d","verdict":"PASS","snapshots":[{"values":[100,108],"ok":true},{"values":[106,108],"ok":true},{"values":[100,106],"ok":true},{"values":[106,106],"ok":true}],"coverage":true,"signals":[]},{"files":["cart.json","gateway.json"],"rule":"checkout","tree":"071cad6230364a55ab839ecbd2bc91a7c40ae8cf","verdict":"PASS","snapshots":[{"values":[100,108],"ok":true},{"values":[106,108],"ok":true},{"values":[100,107],"ok":true},{"values":[106,107],"ok":true}],"coverage":true,"signals":[]}],"customer":[{"files":["profile.json","service.json"],"rule":"customer","tree":"f226441fca7fa1f53cfa86a79090b735be1d64e5","verdict":"BLOCK","snapshots":[{"values":[["id"],["id","email","phone"]],"ok":true},{"values":[["id","email"],["id","email","phone"]],"ok":true},{"values":[["id"],["id","phone"]],"ok":true},{"values":[["id","email"],["id","phone"]],"ok":false}],"coverage":true,"signals":[{"rule":"customer","evidence":"E3","attribution":"merge-induced"}]},{"files":["profile.json","service.json"],"rule":"customer","tree":"c0117aabb353ec8c754e0ce4611ff6e5b63598d0","verdict":"PASS","snapshots":[{"values":[["id"],["id","email","phone"]],"ok":true},{"values":[["id","email"],["id","email","phone"]],"ok":true},{"values":[["id"],["id","email"]],"ok":true},{"values":[["id","email"],["id","email"]],"ok":true}],"coverage":true,"signals":[]},{"files":["profile.json","service.json"],"rule":"customer","tree":"d8457420bd31dd0bae5e95b2f4943548f528b1f2","verdict":"PASS","snapshots":[{"values":[["id"],["id","email","phone"]],"ok":true},{"values":[["id","email"],["id","email","phone"]],"ok":true},{"values":[["id"],["id","email","phone","name"]],"ok":true},{"values":[["id","email"],["id","email","phone","name"]],"ok":true}],"coverage":true,"signals":[]}],"withdrawal":[{"files":["atm.json","bank.json"],"rule":"withdrawal","tree":"0668a56dfbae9eaaa87cb439e27291ced74a3437","verdict":"BLOCK","snapshots":[{"values":[{"min":10,"max":500},{"min":10,"max":1000}],"ok":true},{"values":[{"min":10,"max":800},{"min":10,"max":1000}],"ok":true},{"values":[{"min":10,"max":500},{"min":10,"max":600}],"ok":true},{"values":[{"min":10,"max":800},{"min":10,"max":600}],"ok":false}],"coverage":true,"signals":[{"rule":"withdrawal","evidence":"E3","attribution":"merge-induced"}]},{"files":["atm.json","bank.json"],"rule":"withdrawal","tree":"2efdf935e2032d38661737f906414650efb50426","verdict":"PASS","snapshots":[{"values":[{"min":10,"max":500},{"min":10,"max":1000}],"ok":true},{"values":[{"min":10,"max":800},{"min":10,"max":1000}],"ok":true},{"values":[{"min":10,"max":500},{"min":10,"max":800}],"ok":true},{"values":[{"min":10,"max":800},{"min":10,"max":800}],"ok":true}],"coverage":true,"signals":[]},{"files":["atm.json","bank.json"],"rule":"withdrawal","tree":"462ac0613fbe9631b5616f223aa78c13ec4256a4","verdict":"PASS","snapshots":[{"values":[{"min":10,"max":500},{"min":10,"max":1000}],"ok":true},{"values":[{"min":10,"max":800},{"min":10,"max":1000}],"ok":true},{"values":[{"min":10,"max":500},{"min":10,"max":900}],"ok":true},{"values":[{"min":10,"max":800},{"min":10,"max":900}],"ok":true}],"coverage":true,"signals":[]}],"migration":[{"files":["backend/users.py","db/002_contact.sql"],"rule":"contract-mismatch","tree":"358c2f5e7ac06f4f481a9823e5581e16898cee90","verdict":"REVIEW","snapshots":[{"values":["SELECT id, name FROM users","—"],"ok":true},{"values":["SELECT id, email FROM users","—"],"ok":true},{"values":["SELECT id, name FROM users","ALTER TABLE users RENAME COLUMN email TO contact;"],"ok":true},{"values":["SELECT id, email FROM users","ALTER TABLE users RENAME COLUMN email TO contact;"],"ok":false}],"coverage":true,"signals":[{"rule":"contract-mismatch","evidence":"E2","attribution":"merge-induced"},{"rule":"contract-drift","evidence":"E2","attribution":"source-specific"}]},{"files":["backend/users.py","db/002_contact.sql"],"rule":"contract-mismatch","tree":"600b4454b8195a1b1ae84e83c18f6e144eeaceb5","verdict":"REVIEW","snapshots":[{"values":["SELECT id, name FROM users","—"],"ok":true},{"values":["SELECT id, email FROM users","—"],"ok":true},{"values":["SELECT id, name FROM users","ALTER TABLE users RENAME COLUMN city TO location;"],"ok":true},{"values":["SELECT id, email FROM users","ALTER TABLE users RENAME COLUMN city TO location;"],"ok":true}],"coverage":true,"signals":[{"rule":"contract-drift","evidence":"E2","attribution":"source-specific"}]},{"files":["backend/users.py","db/002_contact.sql"],"rule":"contract-mismatch","tree":"0f8a3004226165886b241ee6a692338375214d54","verdict":"PASS","snapshots":[{"values":["SELECT id, name FROM users","—"],"ok":true},{"values":["SELECT id, email FROM users","—"],"ok":true},{"values":["SELECT id, name FROM users","ALTER TABLE users ADD COLUMN contact TEXT;"],"ok":true},{"values":["SELECT id, email FROM users","ALTER TABLE users ADD COLUMN contact TEXT;"],"ok":true}],"coverage":true,"signals":[]}],"parallel":[{"files":["order.json","provider.json"],"rule":"order-cap","tree":"94bf2f6353085476a225b6b91388517aa584b82b","verdict":"BLOCK","snapshots":[{"values":[10,1,30],"ok":true},{"values":[12,1,30],"ok":true},{"values":[10,2,30],"ok":true},{"values":[10,1,20],"ok":true},{"values":[12,2,20],"ok":false}],"orders":[{"refs":["price","units"],"tree":"e40eab79f32cf143eef0f819710dd7d4480b21f2","verdict":"PASS","values":[12,2,30],"ok":true},{"refs":["units","price"],"tree":"e40eab79f32cf143eef0f819710dd7d4480b21f2","verdict":"PASS","values":[12,2,30],"ok":true},{"refs":["price","cap"],"tree":"74b98362903241e0ad64f26e0c396b5ecc7efcd3","verdict":"PASS","values":[12,1,20],"ok":true},{"refs":["cap","price"],"tree":"74b98362903241e0ad64f26e0c396b5ecc7efcd3","verdict":"PASS","values":[12,1,20],"ok":true},{"refs":["units","cap"],"tree":"475a9349bdc68e9fcac2102287612e7378a641e9","verdict":"PASS","values":[10,2,20],"ok":true},{"refs":["cap","units"],"tree":"475a9349bdc68e9fcac2102287612e7378a641e9","verdict":"PASS","values":[10,2,20],"ok":true},{"refs":["price","units","cap"],"tree":"94bf2f6353085476a225b6b91388517aa584b82b","verdict":"BLOCK","values":[12,2,20],"ok":false},{"refs":["cap","units","price"],"tree":"94bf2f6353085476a225b6b91388517aa584b82b","verdict":"BLOCK","values":[12,2,20],"ok":false},{"refs":["price","cap","units"],"tree":"94bf2f6353085476a225b6b91388517aa584b82b","verdict":"BLOCK","values":[12,2,20],"ok":false},{"refs":["units","price","cap"],"tree":"94bf2f6353085476a225b6b91388517aa584b82b","verdict":"BLOCK","values":[12,2,20],"ok":false},{"refs":["units","cap","price"],"tree":"94bf2f6353085476a225b6b91388517aa584b82b","verdict":"BLOCK","values":[12,2,20],"ok":false},{"refs":["cap","price","units"],"tree":"94bf2f6353085476a225b6b91388517aa584b82b","verdict":"BLOCK","values":[12,2,20],"ok":false}]},{"files":["order.json","provider.json"],"rule":"order-cap","tree":"6ef859383b690c49181347397d59410d7c4a5572","verdict":"PASS","snapshots":[{"values":[10,1,30],"ok":true},{"values":[12,1,30],"ok":true},{"values":[10,2,30],"ok":true},{"values":[10,1,24],"ok":true},{"values":[12,2,24],"ok":true}],"orders":[{"refs":["price","units"],"tree":"e40eab79f32cf143eef0f819710dd7d4480b21f2","verdict":"PASS","values":[12,2,30],"ok":true},{"refs":["units","price"],"tree":"e40eab79f32cf143eef0f819710dd7d4480b21f2","verdict":"PASS","values":[12,2,30],"ok":true},{"refs":["price","cap"],"tree":"0b90e36bfb476c900a415df567e63716dc6bb906","verdict":"PASS","values":[12,1,24],"ok":true},{"refs":["cap","price"],"tree":"0b90e36bfb476c900a415df567e63716dc6bb906","verdict":"PASS","values":[12,1,24],"ok":true},{"refs":["units","cap"],"tree":"2e74f1721bd0a82e4d30d2e31699ba3c85873417","verdict":"PASS","values":[10,2,24],"ok":true},{"refs":["cap","units"],"tree":"2e74f1721bd0a82e4d30d2e31699ba3c85873417","verdict":"PASS","values":[10,2,24],"ok":true},{"refs":["price","units","cap"],"tree":"6ef859383b690c49181347397d59410d7c4a5572","verdict":"PASS","values":[12,2,24],"ok":true},{"refs":["cap","units","price"],"tree":"6ef859383b690c49181347397d59410d7c4a5572","verdict":"PASS","values":[12,2,24],"ok":true},{"refs":["price","cap","units"],"tree":"6ef859383b690c49181347397d59410d7c4a5572","verdict":"PASS","values":[12,2,24],"ok":true},{"refs":["units","price","cap"],"tree":"6ef859383b690c49181347397d59410d7c4a5572","verdict":"PASS","values":[12,2,24],"ok":true},{"refs":["units","cap","price"],"tree":"6ef859383b690c49181347397d59410d7c4a5572","verdict":"PASS","values":[12,2,24],"ok":true},{"refs":["cap","price","units"],"tree":"6ef859383b690c49181347397d59410d7c4a5572","verdict":"PASS","values":[12,2,24],"ok":true}]},{"files":["order.json","provider.json"],"rule":"order-cap","tree":"74b5645a6b964971bafeed02475003db9cb826a1","verdict":"PASS","snapshots":[{"values":[10,1,30],"ok":true},{"values":[12,1,30],"ok":true},{"values":[10,2,30],"ok":true},{"values":[10,1,28],"ok":true},{"values":[12,2,28],"ok":true}],"orders":[{"refs":["price","units"],"tree":"e40eab79f32cf143eef0f819710dd7d4480b21f2","verdict":"PASS","values":[12,2,30],"ok":true},{"refs":["units","price"],"tree":"e40eab79f32cf143eef0f819710dd7d4480b21f2","verdict":"PASS","values":[12,2,30],"ok":true},{"refs":["price","cap"],"tree":"0380507717cf262a518b05a03c02329b79f0185e","verdict":"PASS","values":[12,1,28],"ok":true},{"refs":["cap","price"],"tree":"0380507717cf262a518b05a03c02329b79f0185e","verdict":"PASS","values":[12,1,28],"ok":true},{"refs":["units","cap"],"tree":"3b3ef4f8e41701c6f017243b04e42b13441fc034","verdict":"PASS","values":[10,2,28],"ok":true},{"refs":["cap","units"],"tree":"3b3ef4f8e41701c6f017243b04e42b13441fc034","verdict":"PASS","values":[10,2,28],"ok":true},{"refs":["price","units","cap"],"tree":"74b5645a6b964971bafeed02475003db9cb826a1","verdict":"PASS","values":[12,2,28],"ok":true},{"refs":["cap","units","price"],"tree":"74b5645a6b964971bafeed02475003db9cb826a1","verdict":"PASS","values":[12,2,28],"ok":true},{"refs":["price","cap","units"],"tree":"74b5645a6b964971bafeed02475003db9cb826a1","verdict":"PASS","values":[12,2,28],"ok":true},{"refs":["units","price","cap"],"tree":"74b5645a6b964971bafeed02475003db9cb826a1","verdict":"PASS","values":[12,2,28],"ok":true},{"refs":["units","cap","price"],"tree":"74b5645a6b964971bafeed02475003db9cb826a1","verdict":"PASS","values":[12,2,28],"ok":true},{"refs":["cap","price","units"],"tree":"74b5645a6b964971bafeed02475003db9cb826a1","verdict":"PASS","values":[12,2,28],"ok":true}]}]}</script>
+<script>"use strict";
+const el = (id) => document.getElementById(id);
+const data = JSON.parse(el("data").textContent);
+const ids = Object.keys(data);
+let ar = location.hash === "#ar",
+  active = "checkout",
+  option = 0,
+  order = 0;
+const t = (english, arabic) => (ar ? arabic : english);
+const copy = {
+  kicker: ["Offline playground", "مختبر الدمج المحلي"],
+  title: ["Will the merge hold?", "هل سيعمل المشروع بعد الدمج؟"],
+  intro: [
+    "Try five clean Git merges. Change one decision and compare the result with an independent check.",
+    "جرّب خمس عمليات دمج بلا تعارض في Git. غيّر قرارًا واحدًا وقارن النتيجة بفحص مستقل.",
+  ],
+  states: ["Independent check", "الفحص المستقل"],
+  clean: ["✓ Clean Git merge", "✓ دمج بلا تعارض"],
+  decision: ["MergeProof verdict", "قرار MergeProof"],
+  more: ["Reproduce this result", "إعادة التجربة"],
+  instructions: [
+    "Run from the source checkout with Node 20+ and Git 2.38+. The migration also uses Python 3 with SQLite. The command checks all three variants in temporary repositories.",
+    "شغّل الأمر من جذر نسخة المشروع باستخدام Node 20 أو أحدث وGit 2.38 أو أحدث. يحتاج مثال الترحيل أيضًا إلى Python 3 مع SQLite. يفحص الأمر الخيارات الثلاثة في مستودعات مؤقتة.",
+  ],
+  treeLabel: ["Selected Git tree", "شجرة Git المختارة"],
+  filesLabel: ["Files compared", "الملفات التي قورنت"],
+  method: [
+    "Each choice loads a recorded run on a synthetic example. The generator compares the predicted tree to a real Git merge and checks the values independently. PASS covers only the automated checks performed.",
+    "يعرض كل خيار نتيجة مسجلة لمثال اصطناعي. يقارن المولّد الشجرة المتوقعة بنتيجة دمج فعلي في Git ويفحص القيم بشكل مستقل. يقتصر PASS على الفحوص الآلية المنفّذة.",
+  ],
+  privacy: [
+    "Recorded locally · No uploads or telemetry",
+    "نتائج محلية · لا رفع للملفات ولا جمع للبيانات",
+  ],
+  orderLabel: [
+    "Choose one of 12 tested merge orders",
+    "اختر ترتيبًا من بين ١٢ ترتيبًا جرى اختبارها",
+  ],
+};
+function stories() {
+  return {
+    checkout: {
+      name: t("Checkout", "الدفع"),
+      question: t("Set the payment limit", "حدّد سقف الدفع"),
+      goal: t(
+        "The cart team raised the charge from $100 to $106. How far can the gateway team lower its $108 limit?",
+        "رفع فريق السلة المبلغ من 100 إلى 106 دولارات. إلى أي حد يمكن لفريق بوابة الدفع خفض السقف البالغ 108 دولارات؟",
+      ),
+      choices: ["$102", "$106", "$107"],
+      values: ([a, b]) => "$" + a + " ≤ $" + b,
+      result: [
+        t("The cart is $4 over the limit", "تتجاوز السلة السقف بأربعة دولارات"),
+        t("Exactly at the limit", "المبلغ يساوي السقف"),
+        t("One dollar to spare", "يتبقى دولار واحد"),
+      ],
+      reason: t(
+        "The target policy allows equality. Each branch works alone. The combined charge must still fit the gateway limit.",
+        "تسمح سياسة الفرع الهدف بالمساواة. ينجح كل فرع منفردًا، ويجب ألّا يتجاوز مبلغ السلة بعد الدمج سقف البوابة.",
+      ),
+    },
+    customer: {
+      name: t("Customer fields", "حقول العميل"),
+      question: t("Choose the API response", "اختر حقول الاستجابة"),
+      goal: t(
+        "The profile screen now requires an email address as well as the customer ID. Which fields should the service return?",
+        "تحتاج شاشة الملف الشخصي الآن إلى البريد الإلكتروني إلى جانب معرّف العميل. ما الحقول التي ينبغي أن تعيدها الخدمة؟",
+      ),
+      choices: [
+        t("ID + phone", "المعرّف والهاتف"),
+        t("ID + email", "المعرّف والبريد"),
+        t("All four fields", "الحقول الأربعة"),
+      ],
+      values: ([a, b]) => a.join(", ") + " ⊆ {" + b.join(", ") + "}",
+      result: [
+        t(
+          "The profile loses its email field",
+          "يغيب حقل البريد عن الملف الشخصي",
+        ),
+        t(
+          "The screen gets exactly what it needs",
+          "تصل الحقول المطلوبة بالضبط",
+        ),
+        t("Every required field is present", "كل الحقول المطلوبة موجودة"),
+      ],
+      reason: t(
+        "The subset rule checks that each requested key exists. It does not inspect returned values or permissions.",
+        "تتحقق القاعدة من وجود كل مفتاح مطلوب. تبقى قيم الحقول والصلاحيات خارج نطاق الفحص.",
+      ),
+    },
+    withdrawal: {
+      name: t("Withdrawal limits", "حدود السحب"),
+      question: t("Choose the bank’s daily maximum", "اختر الحد اليومي للسحب"),
+      goal: t(
+        "ATMs now offer whole-dollar withdrawals from $10 to $800. The bank is lowering its $1,000 cap.",
+        "تتيح أجهزة الصراف الآن سحب مبالغ صحيحة من 10 إلى 800 دولار. يخفّض البنك سقفه البالغ 1000 دولار.",
+      ),
+      choices: ["$600", "$800", "$900"],
+      values: ([a, b]) =>
+        "[" + a.min + ", " + a.max + "] ⊆ [" + b.min + ", " + b.max + "]",
+      result: [
+        t("The first rejected amount is $601", "أول مبلغ مرفوض هو 601 دولار"),
+        t("The two ranges match", "نطاقا المبالغ متطابقان"),
+        t("The bank accepts the full range", "يقبل البنك كل المبالغ المعروضة"),
+      ],
+      reason: t(
+        "Both endpoints count. The independent check tries every whole dollar offered by the ATM against the bank’s range.",
+        "يشمل الفحص طرفي النطاق. تجرّب أداة التحقق كل مبلغ صحيح يعرضه الصراف ضمن حدود البنك.",
+      ),
+    },
+    migration: {
+      name: t("Migration", "ترحيل البيانات"),
+      question: t("Choose a database migration", "اختر تعديل قاعدة البيانات"),
+      goal: t(
+        "The new profile query reads email. Apply the schema change and see whether SQLite can still run it.",
+        "يقرأ الاستعلام الجديد حقل البريد الإلكتروني. طبّق تعديل المخطط وتحقّق من قدرة SQLite على تنفيذ الاستعلام.",
+      ),
+      choices: [
+        t("Rename email", "إعادة تسمية البريد"),
+        t("Rename city", "إعادة تسمية المدينة"),
+        t("Add contact", "إضافة حقل تواصل"),
+      ],
+      values: (v) => v.join("\n"),
+      result: [
+        t("SQLite cannot find email", "لم تعثر SQLite على حقل البريد"),
+        t(
+          "The query works, but city changed",
+          "نجح الاستعلام وتغيّر اسم حقل المدينة",
+        ),
+        t("Both columns remain available", "بقي الحقلان متاحين"),
+      ],
+      reason:
+        option === 0
+          ? t(
+              "The new SELECT still asks for the old column. Static analysis recommends review. A separate in-memory SQLite check confirms the failure.",
+              "يطلب الاستعلام العمود باسمه القديم. يوصي التحليل الساكن بالمراجعة ويؤكد فحص SQLite المستقل فشل الاستعلام.",
+            )
+          : option === 1
+            ? t(
+                "SQLite reads email successfully. The rename still merits review for other consumers of city.",
+                "تقرأ SQLite البريد بنجاح. تستحق إعادة تسمية حقل المدينة مراجعة أثرها على المستهلكين الآخرين.",
+              )
+            : t(
+                "Adding a column keeps existing reads working. Data backfill needs a separate check.",
+                "تحافظ إضافة عمود على الاستعلامات السابقة. يحتاج نقل البيانات القديمة إلى فحص منفصل.",
+              ),
+    },
+    parallel: {
+      name: t("Parallel agents", "الوكلاء المتوازون"),
+      question: t(
+        "Combine three independent edits",
+        "ادمج ثلاثة تعديلات مستقلة",
+      ),
+      goal: t(
+        "One agent raises the price from 10 to 12 cents. Another doubles the quantity. Choose a new cap and a merge order.",
+        "يرفع وكيل السعر من 10 إلى 12 سنتًا ويضاعف آخر الكمية. اختر سقفًا جديدًا وترتيبًا للدمج.",
+      ),
+      choices: ["20¢", "24¢", "28¢"],
+      values: ([a, b, c]) => a + "¢ × " + b + " = " + a * b + "¢ ≤ " + c + "¢",
+      reason: t(
+        "All six two-branch orders pass. With a 20¢ cap, all six three-branch orders fail. Changing the order alone cannot lower the total.",
+        "تنجح الترتيبات الستة لدمج فرعين. عند سقف 20 سنتًا تفشل الترتيبات الستة لدمج الفروع الثلاثة. تغيير الترتيب وحده لا يخفّض الإجمالي.",
+      ),
+    },
+  };
+}
+function element(tag, text) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  return e;
+}
+function set(id, text) {
+  el(id).textContent = text;
+}
+function pressed(parent, index) {
+  Array.from(el(parent).children).forEach((b, i) =>
+    b.setAttribute("aria-pressed", String(i === index)),
+  );
+}
+function choose() {
+  const story = stories()[active];
+  set("question", story.question);
+  set("goal", story.goal);
+  pressed("demos", ids.indexOf(active));
+  el("choices").replaceChildren(
+    ...story.choices.map((label, i) => {
+      const b = element("button", label);
+      b.onclick = () => {
+        option = i;
+        show();
+      };
+      return b;
+    }),
+  );
+  el("orders").hidden = active !== "parallel";
+  if (active === "parallel") {
+    const orders = data.parallel[0].orders;
+    el("order").replaceChildren(
+      ...orders.map((o, i) => new Option(o.refs.join(" → "), String(i))),
+    );
+    el("order").value = String(order);
+  }
+  show();
+}
+function show() {
+  pressed("choices", option);
+  const story = stories()[active],
+    run = data[active][option];
+  const trial = run.orders?.[order] ?? run;
+  const labels = run.orders
+    ? [t("Base", "الأصل"), "price", "units", "cap"]
+    : [t("Base", "الأصل"), t("Target", "الهدف"), t("Incoming", "الوارد")];
+  const rows = run.snapshots.slice(0, -1).map((s, i) => [labels[i], s]);
+  if (run.orders) {
+    for (let i = rows.length - 1; i > 0; i--)
+      if (!trial.refs.includes(labels[i])) rows.splice(i, 1);
+  }
+  const final = run.orders ? trial : run.snapshots.at(-1);
+  rows.push([t("Combined", "بعد الدمج"), final]);
+  el("snapshots").replaceChildren(
+    ...rows.map(([name, s]) => {
+      const card = element("div", "");
+      card.className = "snapshot" + (s.ok ? "" : " fail");
+      const row = element("div", "");
+      row.className = "row";
+      const check = element(
+        "b",
+        s.ok ? t("✓ Pass", "✓ نجاح") : t("× Fail", "× فشل"),
+      );
+      check.className = s.ok ? "good" : "bad";
+      row.append(element("b", name), check);
+      const code = element(
+        "code",
+        story
+          .values(s.values)
+          .replace("≤", s.ok ? "≤" : ">")
+          .replace("⊆", s.ok ? "⊆" : "⊈"),
+      );
+      code.style.whiteSpace = "pre-wrap";
+      card.append(row, code);
+      return card;
+    }),
+  );
+  set("verdict", trial.verdict);
+  el("verdict").dataset.value = trial.verdict;
+  set(
+    "outcome",
+    run.orders
+      ? trial.refs.length === 2
+        ? t("This pair stays within the cap", "هذا الزوج ضمن السقف")
+        : trial.ok
+          ? t("All three edits fit together", "تنجح التعديلات الثلاثة معًا")
+          : t(
+              "The third edit breaks the rule",
+              "يؤدي التعديل الثالث إلى مخالفة القاعدة",
+            )
+      : story.result[option],
+  );
+  set("why", story.reason);
+  const signals = run.signals?.map(
+    (s) => s.evidence + " · " + s.rule + " · " + s.attribution,
+  ) ?? [trial.refs.join(" → ") + " · " + run.rule];
+  el("signals").replaceChildren(
+    ...(signals.length
+      ? signals.map((s) => element("code", s))
+      : [
+          element(
+            "small",
+            t("No findings in this run", "لا توجد ملاحظات في هذا الفحص"),
+          ),
+        ]),
+  );
+  set(
+    "scope",
+    run.orders
+      ? t(
+          "12 orders tested · 0 skipped",
+          "جرى اختبار ١٢ ترتيبًا دون استبعاد أي منها",
+        )
+      : run.coverage
+        ? t(
+            "Automated scope complete · Static analysis",
+            "اكتمل نطاق الفحص الآلي · تحليل ساكن",
+          )
+        : t(
+            "Partial coverage · Inspect the gaps",
+            "تغطية جزئية · راجع الفجوات",
+          ),
+  );
+  set("command", "npm run playground -- " + active);
+  set("tree", trial.tree);
+  set("files", run.files.join("  ·  "));
+}
+function display() {
+  document.documentElement.lang = ar ? "ar" : "en";
+  document.documentElement.dir = ar ? "rtl" : "ltr";
+  document.title = t(
+    "MergeProof · Merge playground",
+    "MergeProof · مختبر الدمج",
+  );
+  set("language", t("العربية", "English"));
+  el("language").lang = ar ? "en" : "ar";
+  for (const [id, strings] of Object.entries(copy)) set(id, t(...strings));
+  const cases = stories();
+  el("demos").setAttribute("aria-label", t("Demo", "المثال"));
+  el("demos").replaceChildren(
+    ...ids.map((id, i) => {
+      const b = element("button", cases[id].name);
+      b.prepend(element("span", "0" + (i + 1)));
+      b.onclick = () => {
+        active = id;
+        option = 0;
+        order =
+          id === "parallel"
+            ? data.parallel[0].orders.findIndex((r) => r.refs.length === 3)
+            : 0;
+        choose();
+      };
+      return b;
+    }),
+  );
+  choose();
+}
+el("language").onclick = () => {
+  ar = !ar;
+  display();
+};
+el("order").onchange = () => {
+  order = Number(el("order").value);
+  show();
+};
+display();
+</script>
+</body></html>

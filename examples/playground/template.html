@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; base-uri 'none'; form-action 'none'">
+<title>MergeProof · Merge playground</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f38;--muted:#44616b;--line:#cfdfdc;--green:#006756;--mint:#d1f7e8;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;color:var(--ink);background:#f4f7f5;font:16px/1.55 system-ui,sans-serif}
+header{background:var(--ink);color:white}
+.bar,main{max-width:1150px;margin:auto;padding:0 24px}
+.bar,.brand,nav,.choices,.row,.meta,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar,.row,footer{justify-content:space-between}
+.bar{min-height:66px}.brand{font-weight:750;font-size:20px;letter-spacing:-.5px}
+small,.meta,p{color:var(--muted)}.meta{font-size:14px}
+button,select{font:inherit;font-weight:600;color:var(--ink);background:white;cursor:pointer;border:1px solid #aec4c2;border-radius:9px;padding:10px 15px;max-width:100%}
+button:hover,select:hover{background:#e3f5ee}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #da9100;outline-offset:3px}
+#language{background:transparent;color:white;padding:6px 13px;border-color:#75a29f}
+#language:hover{background:#284750}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.045em;line-height:1.16;margin:6px 0 10px}
+h2{font-size:23px;letter-spacing:-.025em}
+h3{font-size:16px;margin-bottom:10px}
+.intro{padding:36px 0 24px}.eyebrow{font:bold 13px/1.6 var(--mono);color:var(--green);letter-spacing:.07em;text-transform:uppercase}
+nav{gap:6px;border-bottom:1px solid var(--line);padding-bottom:16px}
+nav button{flex:1 1 auto;border-color:transparent;background:transparent;padding:10px}
+nav button[aria-pressed=true]{background:var(--ink);color:white}
+nav span{font:13px var(--mono);margin-inline-end:8px;opacity:.85}
+section,details{border-radius:16px;background:white;border:1px solid var(--line);margin-top:18px;padding:24px}
+#choices{margin-top:15px}.choices button[aria-pressed=true]{color:var(--green);background:var(--mint);border-color:var(--green);box-shadow:inset 0 0 0 1px}
+#goal{margin-top:4px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.grid>*{min-width:0}
+#snapshots{display:grid;gap:8px;margin-top:16px}
+.snapshot{padding:12px 14px;background:#f4f7f6;border-inline-start:3px solid #89a7a7;border-radius:5px;min-width:0}
+.snapshot:last-child{background:#e7f6f0;border-color:var(--green)}
+.snapshot:last-child.fail{background:#fff0ec;border-color:#b84332}
+code,.mono{font:14px/1.6 var(--mono);overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+code{display:block}.snapshot code{margin-top:4px}.snapshot b{font-size:14px}
+.good{color:var(--green)}.bad{color:#9d3326}
+#result{background:#102f38;color:#fff;display:flex;flex-direction:column}
+#result small,#result p,#result .eyebrow{color:#bcd7d8}
+#verdict{font:bold 32px/1.15 var(--mono);color:#89f4cb;margin:16px 0}
+#verdict[data-value=BLOCK]{color:#ffab99}#verdict[data-value=REVIEW]{color:#ffda85}
+#result h2{margin-bottom:8px;line-height:1.35}
+#signals{margin:18px 0 12px;padding-top:14px;border-top:1px solid #47646b;display:grid;gap:5px}
+#signals code{color:#dbefeb}
+#result .scope{margin-top:auto;padding-top:12px;font-size:14px}
+#orders{margin-top:16px}#orders select{display:block;margin-top:6px;width:100%;font-family:var(--mono);direction:ltr}
+summary{font-weight:700;cursor:pointer}details code{padding:10px 12px;border-radius:6px;background:#f2f6f5;margin:6px 0 12px;text-align:left}
+details p,details .meta{margin-top:14px}
+footer{font-size:14px;color:var(--muted);padding:20px 0 36px}
+[dir=rtl] :is(h1,h2,.eyebrow){letter-spacing:normal;font-family:system-ui,sans-serif;line-height:1.55}
+@media(max-width:780px){.grid{grid-template-columns:1fr;gap:0}.bar,main{padding:0 16px}section,details{padding:18px}nav button{font-size:14px;flex:1 1 42%}.intro{padding:24px 0 18px}.choices button{flex:auto;font-size:15px}.snapshot code{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand" dir="ltr"><svg aria-hidden="true" width="25" height="30" viewBox="0 0 24 30" fill="none" stroke="#77efc7" stroke-width="2.3"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="25" r="3"/><path d="M5 8v14m14-14c0 11-14 3-14 12"/></svg>MergeProof</div><button id="language" lang="ar">العربية</button></div></header>
+<main>
+<div class="intro"><div class="eyebrow" id="kicker"></div><h1 id="title"></h1><p id="intro"></p></div>
+<nav id="demos"></nav>
+<section><h2 id="question"></h2><p id="goal"></p><div class="choices" id="choices"></div>
+<label id="orders" hidden><span id="orderLabel"></span><select id="order"></select></label>
+</section>
+<div class="grid">
+<section><div class="row"><h2 id="states"></h2><strong class="good" id="clean"></strong></div><div id="snapshots"></div></section>
+<section id="result" aria-live="polite" aria-atomic="true"><div class="eyebrow" id="decision"></div><div id="verdict" dir="ltr"></div><h2 id="outcome"></h2><p id="why"></p><div id="signals"></div><p class="scope" id="scope"></p></section>
+</div>
+<details><summary id="more"></summary><p id="instructions"></p><code id="command"></code><span class="meta" id="treeLabel"></span><code id="tree"></code><span class="meta" id="filesLabel"></span><code id="files"></code><p id="method"></p></details>
+<footer><span id="privacy"></span><span dir="ltr">MergeProof · 0.4.0-beta.3</span></footer>
+<noscript>Enable JavaScript to explore the local examples. فعّل جافاسكربت لاستعراض الأمثلة محلياً.</noscript>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>@@APP@@</script>
+</body></html>

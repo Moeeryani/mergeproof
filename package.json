@@ -39,7 +39,11 @@
     "benchmark:review": "node benchmark/review/baseline.mjs",
     "benchmark:history": "node benchmark/bench/history.mjs",
     "mcp": "node skills/mergeproof/scripts/mcp.mjs",
-    "benchmark:explorer": "node benchmark/explorer.mjs"
+    "benchmark:explorer": "node benchmark/explorer.mjs",
+    "playground": "node benchmark/playground.mjs",
+    "playground:verify": "node benchmark/playground.mjs --check",
+    "playground:build": "node benchmark/playground.mjs --build",
+    "check:native": "node scripts/check-native.mjs"
   },
   "repository": "github:Moeeryani/mergeproof",
   "keywords": [

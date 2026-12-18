@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { repo } from "./fixtures.mjs";
 import { matrix } from "../skills/mergeproof/scripts/audit.mjs";
 
-export function checkout(f) {
+export function checkout(f, cap = 20) {
   // Keep the edits to quantity and price far enough apart for a clean merge.
   const order = (unitPriceMinor, quantity) => ({
     unitPriceMinor,
@@ -37,7 +37,7 @@ export function checkout(f) {
   const edits = {
     price: { "order.json": order(12, 1) },
     units: { "order.json": order(10, 2) },
-    cap: { "provider.json": policy(20) },
+    cap: { "provider.json": policy(cap) },
   };
   for (const [ref, files] of Object.entries(edits)) {
     f.git("switch", "-qc", ref, "main");
