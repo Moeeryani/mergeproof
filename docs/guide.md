@@ -1,4 +1,4 @@
-# MergeProof 0.4.0-rc.1
+# MergeProof 0.4.0-rc.2
 
 [English handbook](handbook.md) · [الدليل العربي](handbook.ar.md) · [Offline playground](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/examples/playground/index.html)
 
