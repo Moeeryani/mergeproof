@@ -1,10 +1,10 @@
-# Voluntary developer beta · 0.4.0-beta.3
+# Voluntary developer validation · 0.4.0-rc.1
 
 [العربية](#العربية) · [Handbook](handbook.md) · [Playground](../examples/playground/index.html)
 
 ## Participant session
 
-This is an unpublished development build. Participation is optional. The local tools send no feedback. Only use a project you have permission to inspect. Keep the source, ref names, paths and raw output on your machine.
+This is an unpublished release candidate. Participation is optional. The local tools send no feedback. Only use a project you have permission to inspect. Keep the source, ref names, paths and raw output on your machine.
 
 1. Start a timer before installation. Use the reviewed local archive or a trusted checkout. Record your OS family and Node major version. Note whether this was an upgrade or fresh installation. Run the version check and the isolated demo in the handbook. Stop if the version differs.
 2. Open the playground, predict the checkout verdict at 106, then select the 20-cent parallel example. Compare two agents and three. Can you identify which edit to revisit? These are practice tasks.

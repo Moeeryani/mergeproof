@@ -29,7 +29,7 @@ Try the $106 limit, a response without email, the $800 boundary and a rename of 
 
 ## Move from 0.3
 
-1. Record your current CLI version, archive and exit-code policy. Keep the existing install available. Use a separate prefix for the development package. Confirm its version is 0.4.0-beta.3. A registry installation of the published RC will give different commands.
+1. Record your current CLI version, archive and exit-code policy. Keep the existing install available. Use a separate prefix for the development package. Confirm its version is 0.4.0-rc.1. A registry installation of the published RC will give different commands.
 2. On the same refs compare ordinary audit with `--evidence`. The default audit retains legacy verdicts. Brief output enables evidence mode. Compare `decision.legacyVerdict`, `verdict`, active signals and `decision.coverage.views`. Missing observations can change an old REVIEW into INCOMPLETE.
 3. Check how your consumer treats each outcome before making it mandatory. Plain REVIEW and PASS both return 0. A policy block returns 1, merge conflict 2, incomplete inspection or execution error 3. Read the JSON verdict and handle missing JSON as an error. Use `--block-on-review` only after examining warnings. A BLOCK may still have partial coverage.
 4. Verify a failure, safe control and unsupported case. Keep the old command and policy until all consumers handle the new outcomes. To roll back, restore the pinned prior archive and original flags, then rerun those cases. Use a fresh cache directory for comparisons.

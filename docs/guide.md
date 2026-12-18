@@ -1,4 +1,4 @@
-# MergeProof 0.4.0-beta.3
+# MergeProof 0.4.0-rc.1
 
 [English handbook](handbook.md) · [الدليل العربي](handbook.ar.md) · [Offline playground](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/examples/playground/index.html)
 
@@ -302,7 +302,7 @@ For historical Python code, the parser retries up to 32 explicitly diagnosed Pyt
 
 ## Evidence mode
 
-The beta retains 0.3 verdict rules for ordinary audit commands. Use the source CLI on this branch. Existing integrations can opt in one consumer at a time.
+The release candidate retains 0.3 verdict rules for ordinary audit commands. Use the source CLI on this branch. Existing integrations can opt in one consumer at a time.
 
 ```sh
 node skills/mergeproof/scripts/cli.mjs demo --evidence --json
