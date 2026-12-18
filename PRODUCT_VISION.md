@@ -25,3 +25,5 @@ Follow the [release plan](RELEASE_PLAN.md) in order. Stabilize 0.3.1 first. The 
 Preserve the MIT core and reproducible offline checks. First test whether users return and contribute verified cases. Budget maintainer time for triage and releases before adding channels. Explore sponsorship for public benchmarks and paid training for teams writing rules. Publish funding relationships and keep sponsors out of labeling decisions.
 
 After stable, interview ten repeat users about rollout work, procurement and data restrictions. If three independent teams request the same administrative feature and two will pilot it, cost a self-hosted policy and reporting service. Estimate support hours, infrastructure and security review per team against willingness to pay. Require owner approval and separate privacy and licensing review before offering any pilot. Stop if support consumes core maintenance time or users need to upload code for ordinary checks. No commercial edition, pricing or release date is committed.
+
+See [Product vision and audience](MARKETING.md#1-product-vision-and-audience) in the standalone marketing plan.

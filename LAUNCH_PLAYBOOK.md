@@ -27,3 +27,5 @@ Release lead verifies the public tag SHA, registry integrity, clean public insta
 | Product Hunt | Check combined branch behavior before merging | Prepare icon, captioned clip, gallery of both reports, verified install link and maker comment. Preview mobile listing. Explain local operation and coverage. Schedule when support is staffed. Ask for feedback without vote requests |
 
 Within 24 hours reproduce reports, correct misleading claims in place and log install failures. For a broken release pause promotion, recommend the [verified fallback](HANDOVER.md), notify the owner and follow the release checklist. Never overwrite an npm version. At days 7, 14, 21 and 30 follow the [first-month plan](docs/launch.md). Publish only consented examples and aggregate outcomes. Decide which channel earns another trial by repeat projects per support hour.
+
+See [Launch playbook](MARKETING.md#6-launch-playbook) in the standalone marketing plan.

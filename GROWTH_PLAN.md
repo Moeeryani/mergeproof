@@ -14,3 +14,5 @@ Stars are cumulative visibility milestones with no promised date. At launch capt
 The maintainer reviews the case queue twice weekly. Acknowledge the reporter, ask for synthetic inputs and a safe neighbor, redact sensitive material, and route security reports through [SECURITY](SECURITY.md). Label reproduction, documentation, false alarm or miss. Reserve unseen projects before tuning. Offer starter tasks with an expected output and a reviewer. Pair a first contributor with a maintainer, link the regression and credit with permission. Close the loop with a fixed version or an explicit limitation.
 
 At stable, use Discussions for troubleshooting, pinned bilingual FAQs and monthly office hours. Keep issues for reproducible defects. Summarize unresolved cases, response delays and contributor load monthly. Obtain permission before community outreach. Never buy stars, trade votes or require a star to get support.
+
+See [Growth plan](MARKETING.md#5-growth-plan) in the standalone marketing plan.

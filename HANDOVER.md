@@ -6,6 +6,12 @@
 
 ## Product and launch strategy
 
+**Start with [MARKETING.md](MARKETING.md)** for the portable eight-chapter strategy, including seven commit-pinned direct alternatives, adjacent tools, a six-week editorial calendar, 90-day pilot, copy, metrics and launch decisions. The linked topic files below preserve the operational details and earlier benchmark evidence. Keep the standalone edition and topic files aligned when decisions change.
+
+The seven direct alternatives were researched through public documentation. No new tool comparisons ran during this marketing update. Preserve the earlier Git and oasdiff results and their limitations. Prioritize a merged-result CI baseline, crosswire for Python and DriftWatch and conflict-check for parallel work. Recheck capabilities before any public comparison.
+
+After explicit campaign approval, capture a baseline and observe five consenting maintainers using the checkout demo. Record completion separately from real project activation and follow-up. This documentation handoff grants no permission to resume engineering, publish a release, send outreach, start tracking or spend money.
+
 > Git says your branches merge cleanly. MergeProof checks whether they still work together.
 
 - [Product vision and sustainability](PRODUCT_VISION.md), [competitor matrix and sources](COMPETITORS.md), [differentiation](DIFFERENTIATION.md)

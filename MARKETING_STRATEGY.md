@@ -22,3 +22,5 @@ Review search queries, impressions, clicks and volunteered completions monthly. 
 ## Distribution sequence
 
 GitHub source and verified npm versions come first. Reuse the [English and Arabic launch kit](docs/launch.md). During 0.4 beta validate Action permissions, editor packaging, skill and MCP paths. At approved stable coordinate GitHub Marketplace, VS Code Marketplace, Open VSX, Homebrew, GHCR and agent directories per the [plan](docs/releases/v0.4.0.md). For each listing record owner, version, install smoke result, support link and rollback. Announce only verified listings. Follow the [playbook](LAUNCH_PLAYBOOK.md) and [metrics](SUCCESS_METRICS.md).
+
+See [Marketing strategy and editorial plan](MARKETING.md#4-marketing-strategy-and-editorial-plan) in the standalone marketing plan.

@@ -18,3 +18,5 @@ The defensible advantage to build is a collection of independently labeled failu
 A static suggestion can be wrong. A clean Git merge can be unsafe. A REVIEW can have zero findings. The [beta.2 replay](benchmark/review/beta2/README.md) had 1,999 REVIEWs, only 23 with findings, and one BLOCK. Thirty previously incomplete cases retain scope notes. Never advertise 2,000 detected bugs, general accuracy, exclusive capabilities or guaranteed safety.
 
 Before investing in a new integration, ask five maintainers to diagnose paired examples in alternating tool order. Record correct attribution, time, errors and whether they would keep the extra step. If the existing workflow performs as well, publish that result and focus on uncovered cases. Keep future combination matrices and automated repairs in the [roadmap](docs/releases/v0.4.0.md).
+
+See [Differentiation and evidence](MARKETING.md#3-differentiation-and-evidence) in the standalone marketing plan.

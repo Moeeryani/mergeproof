@@ -29,3 +29,5 @@ Documentation review on 2026-12-16. Each product name links to the source inspec
 Queues plus an existing checkout test are a strong substitute for catching the break. Pact may offer better evidence at a service boundary. An AI reviewer with both tips may spot the issue without configuration. Test whether explicit parent attribution and local reproduction save enough diagnosis time to justify a second tool. Ask about false alarms and setup costs before recommending adoption.
 
 Recheck links, edition and release notes each quarter and before public comparisons. Save the exact configuration and counterexamples. For SemanticMerge obtain a current vendor source and licensed build first. The former branded homepage returned unrelated material during review.
+
+See [Competitive landscape](MARKETING.md#2-competitive-landscape) in the standalone marketing plan.

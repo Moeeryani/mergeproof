@@ -21,3 +21,5 @@ Use independent labels and fixed holdouts. By detector and evidence tier report 
 No new telemetry. With consent assign a random project code. Collect week, self-reported channel, elapsed minutes, decision, whether the pair changed and follow-up status. Avoid source, paths, identifiers from Git, reports and private repository names. Keep outreach details separately. Allow withdrawal and delete raw cohort notes after 90 days. Report nonresponse and selection bias. Do not combine weekly unique visitor counts into monthly uniques.
 
 Each Friday the maintainer records window, version, channel, numerator, denominator, unknowns, previous value, support hours and next action. At day 30 compare mature cohorts and revisit monthly. Example only, if 4 of 10 mature projects return and 3 never respond, report 4/10 observed with 3 unknown. Avoid ranking channels on tiny samples.
+
+See [Measurement and decisions](MARKETING.md#8-measurement-and-decisions) in the standalone marketing plan.
