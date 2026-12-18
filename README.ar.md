@@ -2,7 +2,9 @@
 
 **يُتمّ Git دمج الفرعين دون تعارض. يتحقّق MergeProof مما إذا كانا لا يزالان يعملان معًا.**
 
-**نسخة التطوير v0.4.0-beta.3** · استكشف [منهجية القياس](benchmark/mergeproof-bench/README.md) و[لوحة النتائج المحلية](benchmark/mergeproof-bench/index.html). شغّل `npm run benchmark:verify` من نسخة المستودع للتحقق من النتائج. تُعرض التغييرات البنيوية والإصلاحات التاريخية وحالات الدمج الافتراضية في مجموعات منفصلة.
+**نسخة التطوير v0.4.0-beta.3** · نزّل [المختبر التفاعلي](examples/playground/index.html) وافتحه محليًا واختر «العربية». شغّل `npm run playground -- checkout` لإعادة التجربة الأولى. يشرح [الدليل العربي](docs/handbook.ar.md) الانتقال من الإصدار السابق وبنية الأداة وتطوير الكواشف والإضافات وحل المشكلات. راجع [خطة التجربة الطوعية](docs/beta.md#العربية) للفحص المحلي.
+
+استكشف [منهجية القياس](benchmark/mergeproof-bench/README.md) و[لوحة النتائج المحلية](benchmark/mergeproof-bench/index.html). شغّل `npm run benchmark:verify` من نسخة المستودع للتحقق من النتائج. تُعرض التغييرات البنيوية والإصلاحات التاريخية وحالات الدمج الافتراضية في مجموعات منفصلة.
 
 شغّل `node skills/mergeproof/scripts/cli.mjs setup --brief` لاختيار الفرعين ونطاق الفحص. يعرض [التقرير المحلي](docs/guide.md#guided-review-and-reports) النتائج حسب درجة الخطورة ويعمل دون اتصال. يمكنك أيضًا [ربط المحرّر](integrations/vscode/README.md) أو [إعداد خادم MCP](docs/guide.md#local-agent-connections).
 

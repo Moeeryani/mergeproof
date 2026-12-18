@@ -17,6 +17,12 @@ def verify(archive, ref):
              *["docs/" + name + ".md" for name in
                ("contracts", "discovery", "runtime", "guide", "extensions")]]
     tree = git("rev-parse", "--verify", "--end-of-options", ref + "^{tree}").strip().decode()
+    # Include these exact files when checking beta.3 and later source trees.
+    # Keep earlier tarballs verifiable against their own pinned commits.
+    for name in ("docs/handbook.md", "docs/handbook.ar.md", "docs/beta.md",
+                 "examples/playground/index.html"):
+        if git("ls-tree", "-z", tree, "--", name):
+            paths.append(name)
     files = {}
     for line in git("ls-tree", "-rz", tree, "--", *paths).split(b"\0"):
         if not line:

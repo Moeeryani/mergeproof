@@ -19,6 +19,10 @@
     "docs/discovery.md",
     "docs/runtime.md",
     "docs/guide.md",
+    "docs/beta.md",
+    "examples/playground/index.html",
+    "docs/handbook.md",
+    "docs/handbook.ar.md",
     "integrations/runners",
     "docs/extensions.md"
   ],

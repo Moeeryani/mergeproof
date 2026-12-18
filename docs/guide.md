@@ -1,5 +1,7 @@
 # MergeProof 0.4.0-beta.3
 
+[English handbook](handbook.md) · [الدليل العربي](handbook.ar.md) · [Offline playground](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/examples/playground/index.html)
+
 ## Interpreting benchmark results
 
 [MergeProof Bench](https://github.com/Moeeryani/mergeproof/tree/feature/v0.4.0/benchmark/mergeproof-bench) ships in the source checkout. Use `npm run benchmark:verify` there to check the recorded results offline. Open `benchmark/mergeproof-bench/index.html` locally to filter by cohort and detector. The npm CLI has no benchmark dependency.
@@ -300,7 +302,7 @@ For historical Python code, the parser retries up to 32 explicitly diagnosed Pyt
 
 ## Evidence mode
 
-The alpha keeps the 0.3 verdict rules by default. Use the source CLI on this branch. Existing integrations can opt in one consumer at a time.
+The beta retains 0.3 verdict rules for ordinary audit commands. Use the source CLI on this branch. Existing integrations can opt in one consumer at a time.
 
 ```sh
 node skills/mergeproof/scripts/cli.mjs demo --evidence --json
