@@ -45,23 +45,29 @@ test("bundled parser hashes and license notices match the reviewed inventory", (
   execFileSync(process.execPath, ["scripts/check-vendor.mjs"], { cwd: root });
 });
 
-test("optional runtime recipes pin base image digests and Python wheels", () => {
+test("runner builds pin bases, enforce security floors and verify downloads", () => {
+  const runtime = read("skills/mergeproof/scripts/runtime.mjs");
+  const guide = read("docs/runtime.md");
   for (const name of ["javascript", "php", "python"]) {
     const recipe = read(runners + name + ".Dockerfile");
     const from = recipe.split("\n")[0];
+    assert.match(from, /^FROM [\w./:-]+@sha256:[a-f0-9]{64}(?: AS plain)?$/);
+    assert.match(recipe, /^RUN apk --no-cache upgrade/m);
+    assert.match(recipe, /apk --no-cache add 'busybox>=1\.38\.0-r13'/);
     if (name !== "php") {
-      const image = from.slice(5);
-      assert(read("skills/mergeproof/scripts/runtime.mjs").includes(image));
-      assert(read("docs/runtime.md").includes("docker pull " + image));
-      assert.match(recipe, /^RUN apk --no-cache upgrade$/m);
+      assert.match(from, / AS plain$/);
+      assert.match(recipe, /^FROM plain$/m);
+      assert(!runtime.includes(from.split(" ")[1]));
+      assert(guide.includes("--target plain -f " + runners + name + ".Dockerfile"));
     }
-    assert.match(from, /^FROM [\w./:-]+@sha256:[a-f0-9]{64}$/);
+    if (name !== "javascript") {
+      assert.match(recipe, /'sqlite-libs>=3\.54\.1-r1'/);
+      assert.match(recipe, /--only-binary=:all: --require-hashes/);
+    }
   }
   const php = read(runners + "php.Dockerfile");
-  assert.match(
-    php,
-    /apt-get -o APT::Update::Error-Mode=any update[\s\S]+apt-get -y --no-install-recommends upgrade[\s\S]+apt-get install/,
-  );
+  assert.equal(php.split("\n")[0], read(runners + "python.Dockerfile").split(" AS ")[0]);
+  assert.match(php, /phpunit-\d+\.\d+\.\d+\.phar[\s\S]+echo '[a-f0-9]{64}  \/opt\/mergeproof\/phpunit' \| sha256sum -c -[\s\S]+chmod 755/);
   const rows = read(runners + "python-requirements.txt")
     .trim()
     .split("\n");
