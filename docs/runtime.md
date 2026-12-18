@@ -24,7 +24,7 @@ Earlier default base images contained BusyBox 1.38.0-r9. Pulling the pinned upst
 
 - The JavaScript build adds Jest 30.5.2 and Vitest 5.1.2 using npm ci with lifecycle scripts disabled. Both run one worker at a time.
 - The pytest build adds the remaining hash-checked wheels. Keep the plain unittest image separate so checks can distinguish missing dependencies.
-- The PHPUnit build uses the same Python base with Alpine PHP 8.5 extensions. Use BuildKit with Dockerfile frontend 1.6 or newer. The builder downloads the PHPUnit 13.5.4 PHAR over HTTPS and verifies its pinned SHA-256 before the version check. When updating, confirm the checksum against the [upstream release](https://phar.phpunit.de/) and review the dependency inventory.
+- The PHPUnit build uses the same Python base with Alpine PHP 8.5 extensions. Use BuildKit with Dockerfile frontend 1.6 or newer. The builder downloads the PHPUnit 13.5.4 PHAR over HTTPS and verifies its pinned SHA-256 before the version check. The image launcher disables test history because the directory containing the PHAR is read-only during a run. When updating, confirm the checksum against the [upstream release](https://phar.phpunit.de/) and review the dependency inventory.
 
 Rebuild regularly. Record each immutable ID, check the installed package inventory against Alpine main and community advisories, and review language dependencies before use. OS package selection depends on the build date. Leave execution disabled if the image is unsuitable.
 

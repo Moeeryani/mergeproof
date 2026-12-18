@@ -70,9 +70,10 @@ test("runner builds pin bases, enforce security floors and verify downloads", ()
   const download = php.split("\n").find((line) => line.startsWith("ADD "));
   assert.match(
     download,
-    /^ADD --checksum=sha256:[a-f0-9]{64} --chmod=0755 https:\/\/phar\.phpunit\.de\/phpunit-\d+\.\d+\.\d+\.phar \/opt\/mergeproof\/phpunit$/,
+    /^ADD --checksum=sha256:[a-f0-9]{64} --chmod=0644 https:\/\/phar\.phpunit\.de\/phpunit-\d+\.\d+\.\d+\.phar \/opt\/mergeproof\/phpunit\.phar$/,
   );
-  assert(php.endsWith(download + "\nRUN /opt/mergeproof/phpunit --version\n"));
+  assert(php.includes('exec php /opt/mergeproof/phpunit.phar --do-not-record-test-run-history "$@"'));
+  assert(php.endsWith("&& /opt/mergeproof/phpunit --version\n"));
   const rows = read(runners + "python-requirements.txt")
     .trim()
     .split("\n");
