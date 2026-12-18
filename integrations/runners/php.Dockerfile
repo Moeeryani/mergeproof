@@ -6,7 +6,5 @@ RUN grep '^pip==' /opt/mergeproof/requirements.txt > /tmp/pip.txt \
     && python -m pip install --no-cache-dir --disable-pip-version-check --only-binary=:all: --require-hashes --upgrade -r /tmp/pip.txt \
     && rm /tmp/pip.txt
 RUN apk --no-cache add php85 php85-ctype php85-dom php85-mbstring php85-phar php85-tokenizer php85-xml php85-xmlwriter
-RUN wget -O /opt/mergeproof/phpunit https://phar.phpunit.de/phpunit-13.5.4.phar \
-    && echo 'e978f66df57964888cc98c6a7734b4a4cdde7b87110f4a387603ed186c144f0b  /opt/mergeproof/phpunit' | sha256sum -c - \
-    && chmod 755 /opt/mergeproof/phpunit \
-    && /opt/mergeproof/phpunit --version
+ADD --checksum=sha256:e978f66df57964888cc98c6a7734b4a4cdde7b87110f4a387603ed186c144f0b --chmod=0755 https://phar.phpunit.de/phpunit-13.5.4.phar /opt/mergeproof/phpunit
+RUN /opt/mergeproof/phpunit --version

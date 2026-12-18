@@ -67,7 +67,12 @@ test("runner builds pin bases, enforce security floors and verify downloads", ()
   }
   const php = read(runners + "php.Dockerfile");
   assert.equal(php.split("\n")[0], read(runners + "python.Dockerfile").split(" AS ")[0]);
-  assert.match(php, /phpunit-\d+\.\d+\.\d+\.phar[\s\S]+echo '[a-f0-9]{64}  \/opt\/mergeproof\/phpunit' \| sha256sum -c -[\s\S]+chmod 755/);
+  const download = php.split("\n").find((line) => line.startsWith("ADD "));
+  assert.match(
+    download,
+    /^ADD --checksum=sha256:[a-f0-9]{64} --chmod=0755 https:\/\/phar\.phpunit\.de\/phpunit-\d+\.\d+\.\d+\.phar \/opt\/mergeproof\/phpunit$/,
+  );
+  assert(php.endsWith(download + "\nRUN /opt/mergeproof/phpunit --version\n"));
   const rows = read(runners + "python-requirements.txt")
     .trim()
     .split("\n");
