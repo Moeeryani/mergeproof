@@ -212,3 +212,19 @@ node scripts/test-docker.mjs
 Require exit 0 and 13 passes on **each** of Node 20, 22, 24 and 26. These cover one discovery probe, one Python environment comparison, six repair cases and five runner cases. The driver uses one test file at a time and checks image availability first. It rejects remote sockets, context overrides and missing image IDs. A skipped or partial matrix cannot satisfy this gate. The broader `node scripts/test-local.mjs` also uses serial test files when MERGEPROOF_DOCKER=1.
 
 The synthetic repositories created by the test fixture, CLI demo and OpenAPI comparison disable automatic Git maintenance locally. This keeps Git from detaching unnecessary maintenance processes during rapid commits. It does not change global Git settings, repair a failed daemon or remove existing orphaned processes.
+
+### Alpine runner advisories
+
+After selecting the reviewed local IDs above, save current [main](https://secdb.alpinelinux.org/v3.25/main.json) and [community](https://secdb.alpinelinux.org/v3.25/community.json) Alpine SecDB files in a private directory. Record their download date. Use the branch matching the images when updating the pinned bases.
+
+```sh
+node scripts/check-runner-advisories.mjs "$OUT/main.json" "$OUT/community.json" > "$OUT/runner-review.json"
+```
+
+This local check uses the same Docker socket and runner variables as the Docker tests. It reads each distinct image’s Alpine release and installed APK database, groups subpackages by origin and version, and uses the image’s own `apk version -t` for each matching fix threshold. The containers have networking disabled and receive no checkout. Use trusted images only.
+
+- Exit 0 means no matched version fell below a recorded fix.
+- Exit 1 means at least one installed version fell below a fix. Review `belowFixed` for the origin, versions and advisory IDs.
+- Exit 2 means verification could not finish. Check the feeds, Docker socket, image IDs and inventory before retrying.
+
+Keep the image IDs and feed hashes with the result. Check `unmatched` separately. A missing feed entry gives no assurance about that package. Repeat the language dependency and signature checks in the [patched runner report](docs/verification/v0.4.0-rc.2-patched.md#advisory-review) separately.
