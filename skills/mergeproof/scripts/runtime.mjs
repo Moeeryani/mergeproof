@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { posix as path } from "node:path";
 
 const nodeImage =
-  "node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498";
+  "node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400";
 // Only this fixed launcher sees archive data. Repository code runs in a child
 // with no access to the host checkout, Docker socket or parent environment.
 const launch = `
@@ -24,7 +24,7 @@ if(generated){
 process.exit(result.status===0?0:result.status===1?10:11)
 `;
 const pythonImage =
-  "python:3.12-alpine@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7";
+  "python:3.12-alpine@sha256:cacea6413405af7efdaae645a67f890109dc8a3b5f138162491a2e56e87306a8";
 const pythonLaunch = `
 import sys,json,base64,pathlib,subprocess,os
 data=json.load(sys.stdin)

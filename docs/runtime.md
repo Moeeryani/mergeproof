@@ -3,7 +3,7 @@
 Use only with reviewed repositories and an explicit decision to run their code. The default audit never executes a project test. The `--check` option runs one committed test on the common ancestor, target, source and candidate. The test file must be identical in all four. No project installation runs.
 
 ```sh
-docker pull node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498
+docker pull node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
 npm run demo:discover -- --docker
 mergeproof audit feature main --deep --check tests/cart.test.cjs --json
 ```
@@ -16,17 +16,19 @@ Containers cannot remove every risk. Avoid untrusted code on sensitive hosts. Re
 
 ## Runner selection
 
-Node and Python unittest default to pinned images based on the test extension. Preload the Python image with the digest in scripts/runtime.mjs. Optional Jest, Vitest, PHPUnit and pytest adapters require reviewed local images. The sample Dockerfiles install runner dependencies during build, which requires network access. Build from the matching `integrations/runners` directory as context. The Dockerfiles now require the adjacent lock files. No dependencies are installed during the audit.
+Node and Python unittest default to pinned images based on the test extension. RC.2 changes both default digests. Preload the new images before repeating earlier checks. The pinned defaults still include BusyBox 1.38.0-r9. Review current Alpine advisories and leave execution disabled when an image is unsuitable. Optional Jest, Vitest, PHPUnit and pytest adapters require reviewed local images. The sample Dockerfiles install runner dependencies during build, which requires network access. Build from the matching `integrations/runners` directory as context. Both Alpine recipes upgrade installed OS packages before installing locked dependencies. Use the adjacent lock files and record the resulting image IDs. No dependencies are installed during the audit.
 
 - The optional JavaScript recipe uses npm ci with lifecycle scripts disabled. The lock pins Jest 30.5.2 and Vitest 5.1.2, including overrides for glob and minimatch. The launcher requests a single worker and disables file parallelism. Rebuild older images to pick up the dependency fixes. Vitest runs inside the pinned Node 22 image independently of the host Node version.
 - The Python recipe requires exact, hashed wheels for pip, pytest and dependencies on Python 3.12 Linux. To refresh, review releases and licenses, regenerate the full hash list, rebuild and repeat both failing and passing cases.
-- The PHP recipe pins the Debian base digest and installs PHPUnit and Python for the launcher. Debian package selection still depends on repository state at build time. Record the built image ID and package versions. Review the resulting image before use.
+- The PHP recipe pins the Debian base digest, requires a successful index refresh and upgrades installed packages before adding PHPUnit and Python. Build with `--no-cache` to check for newer fixes. Debian package selection depends on repository state at build time. Record the image ID and installed versions. Check the Debian security tracker and review outstanding advisories before use.
 
 A pinned version can still have known defects. Review the lock and image advisories whenever you rebuild. Never let an untrusted project provide a runner image. The examples below build optional local runners. Set the desired image by its full SHA-256 ID.
 
 ```sh
-docker build -f integrations/runners/javascript.Dockerfile -t mp-js integrations/runners
-docker build -f integrations/runners/python.Dockerfile -t mp-pytest integrations/runners
+docker pull python:3.12-alpine@sha256:cacea6413405af7efdaae645a67f890109dc8a3b5f138162491a2e56e87306a8
+docker build --no-cache -f integrations/runners/javascript.Dockerfile -t mp-js integrations/runners
+docker build --no-cache -f integrations/runners/python.Dockerfile -t mp-pytest integrations/runners
+docker build --no-cache -f integrations/runners/php.Dockerfile -t mp-phpunit integrations/runners
 id=$(docker image inspect --format '{{.Id}}' mp-pytest)
 mergeproof audit feature main --deep --check test_cart.py --runner pytest --image "$id" --repeat 2
 ```

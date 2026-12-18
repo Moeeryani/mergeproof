@@ -47,9 +47,21 @@ test("bundled parser hashes and license notices match the reviewed inventory", (
 
 test("optional runtime recipes pin base image digests and Python wheels", () => {
   for (const name of ["javascript", "php", "python"]) {
-    const from = read(runners + name + ".Dockerfile").split("\n")[0];
+    const recipe = read(runners + name + ".Dockerfile");
+    const from = recipe.split("\n")[0];
+    if (name !== "php") {
+      const image = from.slice(5);
+      assert(read("skills/mergeproof/scripts/runtime.mjs").includes(image));
+      assert(read("docs/runtime.md").includes("docker pull " + image));
+      assert.match(recipe, /^RUN apk --no-cache upgrade$/m);
+    }
     assert.match(from, /^FROM [\w./:-]+@sha256:[a-f0-9]{64}$/);
   }
+  const php = read(runners + "php.Dockerfile");
+  assert.match(
+    php,
+    /apt-get -o APT::Update::Error-Mode=any update[\s\S]+apt-get -y --no-install-recommends upgrade[\s\S]+apt-get install/,
+  );
   const rows = read(runners + "python-requirements.txt")
     .trim()
     .split("\n");
