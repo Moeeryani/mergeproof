@@ -1,4 +1,10 @@
-# MergeProof 0.4.0-beta.1
+# MergeProof 0.4.0-beta.2
+
+## Interpreting benchmark results
+
+[MergeProof Bench](https://github.com/Moeeryani/mergeproof/tree/feature/v0.4.0/benchmark/mergeproof-bench) ships in the source checkout. Use `npm run benchmark:verify` there to check the recorded results offline. Open `benchmark/mergeproof-bench/index.html` locally to filter by cohort and detector. The npm CLI has no benchmark dependency.
+
+Each label answers a specific question about a file, field or rule. For example, an npm lockfile can disagree with a manifest while installation still succeeds. A warning can also reflect coincidental field names. Check the active signal, project context and manual checks before using evidence to set policy. Coverage, false blocks and missing signals all matter.
 
 ## Guided review and reports
 

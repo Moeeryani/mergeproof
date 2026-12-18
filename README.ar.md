@@ -2,7 +2,9 @@
 
 **يُتمّ Git دمج الفرعين دون تعارض. يتحقّق MergeProof مما إذا كانا لا يزالان يعملان معًا.**
 
-**نسخة التطوير v0.4.0-beta.1** · شغّل `node skills/mergeproof/scripts/cli.mjs setup --brief` لاختيار الفرعين ونطاق الفحص. يعرض [التقرير المحلي](docs/guide.md#guided-review-and-reports) النتائج حسب درجة الخطورة ويعمل دون اتصال. يمكنك أيضًا [ربط المحرّر](integrations/vscode/README.md) أو [إعداد خادم MCP](docs/guide.md#local-agent-connections).
+**نسخة التطوير v0.4.0-beta.2** · استكشف [منهجية القياس](benchmark/mergeproof-bench/README.md) و[لوحة النتائج المحلية](benchmark/mergeproof-bench/index.html). شغّل `npm run benchmark:verify` من نسخة المستودع للتحقق من النتائج. تُعرض التغييرات البنيوية والإصلاحات التاريخية وحالات الدمج الافتراضية في مجموعات منفصلة.
+
+شغّل `node skills/mergeproof/scripts/cli.mjs setup --brief` لاختيار الفرعين ونطاق الفحص. يعرض [التقرير المحلي](docs/guide.md#guided-review-and-reports) النتائج حسب درجة الخطورة ويعمل دون اتصال. يمكنك أيضًا [ربط المحرّر](integrations/vscode/README.md) أو [إعداد خادم MCP](docs/guide.md#local-agent-connections).
 
 يعرض [مستكشف التأثير](docs/guide.md#semantic-dependency-graph) الروابط بين الواجهة الأمامية والخادم وقاعدة البيانات. جرّب `npm run demo:impact -- impact.html` ثم افتح التقرير محليًا. يتحقق المثال من الخطأ والإصلاح باستخدام SQLite.
 

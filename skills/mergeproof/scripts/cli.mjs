@@ -94,7 +94,7 @@ try {
       throw Error("Use --brief with a terminal audit, setup, pr or demo");
     v.evidence = true;
   }
-  if (v.version) console.log("0.4.0-beta.1");
+  if (v.version) console.log("0.4.0-beta.2");
   else if (v.help)
     console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
 mergeproof setup | demo | doctor

@@ -2,7 +2,9 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
-**v0.4.0-beta.1 development branch.** Run `node skills/mergeproof/scripts/cli.mjs setup --brief` from a checkout to choose revisions interactively. See the [report guide](docs/guide.md#guided-review-and-reports), [editor commands](integrations/vscode/README.md) and [agent configuration](docs/guide.md#local-agent-connections).
+**v0.4.0-beta.2 development branch.** Explore [MergeProof Bench](benchmark/mergeproof-bench/README.md) and the [offline dashboard](benchmark/mergeproof-bench/index.html). From this checkout run `npm run benchmark:verify` to reproduce the scorecard from local observations. The results separate structural changes, upstream repairs and hypothetical merges.
+
+Run `node skills/mergeproof/scripts/cli.mjs setup --brief` from a checkout to choose revisions interactively. See the [report guide](docs/guide.md#guided-review-and-reports), [editor commands](integrations/vscode/README.md) and [agent configuration](docs/guide.md#local-agent-connections).
 
 Trace a frontend request to a backend handler and a SQL migration with the [impact explorer](docs/guide.md#semantic-dependency-graph). Run `npm run demo:impact -- impact.html` for a temporary Git merge checked against SQLite.
 
