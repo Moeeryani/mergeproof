@@ -92,7 +92,7 @@ fixture=$(node integrations/fixture.mjs)
 node integrations/mcp-smoke.mjs "$fixture"
 ```
 
-For the SDK test install @modelcontextprotocol/sdk in a disposable development prefix and run the script from a location that can resolve that package, with the project root as the working directory. Use the same synthetic project for the [VS Code host and agent checks](integrations/README.md). Connect clients from fresh test profiles. Check the three tool names and the optional audit evidence argument without starting a model session.
+For the SDK test install @modelcontextprotocol/sdk in a disposable development prefix and run the script from a location that can resolve that package, with the project root as the working directory. Use the same synthetic project for the [VS Code host and agent checks](integrations/DISTRIBUTION.md). Connect clients from fresh test profiles. Check the three tool names and the optional audit evidence argument without starting a model session.
 
 Run [offline export checks](scripts/check-offline.mjs) with the verified installed absolute cli.mjs path. Optionally pass an absolute local SARIF 2.1.0 schema path as a second argument and make Ajv 6 available via NODE_PATH. On Linux with user namespaces enabled, run in a new network namespace.
 
