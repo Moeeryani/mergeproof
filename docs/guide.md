@@ -1,4 +1,4 @@
-# MergeProof 0.4.0-beta.2
+# MergeProof 0.4.0-beta.3
 
 ## Interpreting benchmark results
 
