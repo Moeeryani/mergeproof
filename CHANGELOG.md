@@ -1,3 +1,9 @@
+# v0.4.0-rc.2 · Unpublished candidate
+
+Refresh the pinned Node and Python runtime images. The optional Alpine and Debian runner builds now update installed OS packages before installing test tools. [Preload the new digests and rebuild optional images](docs/runtime.md#runner-selection) before using runtime checks. Review outstanding advisories first. Static checks and the frozen API are unchanged.
+
+Compare the installed deep audit and scan with Git in a disposable clone using the [candidate check](TESTING.md#rc2). See the [readiness decision, exact artifact hashes and remaining blockers](docs/verification/v0.4.0-rc.2.md).
+
 # v0.4.0-rc.1 · Unpublished candidate
 
 Freeze the beta.3 feature set, CLI and API. Check the [public contract](docs/releases/v0.4.0-freeze.md) against the prior package and verify parser sources and licenses. The optional Docker recipes now pin JavaScript dependencies, Python wheels and the Debian base. Rebuild optional images from the complete [runner directory](integrations/runners) to use the fixes. Vitest runs with file parallelism disabled. See [release notes, local checks and unresolved gates](docs/verification/v0.4.0-rc.1.md).

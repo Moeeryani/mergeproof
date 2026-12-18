@@ -165,3 +165,27 @@ npm audit --prefix integrations/runners/javascript
 ```
 
 The optional JavaScript runner is a separate npm project. Check the actual installed tree as well as the shrinkwrap. A dependency audit result is time-sensitive. If an advisory changes, assess the affected component, rebuild the image and run the four-snapshot and repair regression tests. Do not rewrite the frozen API sample to make a failed check pass.
+
+## RC.2
+
+Use a clean checkout, the [RC.1 checks](#rc1), the [revised runner builds](docs/runtime.md#runner-selection) and the [local installation matrix](#beta3). Confirm the exact CLI package against the tested source before running it. Set CANDIDATE to the absolute path of the reviewed installed package directory. Use a fresh private OUT directory outside the checkout. Resolve both commits locally before starting.
+
+```sh
+python3 scripts/verify-package.py "$ARCHIVE" "$SOURCE" --release
+python3 scripts/check-verifier.py "$ARCHIVE"
+node --test tests/candidate.test.mjs tests/freeze.test.mjs
+python3 scripts/check-candidate.py "$CANDIDATE" "$SOURCE" "$TARGET" > "$OUT/merge.json"
+```
+
+[The comparison](scripts/check-candidate.py) pins commits, runs Git merge-tree in a disposable bare clone, and compares the installed deep evidence audit and incremental scan to Git. Use a full local clone with both revisions and no Git environment overrides. The CLI receives source first. Git receives target first. Inspect both reports. Exit 0 includes REVIEW. Conflicts take precedence with 2, then BLOCK with 1, then INCOMPLETE with 3. A failed comparison or invalid report exits 4. A matching tree alone says nothing about functional safety.
+
+Repeat the [held-out replay and comparisons](benchmark/mergeproof-bench/README.md) and [performance protocol](#alpha6) separately. Check the [editor package](integrations/DISTRIBUTION.md#vs-code-marketplace-and-open-vsx) with the extracted extension as the development path. Compare its code, manifest, README and license to the checkout. Exercise the SDK with the installed server and a disposable fixture. For a standalone skill check, run these commands from the verified source commit.
+
+```sh
+git archive --format=zip -o "$OUT/skill.zip" HEAD skills/mergeproof
+unzip -q "$OUT/skill.zip" -d "$OUT/skill"
+diff -r skills/mergeproof "$OUT/skill/skills/mergeproof"
+node "$OUT/skill/skills/mergeproof/scripts/cli.mjs" demo --evidence --counterexamples --html "$OUT/checkout.html"
+```
+
+On a fresh [checkout fixture](integrations/fixture.mjs), run the [guide examples](docs/guide.md#guided-review-and-reports) with private output paths. For the [generated contracts](docs/extensions.md), use the fixture’s local main branch as the target. Expect a block while generating the files. Verify both tests fail on a committed merge with price 106 and limit 102, then pass after committing a restoration of the limit to 108. Do this only inside the disposable repository.

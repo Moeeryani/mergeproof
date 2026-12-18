@@ -4,7 +4,11 @@
 
 ## Current development
 
-**Feature branch update** · [RC.1 local verification](docs/verification/v0.4.0-rc.1.md) covers the package at 6638287. Observe the [feature and API freeze](docs/releases/v0.4.0-freeze.md). Rebuild optional JavaScript and Python images from the complete runner directory. Older images retain dependency advisories. Run the [RC.1 checks](TESTING.md#rc1). RC.2 should resolve release blockers, verify held-out behavior, performance and distribution packages, and review the merge against main. Keep native Windows and macOS and actual developer sessions open. No outreach, hosted workflows or publishing.
+**Feature branch update** · [RC.2 readiness report](docs/verification/v0.4.0-rc.2.md) covers a01b8ab. Hold publication. The [feature and API freeze](docs/releases/v0.4.0-freeze.md) remains in effect. Run the [candidate comparison](TESTING.md#rc2) again whenever the target or source advances. Both installed checks matched Git against 7b43f7c but returned INCOMPLETE.
+
+Use a healthy Linux Docker environment for the outstanding 13 runtime cases per Node version. The previous environment exhausted process capacity and lost its managed daemon. Preload the [new default digests](docs/runtime.md) and review fresh optional builds and advisories. Avoid running the entire matrix concurrently. Complete native installs, external developer validation, independent labels and release review before any launch. Keep work local. No outreach, hosted workflows or publishing.
+
+[RC.1 local verification](docs/verification/v0.4.0-rc.1.md) covers the previous package at 6638287. Its image IDs predate the RC.2 updates.
 
 [Beta.3 local validation](docs/verification/v0.4.0-beta.3.md) covers 0801f45 and b9616c1. Use the [portable check](TESTING.md#beta3) with reviewed archives and the [voluntary session guide](docs/beta.md). Native Windows and macOS and actual developer sessions carried forward to RC.1. No participants have been contacted. Obtain owner approval before outreach or publishing. Keep tests local.
 
