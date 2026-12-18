@@ -4,10 +4,10 @@
 
 ## Current development
 
-**RC.2 local Linux verification complete · Hold publication.** The [patched runner report](docs/verification/v0.4.0-rc.2-patched.md) covers [2618a64](https://github.com/Moeeryani/mergeproof/commit/2618a6472d0f2a3ff72d57ac70767a0f91ff2d91) on `feature/v0.4.0`. Keep all testing local. Do not use GitHub Actions, publish, tag, merge to main, contact testers or modify the v0.3.1 branch. Use `[skip ci]` on development commits.
+**RC.2 local Linux verification complete · Hold publication.** The [runner advisory recheck](docs/verification/v0.4.0-rc.2-advisories.md) covers the release tooling and revised package at [0687372](https://github.com/Moeeryani/mergeproof/commit/06873726ebe2431e361f1f4d1486371d92cbafc2) on `feature/v0.4.0`. Keep all testing local. Do not use GitHub Actions, publish, tag, merge to main, contact testers or modify the v0.3.1 branch. Use `[skip ci]` on development commits.
 
-- Node 20, 22, 24 and 26 each passed 315 local tests and 13 Docker cases. All 400 test containers were removed. The [runner builds](docs/runtime.md#runner-selection) require two patched plain images and three optional images. Rebuild PHPUnit with BuildKit. The final launcher disables test history so passing assertions stay green on a read-only root.
-- Two verified npm archives matched SHA-256 `e7a1bf0bb3c3167ec5ba128494dce90fa65e2a9bc071681bd6c2aca83658ea0c`. The installed audit and scan both returned PASS against main at 7b43f7c with 174 parsed inputs, no unresolved rules and no skipped discovery documents. Follow [TESTING.md](TESTING.md#rc2) after either revision changes.
+- Node 20, 22, 24 and 26 each passed 318 local tests and 13 Docker cases. An additional cgroup-enforced Node 24 guest run passed all 13 cases. Check [local advisory feeds and unmatched origins](TESTING.md#alpine-runner-advisories) on every image refresh. The [runner builds](docs/runtime.md#runner-selection) require two patched plain images and three optional images. Rebuild PHPUnit with BuildKit. The final launcher disables test history so passing assertions stay green on a read-only root.
+- Two verified npm archives matched SHA-256 `98eec95faaadbf61461768fe6dae339df0394be0ac547e3f35cb85aeb33975ee`. The installed audit and scan both returned PASS against main at 7b43f7c with 176 parsed inputs, no unresolved rules and no skipped discovery documents. Follow [TESTING.md](TESTING.md#rc2) after either revision changes.
 - The [benchmark replay](benchmark/mergeproof-bench/README.md) reproduced the saved outcomes, including four false warnings and four unsupported misses. The largest performance fixture remains partially covered. Keep the [freeze](docs/releases/v0.4.0-freeze.md) and require fresh holdouts before detector changes.
 
 ### Resume here

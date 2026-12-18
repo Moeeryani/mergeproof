@@ -1,0 +1,274 @@
+{
+  "sha256": {
+    "main": "d1ba48c5a042678dfb6603edc383bfde2ab0921e182e0d9f36468e3250d0c3e7",
+    "community": "90b869c63dbf0cafe6aaf67a9267e030b213e2700623199a188ac0efebd3635e"
+  },
+  "images": [
+    {
+      "image": "sha256:8db13d2566cb4b2722457f4e3ddc2f07304c1272e2253b2c05b2fd17cbaaacf6",
+      "alpine": "3.25.1",
+      "packages": 19,
+      "origins": 11,
+      "thresholds": 84,
+      "unmatched": [
+        {
+          "origin": "alpine-baselayout",
+          "version": "3.8.0-r0"
+        },
+        {
+          "origin": "alpine-keys",
+          "version": "2.6-r0"
+        },
+        {
+          "origin": "alpine-base",
+          "version": "3.25.1-r0"
+        },
+        {
+          "origin": "ca-certificates",
+          "version": "20261020-r0"
+        },
+        {
+          "origin": "pax-utils",
+          "version": "1.3.11-r0"
+        }
+      ],
+      "belowFixed": []
+    },
+    {
+      "image": "sha256:e7eb11c1b4f2d8cdf0811b56c5e423e00dc540e9f8a2e79cfb2d3a97df9cfef5",
+      "alpine": "3.25.1",
+      "packages": 38,
+      "origins": 28,
+      "thresholds": 123,
+      "unmatched": [
+        {
+          "origin": ".python-rundeps",
+          "version": "20261216.025244"
+        },
+        {
+          "origin": "alpine-baselayout",
+          "version": "3.8.0-r0"
+        },
+        {
+          "origin": "alpine-keys",
+          "version": "2.6-r0"
+        },
+        {
+          "origin": "alpine-base",
+          "version": "3.25.1-r0"
+        },
+        {
+          "origin": "ca-certificates",
+          "version": "20261020-r0"
+        },
+        {
+          "origin": "gdbm",
+          "version": "1.26-r0"
+        },
+        {
+          "origin": "keyutils",
+          "version": "1.6.3-r4"
+        },
+        {
+          "origin": "krb5-conf",
+          "version": "1.0-r2"
+        },
+        {
+          "origin": "libffi",
+          "version": "3.8.3-r0"
+        },
+        {
+          "origin": "libnsl",
+          "version": "2.0.1-r2"
+        },
+        {
+          "origin": "libverto",
+          "version": "0.3.2-r2"
+        },
+        {
+          "origin": "readline",
+          "version": "8.3.3-r1"
+        },
+        {
+          "origin": "pax-utils",
+          "version": "1.3.11-r0"
+        },
+        {
+          "origin": "tzdata",
+          "version": "2026f-r0"
+        }
+      ],
+      "belowFixed": []
+    },
+    {
+      "image": "sha256:0abdd5702779339119e9c684f030a4f075a5cdf478b2374a40ab1140e53d9b58",
+      "alpine": "3.25.1",
+      "packages": 19,
+      "origins": 11,
+      "thresholds": 84,
+      "unmatched": [
+        {
+          "origin": "alpine-baselayout",
+          "version": "3.8.0-r0"
+        },
+        {
+          "origin": "alpine-keys",
+          "version": "2.6-r0"
+        },
+        {
+          "origin": "alpine-base",
+          "version": "3.25.1-r0"
+        },
+        {
+          "origin": "ca-certificates",
+          "version": "20261020-r0"
+        },
+        {
+          "origin": "pax-utils",
+          "version": "1.3.11-r0"
+        }
+      ],
+      "belowFixed": []
+    },
+    {
+      "image": "sha256:92a705d3e95823ad2a86e67b5468c2ea6d02509223b863c5e66435fc4f38a43a",
+      "alpine": "3.25.1",
+      "packages": 38,
+      "origins": 28,
+      "thresholds": 123,
+      "unmatched": [
+        {
+          "origin": ".python-rundeps",
+          "version": "20261216.025244"
+        },
+        {
+          "origin": "alpine-baselayout",
+          "version": "3.8.0-r0"
+        },
+        {
+          "origin": "alpine-keys",
+          "version": "2.6-r0"
+        },
+        {
+          "origin": "alpine-base",
+          "version": "3.25.1-r0"
+        },
+        {
+          "origin": "ca-certificates",
+          "version": "20261020-r0"
+        },
+        {
+          "origin": "gdbm",
+          "version": "1.26-r0"
+        },
+        {
+          "origin": "keyutils",
+          "version": "1.6.3-r4"
+        },
+        {
+          "origin": "krb5-conf",
+          "version": "1.0-r2"
+        },
+        {
+          "origin": "libffi",
+          "version": "3.8.3-r0"
+        },
+        {
+          "origin": "libnsl",
+          "version": "2.0.1-r2"
+        },
+        {
+          "origin": "libverto",
+          "version": "0.3.2-r2"
+        },
+        {
+          "origin": "readline",
+          "version": "8.3.3-r1"
+        },
+        {
+          "origin": "pax-utils",
+          "version": "1.3.11-r0"
+        },
+        {
+          "origin": "tzdata",
+          "version": "2026f-r0"
+        }
+      ],
+      "belowFixed": []
+    },
+    {
+      "image": "sha256:7f18cdc0b3f7d45c88a4480bafabaa7309c24b1b5052c573389e8c5b1cb10e1d",
+      "alpine": "3.25.1",
+      "packages": 52,
+      "origins": 34,
+      "thresholds": 160,
+      "unmatched": [
+        {
+          "origin": ".python-rundeps",
+          "version": "20261216.025244"
+        },
+        {
+          "origin": "alpine-baselayout",
+          "version": "3.8.0-r0"
+        },
+        {
+          "origin": "alpine-keys",
+          "version": "2.6-r0"
+        },
+        {
+          "origin": "alpine-base",
+          "version": "3.25.1-r0"
+        },
+        {
+          "origin": "argon2",
+          "version": "20190702-r5"
+        },
+        {
+          "origin": "ca-certificates",
+          "version": "20261020-r0"
+        },
+        {
+          "origin": "gdbm",
+          "version": "1.26-r0"
+        },
+        {
+          "origin": "keyutils",
+          "version": "1.6.3-r4"
+        },
+        {
+          "origin": "krb5-conf",
+          "version": "1.0-r2"
+        },
+        {
+          "origin": "libedit",
+          "version": "20260512.3.1-r0"
+        },
+        {
+          "origin": "libffi",
+          "version": "3.8.3-r0"
+        },
+        {
+          "origin": "libnsl",
+          "version": "2.0.1-r2"
+        },
+        {
+          "origin": "libverto",
+          "version": "0.3.2-r2"
+        },
+        {
+          "origin": "readline",
+          "version": "8.3.3-r1"
+        },
+        {
+          "origin": "pax-utils",
+          "version": "1.3.11-r0"
+        },
+        {
+          "origin": "tzdata",
+          "version": "2026f-r0"
+        }
+      ],
+      "belowFixed": []
+    }
+  ]
+}
