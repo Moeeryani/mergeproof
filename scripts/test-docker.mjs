@@ -1,6 +1,5 @@
 // Run just the container portion of the local release matrix. Never pull.
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -27,27 +26,16 @@ function checkEngine() {
   const server = docker("info", "--format", "{{.ServerVersion}}");
   console.log("Docker", server, "Node", process.version);
   const images = new Set();
-  for (const name of ["javascript", "python"]) {
-    const recipe = new URL(
-      "../integrations/runners/" + name + ".Dockerfile",
-      import.meta.url,
-    );
-    const from = readFileSync(recipe, "utf8").split(/\r?\n/)[0];
-    if (!/^FROM [\w./:-]+@sha256:[a-f0-9]{64}$/.test(from))
-      throw Error("Expected a digest-pinned base for " + name);
-    images.add(from.slice(5));
-  }
-  // Both plain runners must exercise their pinned defaults.
-  delete env.MP_NODE;
-  delete env.MP_UNITTEST;
-  for (const key of ["MP_JEST", "MP_VITEST", "MP_PYTEST", "MP_PHPUNIT"]) {
+  for (const key of ["MP_NODE", "MP_UNITTEST", "MP_JEST", "MP_VITEST", "MP_PYTEST", "MP_PHPUNIT"]) {
     if (!/^sha256:[a-f0-9]{64}$/.test(env[key] ?? ""))
       throw Error("Set " + key + " to a reviewed local image ID");
     images.add(env[key]);
   }
+  if (env.MP_UNITTEST === env.MP_PYTEST)
+    throw Error("Plain unittest and pytest must use distinct images");
   for (const image of images) {
     const id = docker("image", "inspect", "--format", "{{.Id}}", image);
-    if (!/^sha256:[a-f0-9]{64}$/.test(id))
+    if (id !== image)
       throw Error("Missing local Docker image " + image);
     console.log(image, id);
   }

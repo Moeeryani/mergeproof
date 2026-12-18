@@ -4,6 +4,7 @@ import { checkCollections } from "./collections.mjs";
 import { lookup, anchor, parseData } from "./data.mjs";
 import { businessPairs, comparison, ops, property } from "./business.mjs";
 
+const fieldLimit = 8192;
 const pointer = (s) => s.replaceAll("~", "~0").replaceAll("/", "~1");
 const normalize = (s) => s.toLowerCase().replace(/[_-]/g, "");
 const scalar = (v) => typeof v === "string" || Number.isFinite(v);
@@ -208,9 +209,9 @@ export function discoverRules(r, { files, read, preload }, history) {
       continue;
     }
     if (path.basename(file) === "package-lock.json") continue;
-    let count = 0;
+    let count = 0, truncated = false;
     function walk(o, ptr, depth) {
-      if (!o || typeof o !== "object" || depth > 12 || count >= 4000) return;
+      if (!o || typeof o !== "object" || depth > 12 || truncated) return;
       const ref = (k) => endpoint(file, ptr + "/" + pointer(k));
       if (!Array.isArray(o)) {
         const n = (k) => Number.isFinite(o[k]);
@@ -248,7 +249,9 @@ export function discoverRules(r, { files, read, preload }, history) {
               );
       }
       for (const [k, v] of Object.entries(o)) {
-        if (++count > 4000) {
+        if (truncated) break;
+        if (++count > fieldLimit) {
+          truncated = true;
           if (touched.has(file)) limited = true;
           else result.skipped++;
           break;

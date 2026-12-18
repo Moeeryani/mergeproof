@@ -12,6 +12,12 @@ def read(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
+def require(condition, context):
+    # These are release checks. Python -O must never turn them off.
+    if not condition:
+        raise ValueError(f"Invalid replay at {context}")
+
+
 prior = read(here.parent / "beta2/candidate.jsonl")
 current = read(results / "decisions.jsonl")
 seen = set()
@@ -19,20 +25,20 @@ changes = Counter()
 limitations = Counter()
 findings = flagged = 0
 for old, new in zip(prior, current, strict=True):
-    assert old["project"] == new["project"]
+    require(old["project"] == new["project"], old["project"])
     for before, after in zip(old["rows"], new["rows"], strict=True):
         sha, legacy, decision, count, reasons = after
-        assert sha not in seen
+        require(sha not in seen, sha)
         seen.add(sha)
-        assert [sha, legacy] == before[:2]
-        assert count == len(before[5])
-        assert len(reasons) == len(set(reasons))
-        assert set(reasons) <= {
+        require([sha, legacy] == before[:2], sha)
+        require(count == len(before[5]), sha)
+        require(len(reasons) == len(set(reasons)), sha)
+        require(set(reasons) <= {
             "gaps", "skipped", "diagnostics", "excluded", "recovered",
             "discoverySkipped", "unresolved", "ruleLimit"
-        }
-        assert bool(before[3]) == ("gaps" in reasons)
-        assert not before[4] or "skipped" in reasons
+        }, sha)
+        require(bool(before[3]) == ("gaps" in reasons), sha)
+        require(not before[4] or "skipped" in reasons, sha)
         if legacy == "BLOCK":
             expected = "BLOCK"
         elif reasons:
@@ -41,14 +47,14 @@ for old, new in zip(prior, current, strict=True):
             expected = "REVIEW"
         else:
             expected = "PASS"
-        assert decision == expected, sha
+        require(decision == expected, f"{sha}: expected {expected}, got {decision}")
         changes[f"{legacy} -> {decision}"] += 1
         limitations.update(reasons)
         findings += count
         flagged += count > 0
 
-assert len(seen) == 2000 and len(prior) == 108
+require(len(seen) == 2000 and len(prior) == 108, "corpus size")
 stats = dict(projects=len(prior), attempts=len(seen), transitions=dict(changes),
              limitations=dict(limitations), findings=findings, withFindings=flagged)
-assert stats == json.loads((results / "stats.json").read_text())
+require(stats == json.loads((results / "stats.json").read_text()), "stats.json")
 print(json.dumps(stats, indent=2))

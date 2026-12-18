@@ -1,3 +1,4 @@
+import { verifyTrees } from "./verify-trees.mjs";
 import { audit } from "../../skills/mergeproof/scripts/audit.mjs";
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
@@ -31,10 +32,9 @@ for (const [i, { project, merges }] of projects.entries()) {
         cwd,
         encoding: "utf8",
       }).trim();
-      if (recorded !== r.tree) throw Error("tree mismatch");
+      verifyTrees(recorded, r);
       if (process.argv[5]) {
         const views = (r.baseReports ?? [r]).map((view) => {
-          if (view.tree !== recorded) throw Error("per-base tree mismatch");
           const inputs = {};
           for (const x of view.semantic?.nonModules ?? [])
             inputs[x.reason] = (inputs[x.reason] ?? 0) + 1;

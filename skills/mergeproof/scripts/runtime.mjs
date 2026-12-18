@@ -2,8 +2,6 @@ import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { posix as path } from "node:path";
 
-const nodeImage =
-  "node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400";
 // Only this fixed launcher sees archive data. Repository code runs in a child
 // with no access to the host checkout, Docker socket or parent environment.
 const launch = `
@@ -23,8 +21,6 @@ if(generated){
 }
 process.exit(result.status===0?0:result.status===1?10:11)
 `;
-const pythonImage =
-  "python:3.12-alpine@sha256:cacea6413405af7efdaae645a67f890109dc8a3b5f138162491a2e56e87306a8";
 const pythonLaunch = `
 import sys,json,base64,pathlib,subprocess,os
 data=json.load(sys.stdin)
@@ -108,13 +104,12 @@ export function runSnapshots(
   const node = ["node", "jest", "vitest"].includes(runner);
   if (!node && !["unittest", "pytest", "phpunit"].includes(runner))
     throw Error("Unsupported test runner");
-  const image =
-    custom ??
-    (runner === "node"
-      ? nodeImage
-      : runner === "unittest"
-        ? pythonImage
-        : null);
+  // Upstream base digests can lag security fixes. Plain runners use
+  // reviewed, locally built image IDs. Never resolve a tag at execution time.
+  const local = runner === "node" ? "MP_NODE" : runner === "unittest" ? "MP_UNITTEST" : null;
+  const image = custom ?? (local && process.env[local]);
+  if (custom == null && local && !/^sha256:[a-f0-9]{64}$/.test(image ?? ""))
+    throw Error("Set " + local + " to a reviewed local image ID or supply --image");
   if (
     !image ||
     !/^(?:sha256:[a-f0-9]{64}|[a-z0-9][a-z0-9._:/-]*@sha256:[a-f0-9]{64})$/.test(

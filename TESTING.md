@@ -137,7 +137,7 @@ Edit [the generator](benchmark/playground.mjs), [template](examples/playground/t
 
 ## RC.1
 
-Use the [local native procedure](#beta3), the [frozen interfaces](docs/releases/v0.4.0-freeze.md) and a clean checkout of the candidate. Keep the full Docker suite opt-in. Build reviewed images from the candidate recipes in [the isolation guide](docs/runtime.md#runner-selection). Set MP_JEST and MP_VITEST to the JavaScript image ID, MP_PYTEST to the Python image ID and MP_PHPUNIT to the PHP image ID. With the required default images present, enable MERGEPROOF_DOCKER=1 and MERGEPROOF_PROPERTIES=1 for the full local run. Install the optional property adapters described above in the test environment.
+Use the [local native procedure](#beta3), the [frozen interfaces](docs/releases/v0.4.0-freeze.md) and a clean checkout of the candidate. Keep the full Docker suite opt-in. Build reviewed images from the candidate recipes in [the isolation guide](docs/runtime.md#runner-selection). Set MP_NODE and MP_UNITTEST to the plain Node and Python image IDs, MP_JEST and MP_VITEST to the JavaScript image ID, MP_PYTEST to the Python image ID and MP_PHPUNIT to the PHP image ID. With the required default images present, enable MERGEPROOF_DOCKER=1 and MERGEPROOF_PROPERTIES=1 for the full local run. Install the optional property adapters described above in the test environment.
 
 ```sh
 node scripts/test-local.mjs
@@ -192,7 +192,7 @@ On a fresh [checkout fixture](integrations/fixture.mjs), run the [guide examples
 
 ### Docker verification
 
-Run one Node version at a time per local Linux Docker engine. Use a host that reaps exited child processes. If Docker stops responding, stop the matrix on that engine. Restore the service or use a [fresh local guest](docs/verification/v0.4.0-rc.2-docker.md#fresh-linux-environment) with its own daemon and storage. Recheck the images and rerun the entire affected Node version. The [test driver](scripts/test-docker.mjs) needs the two pinned default images and all three reviewed optional images from [runner selection](docs/runtime.md#runner-selection). No images are downloaded by the driver.
+Run one Node version at a time per local Linux Docker engine. Use a host that reaps exited child processes. If Docker stops responding, stop the matrix on that engine. Restore the service or use a [fresh local guest](docs/verification/v0.4.0-rc.2-docker.md#fresh-linux-environment) with its own daemon and storage. Recheck the images and rerun the entire affected Node version. The [test driver](scripts/test-docker.mjs) needs the two patched plain targets and all three reviewed optional images from [runner selection](docs/runtime.md#runner-selection). No images are downloaded by the driver.
 
 After reviewing the image IDs and confirming the local socket, use the following commands with the corresponding Node version on PATH. Replace the socket path for rootless installations if necessary.
 
@@ -200,6 +200,8 @@ After reviewing the image IDs and confirming the local socket, use the following
 export DOCKER_HOST=unix:///var/run/docker.sock
 unset DOCKER_CONTEXT DOCKER_TLS DOCKER_TLS_VERIFY DOCKER_CERT_PATH
 docker info --format '{{.ServerVersion}}'
+export MP_NODE="$(docker image inspect --format '{{.Id}}' mp-node)"
+export MP_UNITTEST="$(docker image inspect --format '{{.Id}}' mp-unit)"
 export MP_JEST="$(docker image inspect --format '{{.Id}}' mp-js)"
 export MP_VITEST="$MP_JEST"
 export MP_PYTEST="$(docker image inspect --format '{{.Id}}' mp-pytest)"
