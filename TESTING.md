@@ -134,3 +134,34 @@ node scripts/test-local.mjs
 Open [index.html](examples/playground/index.html) locally. For the optional headless test, make Playwright available to Node and run `node scripts/check-playground-browser.cjs`. Set `MP_CHROMIUM` if using system Chromium. The test loads the document into an offline page, checks all choices in both languages and fails on unexpected requests, script errors or page overflow at mobile and desktop widths.
 
 Edit [the generator](benchmark/playground.mjs), [template](examples/playground/template.html) or [browser code](examples/playground/app.js). Rebuild with `npm run playground:build` only after examining changed outcomes. The generated report includes a script digest and committed observations. See the [private feedback card](docs/beta.md) for voluntary sessions. Never count synthetic checks as developer feedback.
+
+## RC.1
+
+Use the [local native procedure](#beta3), the [frozen interfaces](docs/releases/v0.4.0-freeze.md) and a clean checkout of the candidate. Keep the full Docker suite opt-in. Build reviewed images from the candidate recipes in [the isolation guide](docs/runtime.md#runner-selection). Set MP_JEST and MP_VITEST to the JavaScript image ID, MP_PYTEST to the Python image ID and MP_PHPUNIT to the PHP image ID. With the required default images present, enable MERGEPROOF_DOCKER=1 and MERGEPROOF_PROPERTIES=1 for the full local run. Install the optional property adapters described above in the test environment.
+
+```sh
+node scripts/test-local.mjs
+node scripts/check-vendor.mjs
+node scripts/rc-surface.mjs
+npm run benchmark:verify
+npm run playground:verify
+```
+
+Repeat the API check with the installed package root as its argument. The command imports and runs the reviewed package. To compare legacy behavior, supply two trusted unpacked package roots, each containing its own package.json. Use the archive verifier against the corresponding local Git commit before executing either one.
+
+```sh
+node scripts/rc-surface.mjs "$CANDIDATE"
+node scripts/check-compat.mjs "$PREVIOUS_03" "$CANDIDATE"
+```
+
+For an independent parser build, create a fresh directory outside the checkout. The optional installation and npm audit use the registry. The verification step uses the local lock, esbuild and installed package sources without overwriting the shipped files.
+
+```sh
+prefix=$(mktemp -d)
+npm install --prefix "$prefix" --ignore-scripts --no-fund --no-audit --save-exact yaml@2.9.1 @babel/parser@7.28.5 graphql@16.15.0 esbuild@0.28.2
+npm audit --prefix "$prefix"
+node scripts/check-vendor.mjs "$prefix"
+npm audit --prefix integrations/runners/javascript
+```
+
+The optional JavaScript runner is a separate npm project. Check the actual installed tree as well as the shrinkwrap. A dependency audit result is time-sensitive. If an advisory changes, assess the affected component, rebuild the image and run the four-snapshot and repair regression tests. Do not rewrite the frozen API sample to make a failed check pass.

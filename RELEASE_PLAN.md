@@ -2,7 +2,7 @@
 
 **v0.3.1 stable preparation · Blocked on native checks.** [Agent handover](HANDOVER.md) · [Verification so far](docs/verification/v0.3.1.md)
 
-[v0.4.0-beta.3](docs/verification/v0.4.0-beta.3.md) is in [external validation](docs/releases/v0.4.0.md#beta3--external-validation) on feature/v0.4.0. Linux checks are recorded. Native Windows and macOS and voluntary developer sessions remain open before the RC freeze. Outstanding 0.3.1 checks still gate the release sequence. Keep npm latest on the last verified stable release. Development work and published releases are tracked separately.
+[v0.4.0-rc.1](docs/verification/v0.4.0-rc.1.md) is frozen for local verification on feature/v0.4.0. [RC.2](docs/releases/v0.4.0.md#rc2--independent-verification) is next. Keep native Windows and macOS checks and voluntary developer sessions open through the readiness review. Outstanding 0.3.1 checks still gate the release sequence. Keep npm latest on the last verified stable release. Development work and published releases are tracked separately.
 
 | Sequence | Milestones | Scope |
 | --- | --- | --- |

@@ -1,3 +1,7 @@
+# v0.4.0-rc.1 · Unpublished candidate
+
+Freeze the beta.3 feature set, CLI and API. Check the [public contract](docs/releases/v0.4.0-freeze.md) against the prior package and verify parser sources and licenses. The optional Docker recipes now pin JavaScript dependencies, Python wheels and the Debian base. Rebuild optional images from the complete [runner directory](integrations/runners) to use the fixes. Vitest runs with file parallelism disabled. See [release notes, local checks and unresolved gates](docs/verification/v0.4.0-rc.1.md).
+
 # v0.4.0-beta.3 · Unpublished development
 
 Explore [five offline demos](examples/playground/index.html) in English or Arabic. Reproduce the results with Git and check the migration with SQLite. Add [English](docs/handbook.md) and [Arabic](docs/handbook.ar.md) handbooks, a tested trusted plugin example, a [local installation and upgrade checker](TESTING.md#beta3) and a voluntary [feedback protocol](docs/beta.md). See [verification and remaining gates](docs/verification/v0.4.0-beta.3.md).
