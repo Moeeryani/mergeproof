@@ -24,17 +24,17 @@ def git(repo, *args):
     return subprocess.check_output(["git", *args], cwd=repo, env=ENV, encoding="utf-8")
 
 
-def inventory(cache):
+def inventory(cache, *, prior=PRIOR, pins=PINS, count=7, previous_ids=63123):
     # Compare all ancestors, including commits absent from first-parent history.
-    seen = set(git(HERE, "grep", "-h", "-o", "-E", "[0-9a-f]{40}", PRIOR, "--",
+    seen = set(git(HERE, "grep", "-h", "-o", "-E", "[0-9a-f]{40}", prior, "--",
                    ":(top)benchmark").splitlines())
-    require(len(seen) == 63123, "Incomplete previous benchmark inventory")
+    require(len(seen) == previous_ids, "Incomplete previous benchmark inventory")
     repos = {}
-    require(len(PINS) == 7, "Missing reserve project")
-    for project, tip in PINS.items():
+    require(len(pins) == count, "Missing reserve project")
+    for project, tip in pins.items():
         require(re.fullmatch(r"[\w.-]+/[\w.-]+", project) and re.fullmatch("[0-9a-f]{40}", tip),
                 "Invalid pin")
-        match = subprocess.run(["git", "grep", "-iqF", "-e", project, PRIOR, "--",
+        match = subprocess.run(["git", "grep", "-iqF", "-e", project, prior, "--",
                                 ":(top)benchmark"], cwd=HERE, env=ENV)
         require(match.returncode == 1, f"Cannot establish project separation for {project}")
         repo = cache / project.replace("/", "--")

@@ -1,0 +1,14 @@
+{"project":"ddnexus/pagy","path":"test/unit/pagy/classes/request_test.rb","lines":[127,129],"request":30,"maximum":50,"observation":"limit","result":30,"outcome":"accept"}
+{"project":"ddnexus/pagy","path":"test/unit/pagy/classes/request_test.rb","lines":[133,135],"request":100,"maximum":50,"observation":"limit","result":50,"outcome":"cap"}
+{"project":"ddnexus/pagy","path":"test/unit/pagy/classes/request_test.rb","lines":[140,142],"request":40,"maximum":50,"observation":"limit","result":40,"outcome":"accept"}
+{"project":"django-tastypie/django-tastypie","path":"tests/core/tests/paginator.py","lines":[173,174],"request":1000,"maximum":1000,"observation":"limit","result":1000,"outcome":"accept"}
+{"project":"django-tastypie/django-tastypie","path":"tests/core/tests/paginator.py","lines":[176,177],"request":1001,"maximum":1000,"observation":"limit","result":1000,"outcome":"cap"}
+{"project":"feathersjs/feathers","path":"packages/adapter-commons/test/query.test.ts","lines":[115,117],"request":20,"maximum":10,"observation":"limit","result":10,"outcome":"cap"}
+{"project":"feathersjs/feathers","path":"packages/adapter-commons/test/query.test.ts","lines":[133,135],"request":100,"maximum":10,"observation":"limit","result":10,"outcome":"cap"}
+{"project":"kaminari/kaminari","path":"kaminari-core/test/models/active_record/scopes_test.rb","lines":[120,125],"request":5,"maximum":4,"observation":"rows","result":4,"outcome":"cap"}
+{"project":"marshmallow-code/flask-smorest","path":"tests/test_pagination.py","lines":[424,425],"request":101,"maximum":100,"observation":"http","result":422,"outcome":"reject"}
+{"project":"marshmallow-code/flask-smorest","path":"tests/test_pagination.py","lines":[426,428],"request":11,"maximum":100,"observation":"http","result":200,"outcome":"accept"}
+{"project":"marshmallow-code/flask-smorest","path":"tests/test_pagination.py","lines":[424,425],"request":101,"maximum":10,"observation":"http","result":422,"outcome":"reject"}
+{"project":"marshmallow-code/flask-smorest","path":"tests/test_pagination.py","lines":[426,430],"request":11,"maximum":10,"observation":"http","result":422,"outcome":"reject"}
+{"project":"spring-projects/spring-data-commons","path":"src/test/java/org/springframework/data/web/PageableHandlerMethodArgumentResolverUnitTests.java","lines":[58,60],"request":200,"maximum":100,"observation":"limit","result":100,"outcome":"cap"}
+{"project":"spring-projects/spring-data-commons","path":"src/test/java/org/springframework/data/web/PageableHandlerMethodArgumentResolverUnitTests.java","lines":[292,294],"request":10,"maximum":100,"observation":"limit","result":10,"outcome":"accept"}

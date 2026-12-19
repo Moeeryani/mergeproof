@@ -10,6 +10,8 @@ Separate [controlled cases](benchmark/README.md), [history](benchmark/bench/READ
 
 The [RC.2 accuracy investigation](docs/verification/v0.4.0-rc.2-accuracy.md) isolates the inferred-limit warnings and missed JavaScript guards in 44 paired and boundary cases. Its results are separate from the beta.2 scores. The [identity comparison](benchmark/accuracy/identity/README.md) evaluates the subsequent fix on separate pagination and stock projections. Pagination still produced four false warnings on successful capped responses. Both sets now count as seen.
 
+The [follow-up verification](benchmark/accuracy/review/README.md) compares 30 stock merges with an exact SKU join and 21 JavaScript merges with actual execution. The static audit missed four failures behind calls. A separate set of 14 public pagination assertions remains reserved and unscored.
+
 ## Proposed v0.4.0-beta.2 targets
 
 | Measure | Target |
