@@ -36,7 +36,7 @@ For a quantity and stock in different files, discovery skips the inferred compar
 
 A client can use another service's page limit. Different `service` names alone never discard that warning. Check whether the API rejects oversized requests or caps successful responses.
 
-For cross-file quantity/stock and pageSize/maxPageSize suggestions, sibling `sku` and `service` values respectively now contribute to the suggestion ID and warning fingerprint. This includes safe integers and nonempty strings up to 128 characters. Review old suppressions after upgrading. Check the intended relationship again whenever records change, including when identifiers are absent or outside these limits. Existing explicit rule IDs remain valid.
+For cross-file quantity/stock and pageSize/maxPageSize suggestions, sibling `sku` and `service` values respectively now contribute to the suggestion ID and warning fingerprint. Short strings and safe integers keep their previous fingerprints. Longer strings and structured identifiers now use a digest with sorted object keys and ordered arrays. These identifiers never exclude a product comparison. Identifiers beyond the traversal budget (16 levels or 1,024 values) or containing numbers outside the safe integer range use the entire document for identity. Even a formatting edit can then invalidate a suppression. Review old suppressions after upgrading and recheck relationships when identifiers are absent. Existing explicit rule IDs remain valid.
 
 ## Approve one rule
 

@@ -454,8 +454,16 @@ export function semantics(r, store, impact = false, context) {
     for (const rule of model.rules) {
       const { left, right, op } = rule;
       function operand(ref, name) {
-        const l = link(ref, f, name);
-        return l && own(l.model.values, l.key);
+        // Resolve each snapshot independently. Never call project code.
+        const call = name.endsWith("()");
+        const getter = call && own(get(ref, f)?.getters, name.slice(0, -2));
+        if (call && !getter) return;
+        const l = link(ref, f, call ? getter.name : name);
+        const value = l && own(l.model.values, l.key);
+        if (!call) return value;
+        if (!Number.isFinite(value)) return;
+        const result = value + getter.offset;
+        if (Number.isFinite(result)) return result;
       }
       const states = statesFor((ref) => {
         if (

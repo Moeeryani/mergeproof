@@ -106,7 +106,7 @@ export function mutate({ family, delta, reverse }) {
       tier,
       expected,
       observed: !!hit,
-      supported: family !== "dynamic",
+      supported: true,
       verdict: r.verdict,
       complete: r.decision.coverage.complete,
     };

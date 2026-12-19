@@ -17,7 +17,9 @@ const unwrap = (n) =>
     ? unwrap(n.expression ?? n.argument)
     : n;
 function walk(n, fn) {
-  if (!n || typeof n !== "object" || fn(n) === false) return;
+  if (!n || typeof n !== "object") return;
+  const after = fn(n);
+  if (after === false) return;
   for (const [k, v] of Object.entries(n)) {
     if (
       [
@@ -34,6 +36,7 @@ function walk(n, fn) {
     if (Array.isArray(v)) for (const item of v) walk(item, fn);
     else if (v?.type) walk(v, fn);
   }
+  if (typeof after === "function") after();
 }
 function symbol(n) {
   n = unwrap(n);
@@ -76,6 +79,31 @@ function contract(n) {
     line: n.loc.start.line,
   };
 }
+// Only module-level const functions with one pure return expression.
+// A null descriptor keeps unsupported calls visible as unresolved rules.
+function getter(fn) {
+  if (fn.async || fn.generator || fn.params.length || fn.id) return null;
+  let expr = fn.body;
+  if (expr.type === "BlockStatement") {
+    if (expr.body.length !== 1 || expr.body[0].type !== "ReturnStatement")
+      return null;
+    expr = expr.body[0].argument;
+  }
+  if (expr?.type === "Identifier") return { name: expr.name, offset: 0 };
+  if (
+    expr?.type === "BinaryExpression" &&
+    ["+", "-"].includes(expr.operator) &&
+    expr.left.type === "Identifier" &&
+    expr.right.type === "NumericLiteral" &&
+    Number.isSafeInteger(expr.right.value)
+  )
+    return {
+      name: expr.left.name,
+      offset: expr.operator === "+" ? expr.right.value : -expr.right.value,
+    };
+  return null;
+}
+
 const inverse = {
   "<": ">=",
   ">": "<=",
@@ -119,6 +147,7 @@ export function javascript(file, source, impact = false) {
   const bindings = record(),
     defs = record(),
     values = record(),
+    getters = record(),
     calls = [],
     rules = [],
     exports = record(),
@@ -129,6 +158,11 @@ export function javascript(file, source, impact = false) {
     v = unwrap(v);
     if (["NumericLiteral", "StringLiteral", "BooleanLiteral"].includes(v?.type))
       values[name] = v.value;
+    if (
+      v?.type === "UnaryExpression" && v.operator === "-" &&
+      v.argument.type === "NumericLiteral"
+    )
+      values[name] = -v.argument.value;
     if (v?.type === "ObjectExpression")
       for (const p of v.properties)
         if (!p.computed && p.key?.name)
@@ -165,7 +199,10 @@ export function javascript(file, source, impact = false) {
         const key = d.id.name,
           v = unwrap(d.init);
         if (key) {
-          if (functions.has(v?.type)) defs[key] = contract(v);
+          if (functions.has(v?.type)) {
+            defs[key] = contract(v);
+            if (n.kind === "const" && d.init === v) getters[key] = getter(v);
+          }
           if (n.kind === "const") literal(key, v);
           expose(key);
         }
@@ -202,9 +239,10 @@ export function javascript(file, source, impact = false) {
       }
     }
   }
+  const hasGetters = Object.keys(getters).length > 0;
   function visit(scope, outer = new Set()) {
-    const hidden = new Set(outer),
-      aliases = record();
+    let hidden = new Set(outer);
+    const aliases = record();
     const nested = (n) =>
       functions.has(n.type) ||
       ["ClassMethod", "ObjectMethod", "ClassPrivateMethod"].includes(n.type);
@@ -228,6 +266,30 @@ export function javascript(file, source, impact = false) {
         if (n.type === "VariableDeclarator") hide(n.id);
       });
     }
+    // A lexical binding in a block, loop or catch also shadows a module
+    // getter. Restore the outer scope before processing sibling statements.
+    function enter(n) {
+      let declarations;
+      if (n.type === "BlockStatement" || n.type === "StaticBlock")
+        declarations = n.body;
+      else if (n.type === "SwitchStatement")
+        declarations = n.cases.flatMap((c) => c.consequent);
+      else if (n.type === "CatchClause") declarations = [];
+      else if (n.type === "ForStatement") declarations = [n.init];
+      else if (["ForOfStatement", "ForInStatement"].includes(n.type))
+        declarations = [n.left];
+      else return;
+      const previous = hidden;
+      hidden = new Set(previous);
+      if (n.type === "CatchClause") hide(n.param);
+      for (const decl of declarations) {
+        if (decl?.type === "VariableDeclaration")
+          for (const d of decl.declarations) hide(d.id);
+        if (["FunctionDeclaration", "ClassDeclaration"].includes(decl?.type))
+          hide(decl.id);
+      }
+      return () => { hidden = previous; };
+    }
     const shadowed = (name) => hidden.has(name?.split(".")[0]);
     function addCall(call, member, line) {
       const name = symbol(call.callee);
@@ -242,8 +304,20 @@ export function javascript(file, source, impact = false) {
     function rule(n, negate, kind) {
       if (n?.type !== "BinaryExpression" || !Object.hasOwn(inverse, n.operator))
         return;
-      const left = symbol(n.left),
-        right = symbol(n.right);
+      function operand(expr) {
+        if (
+          kind === "guard" &&
+          expr.type === "CallExpression" &&
+          expr.callee.type === "Identifier" &&
+          expr.arguments.length === 0 &&
+          Object.hasOwn(getters, expr.callee.name) &&
+          !shadowed(expr.callee.name)
+        )
+          return expr.callee.name + "()";
+        return symbol(expr);
+      }
+      const left = operand(n.left),
+        right = operand(n.right);
       if (!left || !right || shadowed(left) || shadowed(right)) return;
       rules.push({
         left,
@@ -279,6 +353,7 @@ export function javascript(file, source, impact = false) {
         const call = callOf(n.object) ?? aliases[symbol(n.object)];
         if (call) addCall(call, n.property.name, line);
       }
+      if (hasGetters) return enter(n);
     });
   }
   visit(tree);
@@ -292,6 +367,7 @@ export function javascript(file, source, impact = false) {
     forward,
     calls,
     values,
+    getters,
     rules,
   };
 }

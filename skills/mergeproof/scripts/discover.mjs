@@ -21,6 +21,32 @@ const endpoint = (file, pointer) => ({ file, pointer });
 const skuToken = (v) =>
   typeof v === "string" && /^[a-z0-9][a-z0-9._:-]*$/i.test(v) && /[a-z]/i.test(v);
 
+// Preserve existing short identifiers. Hash structured identifiers with sorted
+// object keys and ordered arrays. Fall back to the document for values that
+// exceed the traversal budget or cannot be represented losslessly as integers.
+const digest = (value) => createHash("sha256").update(value).digest("hex");
+function identityDigest(value) {
+  let remaining = 1024;
+  function canonical(v, depth) {
+    if (--remaining < 0 || depth > 16) throw Error("Identity limit");
+    if (typeof v === "number" && !Number.isSafeInteger(v))
+      throw Error("Imprecise identity");
+    if (Array.isArray(v)) {
+      if (v.length > remaining) throw Error("Identity limit");
+      return v.map((item) => canonical(item, depth + 1));
+    }
+    if (v && typeof v === "object") {
+      const keys = Object.keys(v);
+      if (keys.length > remaining) throw Error("Identity limit");
+      return Object.fromEntries(
+        keys.sort().map((key) => [key, canonical(v[key], depth + 1)]),
+      );
+    }
+    return v;
+  }
+  return { value: digest(JSON.stringify(canonical(value, 0))) };
+}
+
 const pairs = [
   ["charge", "limit", "lte"],
   ["amount", "maxAmount", "lte"],
@@ -109,12 +135,27 @@ export function discoverRules(r, { files, read, preload }, history) {
   let limited = false;
   // Check a sibling of the anchored operand, including after array reorders.
   // Ambiguous names and missing inputs cannot disprove a possible relation.
+  const identities = new Map(), documents = new Map();
   function identity(ref, side, field) {
     const ptr = side.pointer.slice(0, side.pointer.lastIndexOf("/") + 1) + field;
     const key = lookup(doc(ref, side.file), ptr, side.selectors);
     if (typeof key === "string" && key.length > 0 && key.length <= 128)
       return key;
-    if (Number.isSafeInteger(key)) return key;
+    if (key === undefined || Number.isSafeInteger(key)) return key;
+    // Never turn a digest into a product token. A structured identifier
+    // can invalidate a suppression but cannot exclude a comparison.
+    const file = ref + ":" + side.file;
+    const id = JSON.stringify([file, ptr, side.selectors]);
+    if (!identities.has(id)) {
+      try {
+        identities.set(id, identityDigest(key));
+      } catch {
+        if (!documents.has(file))
+          documents.set(file, { document: digest(read(ref, side.file)) });
+        identities.set(id, documents.get(file));
+      }
+    }
+    return identities.get(id);
   }
   function propose(op, left, right, reason, field) {
     if (!touched.has(left.file) && !touched.has(right.file)) return;

@@ -134,3 +134,27 @@ test("distinct SKUs never hide a missing stock field", (t) => {
   }, {}, { "shop.json": { sku: "sku-B" } });
   assert.equal(limits(review(f))[0].states.candidate, "missing");
 });
+
+test("long and structured identities invalidate stale suppressions without excluding SKUs", (t) => {
+  const long = "part-" + "x".repeat(124);
+  const nested = (v) => Array.from({ length: 20 }).reduce((a) => [a], v);
+  for (const [a, b] of [
+    [long + "a", long + "b"], [{ id: "private-a" }, { id: "private-b" }],
+    [[1, 2], [2, 1]], [null, false], [nested(1), nested(2)],
+    [Number.MAX_SAFE_INTEGER + 1, Number.MAX_SAFE_INTEGER + 3],
+  ]) {
+    const first = review(inventory(t, "same", a));
+    const suppress = [first.decision.signals[0].fingerprint];
+    assert.equal(evaluate(first, { suppress }).verdict, "PASS");
+    const next = review(inventory(t, "same", b));
+    assert.equal(evaluate(next, { suppress }).verdict, "REVIEW");
+    assert.equal(limits(next).length, 1);
+    assert.doesNotMatch(JSON.stringify([next.discovery, next.findings]), /private-b|x{124}/);
+  }
+});
+
+test("changing only structured key order preserves the same policy", (t) => {
+  const a = review(inventory(t, undefined, { name: "n", group: [1, 2] }));
+  const b = review(inventory(t, undefined, { group: [1, 2], name: "n" }));
+  assert.equal(evaluate(b, { suppress: [a.decision.signals[0].fingerprint] }).verdict, "PASS");
+});

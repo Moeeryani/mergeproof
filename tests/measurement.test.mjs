@@ -40,8 +40,14 @@ for (const [i, c] of cases.entries()) {
               : "REVIEW",
         );
       }
-      // Keep discrepancies explicit. Refresh the observation if a future detector improves.
-      assert.deepEqual(result, saved[i]);
+      // Keep beta.2 observations immutable. The exact zero-argument getter
+      // is now supported. Compare all original inputs and labels as well.
+      const prior = saved[i];
+      const expected = c.family === "dynamic"
+        ? { ...prior, supported: true, observed: prior.expected,
+            verdict: prior.expected ? "REVIEW" : "PASS" }
+        : prior;
+      assert.deepEqual(result, expected);
     },
   );
 }
