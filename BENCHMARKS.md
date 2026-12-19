@@ -12,6 +12,8 @@ The [RC.2 accuracy investigation](docs/verification/v0.4.0-rc.2-accuracy.md) iso
 
 The [follow-up verification](benchmark/accuracy/review/README.md) compares 30 stock merges with an exact SKU join and 21 JavaScript merges with actual execution. The static audit missed four failures behind calls. A separate set of 14 public pagination assertions remains reserved and unscored.
 
+The [revised guard checks](benchmark/accuracy/guards/README.md) reproduce all five failing guards as warnings and retain all 12 warnings on changed identifiers. Three safe capped getter calls remain unresolved. The [large scan comparison](docs/verification/v0.4.0-rc.2-guards.md#large-repository-control) records both default omissions and an explicit full scan of the synthetic fixture.
+
 ## Proposed v0.4.0-beta.2 targets
 
 | Measure | Target |
