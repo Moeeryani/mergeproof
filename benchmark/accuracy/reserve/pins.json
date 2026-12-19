@@ -1,0 +1,9 @@
+{
+  "graphql-python/graphene-django": "0e6ef22a87dfaa3c22fce62ddcd7d91d6fe1a830",
+  "graphql/graphql-relay-js": "8fdcf3765bf72e391bca697fe2d7eb49e688d54d",
+  "nestjsx/crud": "d6d3c4ebd844d543ab71b494d424660c448a9d42",
+  "nestjsx/nestjs-typeorm-paginate": "a931fe6169f69614fcb12c5d37334bed912269ed",
+  "ppetzold/nestjs-paginate": "2ea6ca648b04c3d28dae5c15b1c0ea685591b1c7",
+  "uriyyo/fastapi-pagination": "574baafdfc0f12d75a2565f38a14958d34b4223c",
+  "vitalik/django-ninja": "c9dd485c63f08192823dba5ee8bbe5bdc0a032eb"
+}
