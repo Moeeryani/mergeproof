@@ -101,7 +101,7 @@ mergeproof setup | demo | doctor
 mergeproof pr NUMBER [--github-preview FILE]
 Explicit GitHub writes: pr NUMBER --repo OWNER/NAME [--post-comment] [--post-check]
 Compact terminal evidence: --brief
-mergeproof scan SOURCE TARGET [--cache-dir DIR] [--memory-mb 96..1536] [--max-modules 1..3000] [--timeout-ms MS] [--json]
+mergeproof scan SOURCE TARGET [--cache-dir DIR] [--memory-mb 96..1536] [--max-modules 1..12000] [--timeout-ms MS] [--json]
 mergeproof repair SOURCE TARGET [--rule ID] [--patch FILE] [--runner NAME] [--test-out FILE] [--adapter FILE]
 Optional repair verification: --verify [--repeat 2..3] [--image DIGEST]
 Optional model advice: --ai-url URL --model NAME --share-repair [--allow-remote] [--use-api-key]

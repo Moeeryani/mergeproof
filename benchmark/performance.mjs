@@ -105,6 +105,28 @@ if (process.argv[2] === "--reference") {
         row.warmMs.push(p.elapsedMs);
         row.hits = p.cache.modelHits;
       }
+      // Keep the original 384 MiB observations. Measure the explicit larger
+      // budget separately and check both the defect and the repair.
+      const expanded = () => scan("feature", "main", {
+        cwd: f.cwd, cacheDir, memoryMb: 1536, maxModules: 12000,
+      });
+      if (n === 12000) {
+        const full = await expanded();
+        assert.equal(full.tree, ref.tree);
+        assert.equal(full.schedule.selected, n);
+        assert.equal(full.schedule.omitted, 0);
+        assert.equal(full.verdict, "REVIEW");
+        assert.deepEqual(full.findings, cold.findings);
+        const warm = await expanded();
+        assert.deepEqual(warm.findings, full.findings);
+        assert.equal(warm.verdict, full.verdict);
+        row.expanded = {
+          selected: full.schedule.selected, omitted: full.schedule.omitted,
+          verdict: full.verdict, elapsedMs: full.performance.elapsedMs,
+          warmMs: warm.performance.elapsedMs, hits: warm.performance.cache.modelHits,
+          peakRssKiB: Math.max(full.performance.peakRssKiB, warm.performance.peakRssKiB),
+        };
+      }
       f.git("switch", "-q", "feature");
       f.commit("repair", {
         "packages/ui/view.ts":
@@ -114,6 +136,13 @@ if (process.argv[2] === "--reference") {
       assert.ok(!edited.findings.some((f) => f.rule === "return-field"));
       assert.equal(edited.performance.cache.modelMisses, 1);
       assert.equal(edited.performance.cache.indexMisses, 1);
+      if (row.expanded) {
+        const fixed = await expanded();
+        assert.equal(fixed.verdict, "PASS");
+        assert.equal(fixed.schedule.omitted, 0);
+        assert.deepEqual(fixed.findings, []);
+        row.expanded.repaired = fixed.verdict;
+      }
       row.editedMs = edited.performance.elapsedMs;
       row.peakRssKiB = Math.max(row.peakRssKiB, edited.performance.peakRssKiB);
       const median = (times) => [...times].sort((a, b) => a - b)[1];

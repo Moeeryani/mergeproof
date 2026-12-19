@@ -114,6 +114,23 @@ test("a transitive consumer survives a three-module budget in a large workspace"
   assert.equal(tiny.verdict, "INCOMPLETE");
 });
 
+test("large scans require both budgets and preserve exact findings", async (t) => {
+  const f = fixture(t);
+  modules(f, 3001);
+  for (const options of [{ maxModules: 12000, memoryMb: 384 }, { memoryMb: 512 }]) {
+    const limited = await f.run(options);
+    assert.equal(limited.schedule.omitted, 4);
+    assert.equal(limited.verdict, "INCOMPLETE");
+  }
+  const full = await f.run({ maxModules: 12000, memoryMb: 512 });
+  assert.equal(full.performance.limits.modules, 4000);
+  assert.equal(full.schedule.selected, 3004);
+  assert.equal(full.schedule.omitted, 0);
+  assert.equal(full.verdict, "REVIEW");
+  assert.deepEqual(full.findings.map((f) => f.rule), ["return-field"]);
+  await assert.rejects(f.run({ maxModules: 12001 }), /max-modules/);
+});
+
 test("prioritize reverse imports, report capped hints and preserve partial coverage", async (t) => {
   const f = fixture(t);
   const imports = Array.from(

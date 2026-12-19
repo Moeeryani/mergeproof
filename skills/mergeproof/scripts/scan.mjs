@@ -39,10 +39,12 @@ function limitsFor({ memoryMb, maxModules, timeoutMs }) {
     "memory-mb",
   );
   const ratio = Math.min(1, heap / 384);
-  const modules = integer(maxModules ?? 3000, 1, 3000, "max-modules");
+  // Larger scans require explicit consent to both a higher module count
+  // and a larger heap. Keep the default and the other byte budgets fixed.
+  const modules = integer(maxModules ?? 3000, 1, 12000, "max-modules");
   return {
     memoryMb: heap,
-    modules: Math.min(modules, Math.floor(3000 * ratio)),
+    modules: Math.min(modules, Math.floor((3000 * heap) / 384)),
     requestedModules: modules,
     blobBytes: Math.floor(32e6 * ratio),
     indexBytes: Math.floor(16e6 * ratio),
