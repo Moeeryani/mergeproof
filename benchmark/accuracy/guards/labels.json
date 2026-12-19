@@ -1,0 +1,20 @@
+{
+  "guards": [
+    ["fabian-hiller/valibot", "library/src/actions/maxValue/maxValue.test.ts#L249-L251", 0, 10, ">", false],
+    ["fabian-hiller/valibot", "library/src/actions/maxValue/maxValue.test.ts#L249-L251", 10, 10, ">", false],
+    ["fabian-hiller/valibot", "library/src/actions/maxValue/maxValue.test.ts#L499-L505", 11, 10, ">", true],
+    ["fabian-hiller/valibot", "library/src/actions/maxValue/maxValue.test.ts#L499-L505", 9999, 10, ">", true],
+    ["ianstormtaylor/superstruct", "test/validation/max/valid.ts", -1, 0, ">", false],
+    ["ianstormtaylor/superstruct", "test/validation/max/valid-inclusive.ts", 0, 0, ">", false],
+    ["ianstormtaylor/superstruct", "test/validation/max/invalid.ts", 1, 0, ">", true],
+    ["ianstormtaylor/superstruct", "test/validation/max/invalid-exclusive.ts", 0, 0, ">=", true]
+  ],
+  "identities": [
+    [129, {"a":1,"b":"2"}, {"b":"2","a":1}, true],
+    [135, {"a":1,"b":"2"}, {"a":1,"b":"2","c":[]}, false],
+    [153, {"a":[{"b":"c"}]}, {"a":[{"b":"c"}]}, true],
+    [159, {"a":[{"b":"c"}]}, {"a":[{"b":"d"}]}, false],
+    [165, {"a":[{"b":"c"}]}, {"a":[{"c":"c"}]}, false],
+    [171, {}, [], false]
+  ]
+}
