@@ -1,0 +1,7 @@
+# RC.2 guard and identity regression plan
+
+Use 0e039ff as the baseline. Pin [three projects](pins.json) before inspecting assertions. Check history separation against the previous benchmark. Extract upstream numeric maximum tests with explicit success or failure and unequal or equal nested JSON data with explicit expected equality. Freeze the labels before changing the detector. Use Git objects as data only. No project code or dependencies run.
+
+After pinning a candidate, project each supported numeric example into a local zero-argument getter compared to a bound in a second module. Change the value and bound in opposite parents. Check both merge directions and count each tree once. For nested identities reuse only the prior warning suppression with the same paths, roles and values. Record whether the raw finding remains and whether policy matches structural equality. Count misses, false warnings and unverified cases separately. Do not tune on this set. These projections do not establish production accuracy.
+
+Use the [previous authored controls](../review/PLAN.md) for development. Check the positive and negative arithmetic boundaries, shadowing, unsupported dynamics, suppression changes, cold and warm scans, bounded inputs and the exact frozen API. Preserve the original results. Keep the six reserved pagination projects separate. Numeric request and limit alone cannot establish a rejection or identify an unrelated service.
