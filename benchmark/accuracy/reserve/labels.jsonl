@@ -1,0 +1,15 @@
+{"project":"graphql-python/graphene-django","path":"graphene_django/tests/test_query.py","lines":[[672,711]],"field":"first","request":101,"maximum":100,"outcome":"reject"}
+{"project":"graphql-python/graphene-django","path":"graphene_django/tests/test_query.py","lines":[[714,753]],"field":"last","request":101,"maximum":100,"outcome":"reject"}
+{"project":"graphql-python/graphene-django","path":"graphene_django/tests/test_query.py","lines":[[1497,1538]],"field":"first","request":4,"maximum":4,"outcome":"accept"}
+{"project":"graphql-python/graphene-django","path":"graphene_django/tests/test_query.py","lines":[[1548,1586]],"field":"last","request":3,"maximum":100,"outcome":"accept"}
+{"project":"graphql-python/graphene-django","path":"graphene_django/tests/test_query.py","lines":[[1548,1586]],"field":"last","request":3,"maximum":4,"outcome":"accept"}
+{"project":"nestjsx/crud","path":"packages/crud-typeorm/test/b.query-params.spec.ts","lines":[[29,44],[221,234]],"field":"limit","request":4,"maximum":5,"outcome":"accept"}
+{"project":"nestjsx/crud","path":"packages/crud-typeorm/test/b.query-params.spec.ts","lines":[[29,44],[235,245]],"field":"limit","request":7,"maximum":5,"outcome":"cap"}
+{"project":"ppetzold/nestjs-paginate","path":"src/paginate.spec.ts","lines":[[524,539]],"field":"limit","request":20,"maximum":2,"outcome":"cap"}
+{"project":"uriyyo/fastapi-pagination","path":"tests/test_api.py","lines":[[420,459]],"field":"get.size","request":5,"maximum":100,"outcome":"accept"}
+{"project":"uriyyo/fastapi-pagination","path":"tests/test_api.py","lines":[[477,507]],"field":"post.size","request":5,"maximum":100,"outcome":"accept"}
+{"project":"vitalik/django-ninja","path":"tests/test_pagination.py","lines":[[194,197],[516,518]],"field":"page_size","request":30,"maximum":20,"outcome":"cap"}
+{"project":"vitalik/django-ninja","path":"tests/test_pagination.py","lines":[[546,562]],"field":"global.limit","request":1000,"maximum":1000,"outcome":"accept"}
+{"project":"vitalik/django-ninja","path":"tests/test_pagination.py","lines":[[593,618]],"field":"global.limit","request":1001,"maximum":1000,"outcome":"reject"}
+{"project":"vitalik/django-ninja","path":"tests/test_pagination.py","lines":[[621,628],[631,632]],"field":"endpoint.limit","request":500,"maximum":50,"outcome":"cap"}
+{"project":"vitalik/django-ninja","path":"tests/test_pagination.py","lines":[[621,628],[635,636]],"field":"endpoint.limit","request":30,"maximum":50,"outcome":"accept"}

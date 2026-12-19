@@ -1,0 +1,30 @@
+[
+  {
+    "project": "ppetzold/nestjs-paginate",
+    "revisions": [
+      "8378702b4a633fbfb5b8eea88e075939c0a7182e",
+      "477180cb810667183fd2c6218c9a987d084da9f9"
+    ],
+    "request": 20,
+    "maximum": 2,
+    "expectedRows": 2,
+    "observedRows": [
+      5,
+      2
+    ]
+  },
+  {
+    "project": "vitalik/django-ninja",
+    "revisions": [
+      "e290da0a7decb1a2b60160fc1f299187476dba2e",
+      "b010ba23a781281812f37beb50f4f1f14c0172f6"
+    ],
+    "request": 1001,
+    "maximum": 1000,
+    "expected": "less_than_equal",
+    "observed": [
+      "accept",
+      "less_than_equal"
+    ]
+  }
+]
