@@ -1,0 +1,136 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { audit, evaluate, scan } from "../skills/mergeproof/scripts/audit.mjs";
+import { repo } from "../benchmark/fixtures.mjs";
+
+function inventory(t, sku, stockSku, options = {}) {
+  const f = repo();
+  t.after(f.close);
+  const order = (quantity, key) => ({ "order.json": { sku: key, quantity } });
+  const stock = (stock, key) => ({ "warehouse/stock.json": { sku: key, stock } });
+  const base = { ...order(4, sku), ...stock(12, stockSku) };
+  if (options.rule) base[".mergeproof.json"] = { rules: [options.rule] };
+  f.branches(base, order(10, sku), stock(8, options.next ?? stockSku));
+  return f;
+}
+
+const review = (f) => audit("feature", "main", { cwd: f.cwd, deep: true, evidence: true });
+const limits = (r) => r.findings.filter((x) => x.rule === "inferred-lte");
+
+test("different stable SKUs do not create an inferred constraint or strict block", async (t) => {
+  const f = inventory(t, "part-a", "part-b");
+  const r = review(f);
+  assert.equal(r.decision.coverage.complete, true);
+  assert.equal(evaluate(r, { blockOnReview: true }).verdict, "PASS");
+  assert.deepEqual(r.discovery.suggestions, []);
+  assert.deepEqual(limits(r), []);
+  const result = await scan("feature", "main", { cwd: f.cwd });
+  assert.equal(result.verdict, "PASS");
+  assert.deepEqual(limits(result), []);
+});
+
+test("quantity and stock stay linked through missing or ambiguous identity", (t) => {
+  for (const [a, b] of [
+    ["item", "item"], ["item", undefined], [null, "item"], [" ", "item"],
+    ["item", "ITEM"], ["item ", "item"], [1, "other"], [false, "item"], ["001", "1"],
+  ]) {
+    const r = review(inventory(t, a, b));
+    assert.equal(limits(r).length, 1, JSON.stringify([a, b]));
+    assert.equal(r.verdict, "REVIEW");
+  }
+});
+
+test("changing identity on either side of a merge retains the warning", (t) => {
+  for (const [before, after] of [["b", "a"], ["a", "b"], ["b", "c"]]) {
+    const f = inventory(t, "a", before, { next: after });
+    for (const [source, target] of [["feature", "main"], ["main", "feature"]]) {
+      const r = audit(source, target, { cwd: f.cwd, deep: true, evidence: true });
+      assert.equal(limits(r).length, 1);
+    }
+  }
+});
+
+test("a declared relation across SKUs still blocks", (t) => {
+  const rule = {
+    id: "substitute", op: "lte",
+    left: { file: "order.json", pointer: "/quantity" },
+    right: { file: "warehouse/stock.json", pointer: "/stock" },
+  };
+  const r = review(inventory(t, "blue", "red", { rule }));
+  assert.equal(r.verdict, "BLOCK");
+  assert.equal(r.decision.signals.find((s) => s.rule === rule.id).evidence, "E3");
+  assert.deepEqual(r.discovery.suggestions, []);
+});
+
+test("a prior SKU suppression does not suppress another item's warning", (t) => {
+  const r = review(inventory(t, "private-A", "private-A"));
+  const suppress = [r.decision.signals[0].fingerprint];
+  assert.equal(evaluate(r, { suppress }).verdict, "PASS");
+  const other = review(inventory(t, "private-B", "private-B"));
+  assert.equal(evaluate(other, { suppress }).verdict, "REVIEW");
+  assert(!JSON.stringify(other.discovery).includes("private-B"));
+  assert(!JSON.stringify(other.findings).includes("private-B"));
+});
+
+test("nested service changes invalidate suppressions across JSON and YAML", (t) => {
+  const f = repo();
+  t.after(f.close);
+  const client = (page_size) => ({
+    "request.json": { "a/b~c": { page_size, service: "catalog" } },
+  });
+  const server = (cap, service) => ({
+    "limits.yml": `two:\n  service: ${service}\n  max-page-size: ${cap}\n`,
+  });
+  f.branches({ ...client(2), ...server(12, "billing") }, client(10), server(7, "billing"));
+  const r = review(f);
+  assert.equal(limits(r).length, 1);
+  const [p] = r.discovery.suggestions;
+  assert.equal(p.left.pointer, "/a~1b~0c/page_size");
+  assert.equal(p.right.pointer, "/two/max-page-size");
+  const suppress = [r.decision.signals[0].fingerprint];
+  f.git("switch", "-q", "feature");
+  f.commit("Change provider", server(7, "catalog"));
+  assert.equal(evaluate(review(f), { suppress }).verdict, "REVIEW");
+});
+
+test("SKU filtering follows anchored records after reordering", (t) => {
+  const f = repo();
+  t.after(f.close);
+  const left = (quantity) => ({ "cart.json": [{ sku: "new", quantity }] });
+  const a = { sku: "new", stock: 12 }, b = { sku: "old", stock: 13 };
+  f.branches({ ...left(2), "shop.json": [a, b] }, left(10), {
+    "shop.json": [{ ...b, stock: 5 }, { ...a, stock: 6 }],
+  });
+  const r = review(f);
+  assert.equal(limits(r).length, 1);
+  assert.equal(r.discovery.suggestions[0].right.selectors[0].value, "new");
+});
+
+test("a caller and its provider can have different service names", (t) => {
+  const f = repo();
+  t.after(f.close);
+  const client = (pageSize) => ({
+    "client.json": { service: "portal", pageSize },
+  });
+  const server = (maxPageSize) => ({
+    "server.json": { service: "search", maxPageSize },
+  });
+  f.branches({
+    ...client(2), ...server(10),
+    "request.js": 'import client from "./client.json";\nfetch("/search?take=" + client.pageSize);\n',
+    "search.js": 'import server from "./server.json";\nexport const valid = (take) => take <= server.maxPageSize;\n',
+  }, client(9), server(5));
+  const r = review(f);
+  assert.equal(limits(r).length, 1);
+  assert.equal(r.verdict, "REVIEW");
+});
+
+test("distinct SKUs never hide a missing stock field", (t) => {
+  const f = repo();
+  t.after(f.close);
+  f.branches({
+    "order.json": { sku: "sku-A", quantity: 1 },
+    "shop.json": { sku: "sku-B", stock: 8 },
+  }, {}, { "shop.json": { sku: "sku-B" } });
+  assert.equal(limits(review(f))[0].states.candidate, "missing");
+});

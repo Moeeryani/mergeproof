@@ -18,15 +18,18 @@ const signature = ({ op, left, right }) =>
   JSON.stringify([op, keyOf(left), keyOf(right)]);
 const endpoint = (file, pointer) => ({ file, pointer });
 
+const skuToken = (v) =>
+  typeof v === "string" && /^[a-z0-9][a-z0-9._:-]*$/i.test(v) && /[a-z]/i.test(v);
+
 const pairs = [
   ["charge", "limit", "lte"],
   ["amount", "maxAmount", "lte"],
   ["orderTotal", "creditLimit", "lte"],
-  ["quantity", "stock", "lte"],
+  ["quantity", "stock", "lte", "sku"],
   ["leaseMs", "timeoutMs", "lte"],
   ["retryDelayMs", "timeoutMs", "lte"],
   ["minPrice", "maxPrice", "lte"],
-  ["pageSize", "maxPageSize", "lte"],
+  ["pageSize", "maxPageSize", "lte", "service"],
   ["currency", "supportedCurrencies", "contains"],
   ["defaultCurrency", "currencies", "contains"],
   ["locale", "supportedLocales", "contains"],
@@ -104,7 +107,16 @@ export function discoverRules(r, { files, read, preload }, history) {
   checkCollections(r, files, doc, preload, eligible);
   const value = (ref, e) => lookup(doc(ref, e.file), e.pointer, e.selectors);
   let limited = false;
-  function propose(op, left, right, reason) {
+  // Check a sibling of the anchored operand, including after array reorders.
+  // Ambiguous names and missing inputs cannot disprove a possible relation.
+  function identity(ref, side, field) {
+    const ptr = side.pointer.slice(0, side.pointer.lastIndexOf("/") + 1) + field;
+    const key = lookup(doc(ref, side.file), ptr, side.selectors);
+    if (typeof key === "string" && key.length > 0 && key.length <= 128)
+      return key;
+    if (Number.isSafeInteger(key)) return key;
+  }
+  function propose(op, left, right, reason, field) {
     if (!touched.has(left.file) && !touched.has(right.file)) return;
     left = anchor(doc(r.base, left.file), left);
     right = anchor(doc(r.base, right.file), right);
@@ -116,9 +128,11 @@ export function discoverRules(r, { files, read, preload }, history) {
       return;
     }
     const states = {};
+    let numeric = true;
     for (const [key, ref] of Object.entries(refs)) {
       const x = value(ref, left),
         y = value(ref, right);
+      if (field && !(Number.isFinite(x) && Number.isFinite(y))) numeric = false;
       states[key] = comparison(op, x, y);
       if ((key === "base" || key === "target") && states[key] !== "pass")
         return;
@@ -132,8 +146,32 @@ export function discoverRules(r, { files, read, preload }, history) {
       )
     )
       return;
+    // Keep policy deduplication endpoint-based. Only the suggestion ID and
+    // consequently its suppression fingerprint depend on record identity.
+    let identityKey = sig;
+    if (field && left.file !== right.file) {
+      const keys = Object.values(refs).map((ref) => [
+        identity(ref, left, field),
+        identity(ref, right, field),
+      ]);
+      // Distinct SKUs identify different products. Distinct service names
+      // can identify the two ends of the very same request.
+      const [[a, b]] = keys;
+      if (
+        field === "sku" &&
+        numeric &&
+        skuToken(a) &&
+        skuToken(b) &&
+        a.toLowerCase() !== b.toLowerCase() &&
+        keys.every(([x, y]) => x === a && y === b)
+      )
+        return;
+      if (keys.some(([x, y]) => x !== undefined || y !== undefined))
+        identityKey = JSON.stringify([sig, field, keys]);
+    }
     const id =
-      "suggest-" + createHash("sha256").update(sig).digest("hex").slice(0, 12);
+      "suggest-" +
+      createHash("sha256").update(identityKey).digest("hex").slice(0, 12);
     const status =
       states.candidate === "pass"
         ? "consistent"
@@ -292,7 +330,7 @@ export function discoverRules(r, { files, read, preload }, history) {
       walk(obj, "", 0);
   }
   // Pair only named roles with compatible shapes. Never infer from equal values alone.
-  for (const [x, y, op] of pairs) {
+  for (const [x, y, op, field] of pairs) {
     // A lone role cannot form a contract. Report truncation only when
     // there is a counterpart and the pair could include a changed file.
     const left = normalize(x),
@@ -324,6 +362,7 @@ export function discoverRules(r, { files, read, preload }, history) {
           op,
           ...(op === "contains" ? [b.e, a.e] : [a.e, b.e]),
           "field roles " + x + " and " + y,
+          field,
         );
       }
   }

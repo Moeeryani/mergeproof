@@ -30,6 +30,14 @@ See `discovery.suggestions` in JSON for the exact endpoints, operator, stable ID
 
 Every proposed relation must hold in the base and target. A previously broken constraint, a new field without a baseline or an arbitrary application formula can escape discovery. The engine accepts JSON and strict YAML. Records with a unique id, sku, key or code keep their identity after a reorder. Other records use positional pointers. Changed or duplicated identifiers can invalidate the lookup. Exported selectors include the identifier value. Treat reports and drafts as private.
 
+## Product identity and suppressions
+
+For a quantity and stock in different files, discovery skips the inferred comparison when their sibling `sku` values identify different products in all four snapshots. Each SKU must stay unchanged and both amounts must remain numeric. The check uses exact lowercase field names and nonempty ASCII tokens of up to 128 characters, starting with a letter or digit, containing at least one letter and otherwise allowing dots, underscores, colons and hyphens. Case-only differences, numeric identifiers and ambiguous or missing values preserve the comparison. Declare an explicit rule for substitutions or shared inventory across SKUs. Declared rules still run.
+
+A client can use another service's page limit. Different `service` names alone never discard that warning. Check whether the API rejects oversized requests or caps successful responses.
+
+For cross-file quantity/stock and pageSize/maxPageSize suggestions, sibling `sku` and `service` values respectively now contribute to the suggestion ID and warning fingerprint. This includes safe integers and nonempty strings up to 128 characters. Review old suppressions after upgrading. Check the intended relationship again whenever records change, including when identifiers are absent or outside these limits. Existing explicit rule IDs remain valid.
+
 ## Approve one rule
 
 Inspect the evidence and reproduce the failure. Pick only the relevant entries from candidates.json, add them to the existing target [policy](contracts.md) with unique IDs, review that change and repeat the audit. Suggestions never modify the active policy. An empty suggestions list means there is nothing to promote. The export caps at 200 rules with suspected violations first.

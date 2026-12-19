@@ -2,7 +2,9 @@
 
 Disable automatic Git maintenance in disposable fixtures and the CLI demo to prevent detached jobs from accumulating. The [local Docker check](TESTING.md#docker-verification) verifies the engine and local images before running the 13 cases serially.
 
-Use [patched local runners](docs/runtime.md#runner-selection) for opt-in execution. Set MP_NODE and MP_UNITTEST to reviewed plain image IDs or supply an explicit immutable image. The PHPUnit runner now uses Alpine and disables test history on the read-only filesystem. [Compare installed Alpine packages with local advisory feeds](TESTING.md#alpine-runner-advisories) before use. Static checks and the frozen API are unchanged.
+Use [patched local runners](docs/runtime.md#runner-selection) for opt-in execution. Set MP_NODE and MP_UNITTEST to reviewed plain image IDs or supply an explicit immutable image. The PHPUnit runner now uses Alpine and disables test history on the read-only filesystem. [Compare installed Alpine packages with local advisory feeds](TESTING.md#alpine-runner-advisories) before use. The frozen API is unchanged.
+
+Correct [cross-file limit discovery](docs/discovery.md#product-identity-and-suppressions) for different stable product SKUs. Inferred quantity and pagination warnings now account for sibling record identities in suppression fingerprints. Recheck affected suppressions. Declared rules retain their existing behavior.
 
 Compare the installed deep audit and scan with Git in a disposable clone using the [candidate check](TESTING.md#rc2). See the [readiness decision, exact artifact hashes and remaining blockers](docs/verification/v0.4.0-rc.2.md).
 
