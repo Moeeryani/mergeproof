@@ -8,6 +8,8 @@ The local replay covers 18,589 historical merges from 403 projects. It also test
 
 Separate [controlled cases](benchmark/README.md), [history](benchmark/bench/README.md), [reconstructed merges](benchmark/registry/README.md) and [framework studies](benchmark/frameworks/README.md). Tree agreement verifies reconstruction only.
 
+The [RC.2 accuracy investigation](docs/verification/v0.4.0-rc.2-accuracy.md) isolates the inferred-limit warnings and missed JavaScript guards in 44 paired and boundary cases. Its results are separate from the beta.2 scores.
+
 ## Proposed v0.4.0-beta.2 targets
 
 | Measure | Target |

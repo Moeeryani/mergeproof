@@ -1,4 +1,4 @@
-# MergeProof agent handover · 18 December 2026
+# MergeProof agent handover · 19 December 2026
 
 **[RC.1 GitHub prerelease](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) published at 678f4c0 and verified on [npm rc](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.3.1-rc.1).** The owner approved deferring native Windows and macOS validation for this candidate only. Complete those checks before stable. Keep main and npm latest unchanged until explicit stable approval.
 
@@ -7,12 +7,13 @@
 **RC.2 local Linux verification complete · Hold publication.** The [runner advisory recheck](docs/verification/v0.4.0-rc.2-advisories.md) covers the release tooling and revised package at [0687372](https://github.com/Moeeryani/mergeproof/commit/06873726ebe2431e361f1f4d1486371d92cbafc2) on `feature/v0.4.0`. Keep all testing local. Do not use GitHub Actions, publish, tag, merge to main, contact testers or modify the v0.3.1 branch. Use `[skip ci]` on development commits.
 
 - Node 20, 22, 24 and 26 each passed 318 local tests and 13 Docker cases. An additional cgroup-enforced Node 24 guest run passed all 13 cases. Check [local advisory feeds and unmatched origins](TESTING.md#alpine-runner-advisories) on every image refresh. The [runner builds](docs/runtime.md#runner-selection) require two patched plain images and three optional images. Rebuild PHPUnit with BuildKit. The final launcher disables test history so passing assertions stay green on a read-only root.
-- Two verified npm archives matched SHA-256 `98eec95faaadbf61461768fe6dae339df0394be0ac547e3f35cb85aeb33975ee`. The installed audit and scan both returned PASS against main at 7b43f7c with 176 parsed inputs, no unresolved rules and no skipped discovery documents. Follow [TESTING.md](TESTING.md#rc2) after either revision changes.
-- The [benchmark replay](benchmark/mergeproof-bench/README.md) reproduced the saved outcomes, including four false warnings and four unsupported misses. The largest performance fixture remains partially covered. Keep the [freeze](docs/releases/v0.4.0-freeze.md) and require fresh holdouts before detector changes.
+- Two verified npm archives matched SHA-256 `98eec95faaadbf61461768fe6dae339df0394be0ac547e3f35cb85aeb33975ee`. At 0687372 the installed audit and scan both returned PASS against main at 7b43f7c with 176 parsed inputs, no unresolved rules and no skipped discovery documents. Follow [TESTING.md](TESTING.md#rc2) after either revision changes.
+- The [benchmark replay](benchmark/mergeproof-bench/README.md) reproduced the saved outcomes, including four false warnings and four unsupported misses. The largest performance fixture remains partially covered.
+- The [accuracy investigation](docs/verification/v0.4.0-rc.2-accuracy.md) reproduced all 44 new trees in both directions on Node 20–26. Record identity changes can invalidate the reason for a suppression while leaving its fingerprint unchanged. Recheck suppressions and inspect retained comparisons for computed guards. The installed audit and scan passed at 59bdb11 with 178 parsed inputs against 7b43f7c.
 
 ### Resume here
 
-Review the [remaining gates](docs/releases/v0.4.0.md#rc2--independent-verification). Native Windows and macOS verification, external developer feedback, independent production labels and a second reviewer remain outstanding. Preserve the 0.3.1 release sequence. Refresh advisories and package identity before a separately authorized release.
+Keep the [freeze](docs/releases/v0.4.0-freeze.md). Reserve fresh projects and independent labels before detector changes. Treat the scored controls as regression cases. Review the [remaining gates](docs/releases/v0.4.0.md#rc2--independent-verification). Native Windows and macOS verification, external developer feedback, independent production labels and a second reviewer remain outstanding. Preserve the 0.3.1 release sequence. Refresh advisories and package identity before a separately authorized release.
 
 [RC.1 local verification](docs/verification/v0.4.0-rc.1.md) covers the previous package at 6638287. Its image IDs predate the RC.2 updates.
 
