@@ -4,6 +4,8 @@ Download [index.html](index.html) and open it locally. Start with **Holdout** fo
 
 The [protocol](PROTOCOL.md) and [project split](pins.json) were committed at [5dbb362](https://github.com/Moeeryani/mergeproof/commit/5dbb362) before scoring. Detectors stayed at beta.1. The catalog construction and mutation fixtures are separate controlled experiments. Their outcomes cannot estimate production accuracy. See the [verification report](../../docs/verification/v0.4.0-beta.2.md) for the local results and open release gates.
 
+[RC.2 follow-up](../accuracy/guards/README.md) covers the getter fix. The beta.2 dashboard and observations here remain historical. The current replay detects the formerly unsupported numeric getter. The unrelated charge and limit warnings remain.
+
 ## Verify the saved evidence
 
 From the checkout root, use Node 20 or 24, Python 3.10+ with SQLite and a recent Git with merge-tree stdin support. The recorded replay used Node 24.22.3, Python 3.12.14 and Git 2.56.1 on Linux. These commands work without a network or a repository cache.
@@ -15,7 +17,10 @@ cd benchmark/mergeproof-bench
 python3 -B catalog.py --verify
 OUT=$(mktemp -d)
 node reconstruct.mjs > "$OUT/trees.jsonl" && cmp trees.jsonl "$OUT/trees.jsonl"
-node mutations.mjs > "$OUT/mutations.jsonl" && cmp mutations.jsonl "$OUT/mutations.jsonl"
+node mutations.mjs > "$OUT/mutations.jsonl"
+# The RC.2 getter fix changes ten rows. The measurement suite above checks all 80.
+# For the historical byte comparison, run both commands at 0e039ff.
+# cmp mutations.jsonl "$OUT/mutations.jsonl"
 ```
 
 The verification command checks the stored inputs, recomputes [scores and SHA-256 digests](score.json) and compares both generated files byte for byte. It does not fetch or replay history. Use `npm run benchmark:dashboard` from the root to deliberately rebuild the scores and HTML after reviewing a change. A new detector version needs a distinct run and a fresh holdout.

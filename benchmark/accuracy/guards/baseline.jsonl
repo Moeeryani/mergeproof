@@ -1,0 +1,14 @@
+{"guard":0,"reject":false,"tree":"ac815b8c8dd0c337ea52557d20dca9710f0c000e","complete":true,"comparison":null,"verdict":"PASS"}
+{"guard":1,"reject":false,"tree":"1831a84d66987ddb1d9076b1b7a7ba76734b4cdf","complete":true,"comparison":null,"verdict":"PASS"}
+{"guard":2,"reject":true,"tree":"9d6ab9b1fee874aab8a76169be4b14f9a90f7c5a","complete":true,"comparison":null,"verdict":"PASS"}
+{"guard":3,"reject":true,"tree":"ce674e4388d59516e346bc51db7d35dbd04e2c41","complete":true,"comparison":null,"verdict":"PASS"}
+{"guard":4,"reject":false,"tree":"cf5d31e11a77f7a46698129e4677faf1019c52bb","complete":true,"comparison":null,"verdict":"PASS"}
+{"guard":5,"reject":false,"tree":"2d6192fb4baa9f423ef840c7a13e92fcad947c03","complete":true,"comparison":null,"verdict":"PASS"}
+{"guard":6,"reject":true,"tree":"fdbd4c8a87aee02914871a7915f34ed668ab0f8f","complete":true,"comparison":null,"verdict":"PASS"}
+{"guard":7,"reject":true,"tree":"da23561e6fc1d1156f0f838603b472e24bec87cc","complete":true,"comparison":null,"verdict":"PASS"}
+{"line":129,"equal":true,"before":"92ef47a11af8d14cd46b9320adfde4da5916c169","tree":"640b0797a6e519e5ec41f557b381cc120a0188dc","complete":true,"verdict":"PASS"}
+{"line":135,"equal":false,"before":"92ef47a11af8d14cd46b9320adfde4da5916c169","tree":"83be05ffb4e959f38aebf258e24b72d5dd96bb44","complete":true,"verdict":"PASS"}
+{"line":153,"equal":true,"before":"2927c581ecee8ffcdb394baf1d40f65011bdb8ac","tree":"2927c581ecee8ffcdb394baf1d40f65011bdb8ac","complete":true,"verdict":"PASS"}
+{"line":159,"equal":false,"before":"2927c581ecee8ffcdb394baf1d40f65011bdb8ac","tree":"bc58fce43afaac7150a306ba64809a0a72ffbb6c","complete":true,"verdict":"PASS"}
+{"line":165,"equal":false,"before":"2927c581ecee8ffcdb394baf1d40f65011bdb8ac","tree":"572ebb370b4f051c94855e848666111df98b7f83","complete":true,"verdict":"PASS"}
+{"line":171,"equal":false,"before":"fe4a3b66157459fa70c7aef59d5f70e260765450","tree":"ff56fc014bb6d3b3b5f41125f3bb70477d189a7f","complete":true,"verdict":"PASS"}

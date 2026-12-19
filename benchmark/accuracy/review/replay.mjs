@@ -14,7 +14,8 @@ const { audit, evaluate } = await import(pathToFileURL(
 const emit = (row) => console.log(JSON.stringify(row));
 const states = (candidate) => ({ base: "pass", target: "pass", source: "pass", candidate });
 
-function trial(files, inspect) {
+const revised = process.argv[3] === "--revised";
+function trial(files, inspect, unresolved = false) {
   const f = repo();
   try {
     f.branches(...files);
@@ -28,9 +29,9 @@ function trial(files, inspect) {
     const review = (source, target) => {
       const r = audit(source, target, { cwd: f.cwd, deep: true, evidence: true });
       assert.equal(r.tree, tree);
-      assert.equal(r.decision.coverage.complete, true);
-      assert.equal(r.decision.coverage.views[0].unresolved, 0);
-      assert.equal(r.verdict, r.findings.length ? "REVIEW" : "PASS");
+      assert.equal(r.decision.coverage.complete, !unresolved);
+      assert.equal(r.decision.coverage.views[0].unresolved, Number(unresolved));
+      assert.equal(r.verdict, unresolved ? "INCOMPLETE" : r.findings.length ? "REVIEW" : "PASS");
       assert.equal(r.decision.signals.length, r.findings.length);
       for (const s of r.decision.signals) {
         assert.equal(s.evidence, "E2");
@@ -127,8 +128,8 @@ for (const field of ["sku", "service"]) {
     assert.equal(first.verdict, "PASS");
     const next = warning(field, after, first.fingerprint);
     assert.notEqual(first.tree, next.tree);
-    if (supported) assert.equal(next.verdict, "REVIEW");
-    emit({ field, change, supported, raw: 1, reused: next.verdict });
+    if (revised || supported) assert.equal(next.verdict, "REVIEW");
+    emit({ field, change, supported: revised || supported, raw: 1, reused: next.verdict });
   }
 }
 
@@ -174,6 +175,7 @@ for (const [name, code, rejected] of [
       ...request(4), ...limit(32),
       "check.mjs": 'import { n } from "./request.mjs";\nimport { cap } from "./limit.mjs";\n' + code,
     };
+    const unresolved = revised && name === "capped";
     const result = trial([base, request(n), limit(16)], (reads) => {
       const snapshots = [base, { ...base, ...request(n) }, { ...base, ...limit(16) },
         { ...base, ...request(n), ...limit(16) }];
@@ -182,11 +184,17 @@ for (const [name, code, rejected] of [
       return (r) => {
         const rules = r.semantic.rules;
         assert(rules.length <= 1);
-        if (name === "direct") assert.equal(rules.length, 1);
+        if (revised) assert.equal(rules.length, Number(name !== "shadow"));
+        else if (name === "direct") assert.equal(rules.length, 1);
         if (rules.length) {
           assert.equal(rules[0].file, "check.mjs");
           assert.equal(rules[0].line, name === "direct" ? 3 : name === "shadow" ? 5 : 4);
-          assert.deepEqual(rules[0].states, states(outcomes[3] ? "fail" : "pass"));
+          // Runtime outcomes are independent of what the static model can
+          // prove. The same unsupported body appears in all four snapshots.
+          const expected = unresolved
+            ? { base: "unknown", target: "unknown", source: "unknown", candidate: "unknown" }
+            : states(outcomes[3] ? "fail" : "pass");
+          assert.deepEqual(rules[0].states, expected);
         }
         assert.equal(r.findings.length, rules.length && outcomes[3] ? 1 : 0);
         for (const f of r.findings) {
@@ -196,7 +204,7 @@ for (const [name, code, rejected] of [
         }
         return { rejects: outcomes[3], comparisons: rules.length, verdict: r.verdict };
       };
-    });
+    }, unresolved);
     emit({ name, n, ...result });
   }
 }
