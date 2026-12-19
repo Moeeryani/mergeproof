@@ -1,6 +1,6 @@
-# Pagination holdout · unscored
+# Pagination reference · evaluated
 
-The [reservation commit](https://github.com/Moeeryani/mergeproof/commit/d4e61ae3b2e2f16ed36ac1d5663d582a5c95e5c1) fixed [seven projects](pins.json) and the [protocol](PROTOCOL.md) before inspecting their tests. The [15 labels](labels.jsonl) come from upstream assertions. MergeProof has made no predictions on these projects. **Do not use this set to tune a detector.** Use the [scored development controls](../PROTOCOL.md) for that work.
+The [reservation commit](https://github.com/Moeeryani/mergeproof/commit/d4e61ae3b2e2f16ed36ac1d5663d582a5c95e5c1) fixed [seven projects](pins.json) and the [protocol](PROTOCOL.md) before inspecting their tests. The [15 labels](labels.jsonl) come from upstream assertions. The [identity comparison](../identity/README.md) scored constructed projections of these labels. No upstream project was executed. **This set is no longer an unseen holdout.** Reserve new projects for the next detector evaluation.
 
 ## What a label means
 
