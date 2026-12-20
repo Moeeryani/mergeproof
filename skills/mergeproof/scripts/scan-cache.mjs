@@ -54,7 +54,7 @@ export function createIndex(options, local) {
   let prior = new Map();
   const entries = new Map();
   let used = 0;
-  const version = "mergeproof-0.4.0-rc.3-1:" + process.versions.node;
+  const version = "mergeproof-0.4.0-rc.4-1:" + process.versions.node;
   if (cacheDir) {
     validateDirectory(cacheDir, local);
     const file = join(cacheDir, "mergeproof-v1.json");

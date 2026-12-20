@@ -182,6 +182,33 @@ export function discoverRules(r, { files, read, preload }, history) {
     }
     return providerCache.get(name);
   }
+  // Treat a possible code reference as a reason to retain the advisory.
+  // Search Git objects only, once per snapshot, using the existing import index.
+  let possibleConsumer;
+  function hasConsumer() {
+    if (possibleConsumer === undefined) {
+      const paths = new Set(["pagesize", "maxpagesize"].flatMap((role) =>
+        groups.get(role).map(({ e }) => e.file)));
+      possibleConsumer = [...new Set(Object.values(refs))].some((ref) => {
+        const scripts = [...files(ref)].filter((f) => /\.[cm]?[jt]sx?$/.test(f));
+        return scripts.length > 0 && read.importers(ref, paths, scripts, "javascript").length > 0;
+      });
+    }
+    return possibleConsumer;
+  }
+
+  // Accept literal DNS labels with an explicit TCP port. Do not split a
+  // service identifier, resolve DNS, substitute variables or parse URLs.
+  function addressRoute(addresses) {
+    const [first] = addresses;
+    if (typeof first !== "string" || !addresses.every((x) => x === first)) return;
+    const match = /^([a-z](?:[a-z0-9-]{0,61}[a-z0-9])?):([1-9]\d{0,4})$/.exec(first);
+    if (!match || Number(match[2]) > 65535) return;
+    const provider = uniqueProvider(match[1]);
+    if (provider && Object.values(refs).every((ref) =>
+      identity(ref, provider, "servicePort") === Number(match[2]))) return match[1];
+  }
+
   function propose(op, left, right, reason, field) {
     if (!touched.has(left.file) && !touched.has(right.file)) return;
     left = anchor(doc(r.base, left.file), left);
@@ -214,7 +241,7 @@ export function discoverRules(r, { files, read, preload }, history) {
       return;
     // Keep policy deduplication endpoint-based. Only the suggestion ID and
     // consequently its suppression fingerprint depend on record identity.
-    let identityKey = sig;
+    let identityKey = sig, unverified = false;
     if (field === "units" && left.file !== right.file) {
       // Compare dimensions only when metadata explicitly names the operand.
       // A generic record "unit" may belong to a completely different value.
@@ -244,21 +271,40 @@ export function discoverRules(r, { files, read, preload }, history) {
       )
         return;
       if (field === "service") {
-        const routes = Object.values(refs).map((ref) =>
-          identity(ref, left, "targetService"));
-        const [route] = routes;
-        if (routes.some((dest) => dest !== undefined))
+        const fields = (side, key) => Object.values(refs).map((ref) => identity(ref, side, key));
+        const routes = fields(left, "targetService");
+        const addresses = fields(left, "targetAddress");
+        const ports = fields(right, "servicePort");
+        const present = (values) => values.some((v) => v !== undefined);
+        if (present(addresses) || present(ports))
+          identityKey = JSON.stringify([sig, field, keys, routes, addresses, ports]);
+        else if (present(routes))
           identityKey = JSON.stringify([sig, field, keys, routes]);
-        // Keep missing, renamed and ambiguous records visible. A policy
-        // check is already enforced independently before inference.
-        if (numeric && !limited && !result.skipped && !truncatedRoles.has("maxpagesize") &&
-            stableToken(route) && stableToken(b) && routes.every((dest) => dest === route) &&
-            keys.every(([, provider]) => provider === b)) {
-          const provider = uniqueProvider(route);
-          if (provider && provider.file !== left.file &&
-              ops.lte(value(r.base, left), value(r.base, provider))) {
-            if (route.toLowerCase() !== b.toLowerCase()) return;
-            if (route === b) reason += " · explicit targetService matches provider";
+        const indexed = numeric && !limited && !result.skipped &&
+          !truncatedRoles.has("maxpagesize") && !truncatedRoles.has("pagesize");
+        if (indexed && stableToken(b) && keys.every(([, provider]) => provider === b)) {
+          const address = present(addresses) && addressRoute(addresses);
+          const route = present(routes) ? routes[0] : address;
+          const consistent = (!present(addresses) || address === route) &&
+            (!present(routes) || routes.every((dest) => dest === route));
+          if (consistent && stableToken(route)) {
+            const provider = uniqueProvider(route);
+            if (provider && provider.file !== left.file &&
+                ops.lte(value(r.base, left), value(r.base, provider))) {
+              if (route.toLowerCase() !== b.toLowerCase()) return;
+              if (route === b) reason += address
+                ? " · targetAddress matches service and port"
+                : " · explicit targetService matches provider";
+            }
+          } else if (!present(routes) && !present(addresses) &&
+              stableToken(a) && a.toLowerCase() !== b.toLowerCase() &&
+              keys.every(([caller]) => caller === a) &&
+              !left.pointer.slice(1).includes("/") && !right.pointer.slice(1).includes("/") &&
+              groups.get("maxpagesize").length === 1 && !hasConsumer()) {
+            // Distinct service owners alone prove neither a hard relationship
+            // nor independence. Preserve the arithmetic, withhold the rule.
+            unverified = true;
+            reason += " · unverified cross-service route";
           }
         }
         reason += " · check whether the provider rejects or caps oversized requests";
@@ -275,6 +321,14 @@ export function discoverRules(r, { files, read, preload }, history) {
         : states.source === "pass"
           ? "combined-only"
           : "incoming";
+    if (unverified) {
+      result.suggestions.push({ id, op, left, right, states, reason, status, unverified });
+      if (status !== "consistent")
+        r.gaps.push("Unverified pagination route from " + left.file + "#" + left.pointer +
+          " to " + right.file + "#" + right.pointer +
+          ". Confirm the destination and whether the server rejects or caps the request.");
+      return;
+    }
     if (r.properties)
       property(r, id, op, value(r.tree, left), value(r.tree, right));
     result.suggestions.push({ id, op, left, right, states, reason, status });

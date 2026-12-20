@@ -1,4 +1,4 @@
-# MergeProof 0.4.0-rc.3
+# MergeProof 0.4.0-rc.4
 
 [English handbook](handbook.md) · [الدليل العربي](handbook.ar.md) · [Offline playground](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/examples/playground/index.html)
 
@@ -328,7 +328,7 @@ An inspection error still exits 3. Always read the verdict and coverage before a
 
 ### Inspect the decision
 
-`decision.coverage.views` reports every ancestor, count of gaps, parsed versions, skipped and excluded inputs, diagnostic and recovery counts, discovery skips, unresolved candidate guards, possible display cap, probe count and runtime status. A null parsed count means source analysis did not run. At 200 retained source rules the report conservatively flags the cap. Inspect raw per-base details for affected files.
+`decision.coverage.views` reports every ancestor, count of gaps, parsed versions, skipped and excluded inputs, diagnostic and recovery counts, discovery skips, unresolved candidate guards, possible display cap, probe count and runtime status. An [unverified cross-service pagination mismatch](discovery.md) also creates a gap. Its arithmetic remains visible in discovery. Resolve the destination and enforcement behavior before declaring a hard policy. A null parsed count means source analysis did not run. At 200 retained source rules the report conservatively flags the cap. Inspect raw per-base details for affected files.
 
 `decision.signals` groups exact duplicate findings. Each signal has a severity, evidence grade, attribution, suppression status, fingerprint and zero-based indices into the unchanged findings array. Evidence grades describe the observation available, with no probability or accuracy implied.
 

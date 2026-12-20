@@ -1,4 +1,4 @@
-# Voluntary developer validation · 0.4.0-rc.3
+# Voluntary developer validation · 0.4.0-rc.4
 
 [العربية](#العربية) · [Handbook](handbook.md) · [Playground](../examples/playground/index.html)
 

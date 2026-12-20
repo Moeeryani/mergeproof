@@ -323,7 +323,7 @@ export function plan(mode, refs, options = {}, inspect) {
     const { git } = session;
     const base = resolve(session, target);
     const result = {
-      version: "0.4.0-rc.3",
+      version: "0.4.0-rc.4",
       mode,
       target: { ref: target, oid: base },
       inputs: [],

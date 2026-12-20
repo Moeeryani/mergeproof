@@ -2,7 +2,7 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
-**v0.4.0-rc.3 · Unpublished candidate.** Features and public interfaces are frozen for local verification. [Release notes and remaining checks](docs/verification/v0.4.0-rc.3.md). Download the [offline playground](examples/playground/index.html) and open it locally. Run `npm run playground -- checkout` to reproduce the first example. The [handbook](docs/handbook.md) covers migration, architecture, detectors, trusted plugins and troubleshooting. See the [voluntary beta protocol](docs/beta.md) for local validation.
+**v0.4.0-rc.4 · Unpublished candidate.** Features and public interfaces are frozen for local verification. [Release notes and remaining checks](docs/verification/v0.4.0-rc.4.md). Download the [offline playground](examples/playground/index.html) and open it locally. Run `npm run playground -- checkout` to reproduce the first example. The [handbook](docs/handbook.md) covers migration, architecture, detectors, trusted plugins and troubleshooting. See the [voluntary beta protocol](docs/beta.md) for local validation.
 
 Explore [MergeProof Bench](benchmark/mergeproof-bench/README.md) and the [offline dashboard](benchmark/mergeproof-bench/index.html). From this checkout run `npm run benchmark:verify` to reproduce the scorecard from local observations. The results separate structural changes, upstream repairs and hypothetical merges.
 

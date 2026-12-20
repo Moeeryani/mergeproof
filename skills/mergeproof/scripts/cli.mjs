@@ -94,7 +94,7 @@ try {
       throw Error("Use --brief with a terminal audit, setup, pr or demo");
     v.evidence = true;
   }
-  if (v.version) console.log("0.4.0-rc.3");
+  if (v.version) console.log("0.4.0-rc.4");
   else if (v.help)
     console.log(`mergeproof [audit|discover|graph] [SOURCE TARGET] [--deep]
 mergeproof setup | demo | doctor
@@ -201,6 +201,7 @@ Exit 0 PASS (scoped) or REVIEW, 1 break, 2 conflict, 3 incomplete or error.`);
       writeFileSync(v.annotations, annotations(r), { flag: "wx", mode: 0o600 });
     if (v.suggest && r.discovery) {
       const suggestions = r.discovery.suggestions
+        .filter((item) => !item.unverified)
         .slice(0, 200)
         .map(({ id, op, left, right }) => ({ id, op, left, right }));
       writeFileSync(
