@@ -20,6 +20,9 @@ The upstream assertions establish numeric behavior. They do not establish that a
 
 ## Development controls
 
+- The [numeric boundary check](boundaries.mjs) compares four clamp expressions against the median of three finite numbers after a JSON round trip. It covers 3,168 expression and input combinations, including fractional values and equal bounds. Ten additional controls cover expression and resolution budgets, overflow and conditional selection. These are evaluator checks outside the merge scores.
+- The [20 earlier identity projections](../identity/candidate.jsonl) reproduced byte for byte. The 15 previously seen pagination projections still contain three true warnings and four false warnings on accepted requests. None supplies executable enforcement semantics.
+
 - The [63-row follow-up](review.jsonl) retains both the actual Git comparisons and the [authored JavaScript checks](../review/PLAN.md). All five real throws in those fixtures still warned. Three safe capped results changed from INCOMPLETE to PASS with resolved comparisons. Three shadowed calls changed from PASS without a comparison to INCOMPLETE. The 30 inventory cases and 12 suppression changes were unchanged.
 - The [18 routing and unit controls](relationships.jsonl) were constructed **after** implementation. They cross two caller destinations and two providers with requests below, at and above the bound. A second group compares monetary and row-count limits. The fixture contract specifies a hard rejection. RC.2 produced three true and three false warnings. RC.3 preserved the three true warnings and removed the three false warnings. The other twelve controls stayed clear. This tests the new behavior with explicit metadata. Keep the result separate from the original 32 JSON cases and production accuracy.
 - The previous [14 numeric and identity projections](../guards/candidate.jsonl) reproduced without changes. Never combine hand-built controls, repeated runs, projections or unlabeled historical trees into one accuracy rate.
@@ -31,6 +34,9 @@ From a clean RC.3 checkout, verify both npm packages using the [release kit](../
 ```sh
 set -eu
 d=benchmark/accuracy/rc3
+node "$d/boundaries.mjs" "$RC3"
+node benchmark/accuracy/identity/replay.mjs "$RC3" > "$OUT/identity.jsonl"
+cmp benchmark/accuracy/identity/candidate.jsonl "$OUT/identity.jsonl"
 node "$d/replay.mjs" "$RC2" > "$OUT/baseline.jsonl"
 node "$d/replay.mjs" "$RC3" > "$OUT/candidate.jsonl"
 node "$d/relationships.mjs" "$RC2" "$RC3" > "$OUT/relationships.jsonl"
