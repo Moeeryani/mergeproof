@@ -86,7 +86,11 @@ if (process.argv[2] === "--reference") {
       if (n <= 3000) {
         assert.deepEqual(cold.findings, ref.findings);
         assert.equal(cold.verdict, ref.verdict);
-      } else assert.equal(cold.verdict, "INCOMPLETE");
+      } else {
+        assert.equal(cold.verdict, "INCOMPLETE");
+        assert.equal(ref.verdict, "INCOMPLETE");
+        assert.deepEqual(ref.findings, cold.findings);
+      }
       row.coldMs = cold.performance.elapsedMs;
       row.verdict = cold.verdict;
       row.findings = cold.findings.length;

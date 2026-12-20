@@ -18,7 +18,9 @@ const signature = ({ op, left, right }) =>
   JSON.stringify([op, keyOf(left), keyOf(right)]);
 const endpoint = (file, pointer) => ({ file, pointer });
 
-const skuToken = (v) =>
+const moneyUnits = new Set(["cents", "dollars", "euros", "USD", "EUR", "GBP"]);
+const countUnits = new Set(["rows", "items", "pages", "records", "requests"]);
+const stableToken = (v) =>
   typeof v === "string" && /^[a-z0-9][a-z0-9._:-]*$/i.test(v) && /[a-z]/i.test(v);
 
 // Preserve existing short identifiers. Hash structured identifiers with sorted
@@ -48,7 +50,7 @@ function identityDigest(value) {
 }
 
 const pairs = [
-  ["charge", "limit", "lte"],
+  ["charge", "limit", "lte", "units"],
   ["amount", "maxAmount", "lte"],
   ["orderTotal", "creditLimit", "lte"],
   ["quantity", "stock", "lte", "sku"],
@@ -157,6 +159,29 @@ export function discoverRules(r, { files, read, preload }, history) {
     }
     return identities.get(id);
   }
+  // Only an explicit, stable destination can disambiguate providers.
+  // The caller's own service name is never evidence of the destination.
+  const truncatedRoles = new Set();
+  const groups = new Map(), candidates = new Map();
+  const providerCache = new Map();
+  function uniqueProvider(name) {
+    if (!providerCache.has(name)) {
+      const matches = [];
+      for (const { e } of groups.get("maxpagesize") ?? []) {
+        const side = anchor(doc(r.base, e.file), e);
+        const names = Object.values(refs).map((ref) => identity(ref, side, "service"));
+        if (!names.includes(name)) continue;
+        if (!names.every((id) => id === name) ||
+            !Object.values(refs).every((ref) => Number.isFinite(value(ref, side)))) {
+          providerCache.set(name, null);
+          return null;
+        }
+        matches.push(side);
+      }
+      providerCache.set(name, matches.length === 1 ? matches[0] : null);
+    }
+    return providerCache.get(name);
+  }
   function propose(op, left, right, reason, field) {
     if (!touched.has(left.file) && !touched.has(right.file)) return;
     left = anchor(doc(r.base, left.file), left);
@@ -190,7 +215,18 @@ export function discoverRules(r, { files, read, preload }, history) {
     // Keep policy deduplication endpoint-based. Only the suggestion ID and
     // consequently its suppression fingerprint depend on record identity.
     let identityKey = sig;
-    if (field && left.file !== right.file) {
+    if (field === "units" && left.file !== right.file) {
+      // Compare dimensions only when metadata explicitly names the operand.
+      // A generic record "unit" may belong to a completely different value.
+      const units = Object.values(refs).map((ref) => [
+        identity(ref, left, "chargeUnit"), identity(ref, right, "limitUnit"),
+      ]);
+      const [[charge, limit]] = units;
+      if (numeric && moneyUnits.has(charge) && countUnits.has(limit) &&
+          units.every(([x, y]) => x === charge && y === limit)) return;
+      if (units.some(([x, y]) => x !== undefined || y !== undefined))
+        identityKey = JSON.stringify([sig, field, units]);
+    } else if (field && left.file !== right.file) {
       const keys = Object.values(refs).map((ref) => [
         identity(ref, left, field),
         identity(ref, right, field),
@@ -201,13 +237,33 @@ export function discoverRules(r, { files, read, preload }, history) {
       if (
         field === "sku" &&
         numeric &&
-        skuToken(a) &&
-        skuToken(b) &&
+        stableToken(a) &&
+        stableToken(b) &&
         a.toLowerCase() !== b.toLowerCase() &&
         keys.every(([x, y]) => x === a && y === b)
       )
         return;
-      if (keys.some(([x, y]) => x !== undefined || y !== undefined))
+      if (field === "service") {
+        const routes = Object.values(refs).map((ref) =>
+          identity(ref, left, "targetService"));
+        const [route] = routes;
+        if (routes.some((dest) => dest !== undefined))
+          identityKey = JSON.stringify([sig, field, keys, routes]);
+        // Keep missing, renamed and ambiguous records visible. A policy
+        // check is already enforced independently before inference.
+        if (numeric && !limited && !result.skipped && !truncatedRoles.has("maxpagesize") &&
+            stableToken(route) && stableToken(b) && routes.every((dest) => dest === route) &&
+            keys.every(([, provider]) => provider === b)) {
+          const provider = uniqueProvider(route);
+          if (provider && provider.file !== left.file &&
+              ops.lte(value(r.base, left), value(r.base, provider))) {
+            if (route.toLowerCase() !== b.toLowerCase()) return;
+            if (route === b) reason += " · explicit targetService matches provider";
+          }
+        }
+        reason += " · check whether the provider rejects or caps oversized requests";
+      }
+      if (identityKey === sig && keys.some(([x, y]) => x !== undefined || y !== undefined))
         identityKey = JSON.stringify([sig, field, keys]);
     }
     const id =
@@ -245,9 +301,6 @@ export function discoverRules(r, { files, read, preload }, history) {
       });
     }
   }
-  const truncatedRoles = new Set();
-  const groups = new Map(),
-    candidates = new Map();
   for (const file of names) {
     const obj = doc(r.base, file);
     if (!obj || typeof obj !== "object") continue;

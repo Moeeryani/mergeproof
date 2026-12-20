@@ -116,16 +116,18 @@ function workspaces(store, r) {
 }
 
 export function prioritize(modules, changed, store, r, context) {
+  // Large non-worker audits have the same module cap but no persistent cache.
   const { index, limits } = context;
   const workspace = workspaces(store, r);
-  const stats = (r.schedule = {
+  const stats = {
     workspace: workspace.report,
     eligible: modules.length,
     indexed: 0,
     edges: 0,
     truncatedImports: 0,
     unavailable: 0,
-  });
+  };
+  if (index) r.schedule = stats;
   const paths = new Set(modules);
   const adjacent = new Map();
   function connect(a, b) {
@@ -142,7 +144,7 @@ export function prioritize(modules, changed, store, r, context) {
         JSON.stringify([r.tree, limits.indexBytes, limits.indexFiles, modules]),
       )
       .digest("hex");
-  const graph = index.get("graph", graphKey);
+  const graph = index?.get("graph", graphKey);
   if (graph) {
     stats.indexed = chosen.length;
     stats.edges = graph.length;
@@ -165,7 +167,7 @@ export function prioritize(modules, changed, store, r, context) {
       index.retain(key);
       continue;
     }
-    const cached = index.get("index", key);
+    const cached = index?.get("index", key);
     rows.set(file, { key, py, cached });
   }
   // Keep the same blob budget on warm and cold runs so cache hits cannot
@@ -179,7 +181,7 @@ export function prioritize(modules, changed, store, r, context) {
       continue;
     }
     const row = cached ?? imports(src, py);
-    index.remember(key, row);
+    index?.remember(key, row);
     stats.indexed++;
     if (row.truncated) stats.truncatedImports++;
     for (const spec of row.items) {
@@ -198,9 +200,11 @@ export function prioritize(modules, changed, store, r, context) {
   stats.indexOmitted = candidates.length - chosen.length;
   if (stats.indexOmitted || stats.truncatedImports || stats.unavailable)
     r.gaps.push(
-      "Dependency priority index incomplete. See schedule for omitted files and imports.",
+      index
+        ? "Dependency priority index incomplete. See schedule for omitted files and imports."
+        : "Dependency priority index incomplete. Some imports could not be ranked.",
     );
-  else if (!graph) index.remember(graphKey, pairs);
+  else if (!graph) index?.remember(graphKey, pairs);
   const ranked = new Set([...changed].filter((f) => paths.has(f)));
   stats.changed = ranked.size;
   for (const f of ranked)

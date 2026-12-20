@@ -158,3 +158,69 @@ test("changing only structured key order preserves the same policy", (t) => {
   const b = review(inventory(t, undefined, { group: [1, 2], name: "n" }));
   assert.equal(evaluate(b, { suppress: [a.decision.signals[0].fingerprint] }).verdict, "PASS");
 });
+
+test("a stable explicit pagination destination distinguishes two providers", async (t) => {
+  for (const [route, providers, expected] of [
+    ["catalog", ["catalog"], 0],
+    ["catalog", ["catalog", "catalog"], 1],
+    ["catalog", [], 1],
+    [undefined, ["catalog"], 1],
+    ["catalog", ["billing"], 1],
+    ["billing", ["catalog"], 1],
+  ]) {
+    const f = repo();
+    t.after(f.close);
+    const client = (pageSize) => ({
+      "request.json": { service: "web", targetService: route, pageSize },
+    });
+    const billing = (maxPageSize) => ({
+      "billing.json": { service: "billing", maxPageSize },
+    });
+    const extra = Object.fromEntries(providers.map((service, i) =>
+      ["provider" + i + ".json", { service, maxPageSize: 20 }]));
+    f.branches({ ...client(1), ...billing(12), ...extra }, client(9), billing(5));
+    for (const result of [review(f), await scan("feature", "main", { cwd: f.cwd })]) {
+      assert.equal(limits(result).length, expected);
+      assert.equal(result.verdict, expected ? "REVIEW" : "PASS");
+    }
+  }
+});
+
+test("route changes and explicit cross-provider policies cannot silently lose warnings", (t) => {
+  for (const explicit of [false, true]) {
+    const f = repo();
+    t.after(f.close);
+    const client = (pageSize, targetService) => ({
+      "request.json": { targetService, pageSize },
+    });
+    const billing = (maxPageSize) => ({
+      "billing.json": { service: "billing", maxPageSize },
+    });
+    const base = { ...client(1, explicit ? "catalog" : "billing"), ...billing(12),
+      "catalog.json": { service: "catalog", maxPageSize: 20 } };
+    if (explicit) base[".mergeproof.json"] = { rules: [{
+      id: "shared-limit", op: "lte", left: { file: "request.json", pointer: "/pageSize" },
+      right: { file: "billing.json", pointer: "/maxPageSize" },
+    }] };
+    f.branches(base, client(9, "catalog"), billing(5));
+    const r = review(f);
+    assert.equal(r.verdict, explicit ? "BLOCK" : "REVIEW");
+    assert.equal(r.findings[0].rule, explicit ? "shared-limit" : "inferred-lte");
+  }
+});
+
+test("charge and limit require stable field-specific units to rule out incompatible dimensions", (t) => {
+  for (const [before, after, expected] of [
+    ["rows", "rows", "PASS"], ["items", "items", "PASS"],
+    ["cents", "cents", "REVIEW"], ["dollars", "dollars", "REVIEW"],
+    ["rows", "cents", "REVIEW"], ["rows", undefined, "REVIEW"],
+    [undefined, undefined, "REVIEW"],
+  ]) {
+    const f = repo();
+    t.after(f.close);
+    const price = (charge) => ({ "cart.json": { charge, chargeUnit: "cents" } });
+    const cap = (limit, limitUnit) => ({ "config.json": { limit, limitUnit, unit: "rows" } });
+    f.branches({ ...price(1), ...cap(16, before) }, price(10), cap(5, after));
+    assert.equal(review(f).verdict, expected);
+  }
+});

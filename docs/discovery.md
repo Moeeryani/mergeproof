@@ -42,6 +42,14 @@ For cross-file quantity/stock and pageSize/maxPageSize suggestions, sibling `sku
 
 Inspect the evidence and reproduce the failure. Pick only the relevant entries from candidates.json, add them to the existing target [policy](contracts.md) with unique IDs, review that change and repeat the audit. Suggestions never modify the active policy. An empty suggestions list means there is nothing to promote. The export caps at 200 rules with suspected violations first.
 
+## RC.3 relationship checks
+
+For a cross-file pagination comparison, an explicit sibling `targetService` on the request may identify its provider. RC.3 requires a unique matching `service` with a numeric `maxPageSize` among the indexed base records. The destination and the provider must persist across all four snapshots. In that case an unrelated, distinctly named provider can be excluded. Missing destinations, ambiguous records and different caller and provider names alone cannot establish independence. An inferred inequality still needs confirmation of how the API handles the request.
+
+For cross-file `charge` and `limit` pairs, a stable `chargeUnit` of cents, dollars, euros, USD, EUR or GBP and a stable `limitUnit` of rows, items, pages, records or requests describe incompatible dimensions. Both fields must be numeric throughout. Generic unit names and free text cannot disprove a relationship. These checks assume the metadata describes the actual consumer. Declare shared limits or exceptions explicitly. Target policy checks take precedence.
+
+Route and unit changes can invalidate previous warning suppressions. Pagination diagnostics now call out the difference between rejecting and capping a request. Recheck old fingerprints before reusing them.
+
 ## Limits
 
 Discovery prioritizes changed files among up to 5,000 eligible base documents. Manifest matching focuses on touched package directories. Independently added or edited records can trigger an advisory identifier collision within the same directory. This pairwise check covers up to 3,000 documents and reports up to 500 cross-branch pairs. Name uniqueness is a project-specific assumption. JSON decoding accepts a single leading UTF-8 byte order mark. It cannot prove project-wide uniqueness. The import scan searches the Git tree for potentially affected consumers and loads up to 10,000 relevant scripts. It excludes build products, fixture directories, the policy, TS configs and API roots. Individual walks stop at depth 12 or 8,192 entries. Role buckets keep 80 fields, the historical scan considers 256 seed pairs from up to 15,000 distinct values and the comparison budget is 5,000 signatures. Check skipped counts and gaps. Static TypeScript checks use a pattern for direct named declarations and relative consumers. Reexports, aliases and generated code need compiler validation. OpenAPI supports local JSON and YAML references under repository paths. Remote references and YAML aliases are excluded.
