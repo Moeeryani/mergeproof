@@ -32,8 +32,22 @@ def compare(path):
 parser = argparse.ArgumentParser()
 parser.add_argument("runs", nargs="+", type=Path, help="One or more deep audit shards")
 parser.add_argument("--comparison", type=Path, help="Fresh compare.py output")
+parser.add_argument("--rc3", action="store_true",
+                    help="Require the documented RC.3 catch-scope difference")
 args = parser.parse_args()
-if audits(args.runs) != audits([HERE / "audits.jsonl"]):
+expected = audits([HERE / "audits.jsonl"])
+if args.rc3:
+    # One catch-local comparison left the module guard inventory. Keep the
+    # original measurements intact and require every other observation.
+    row, = (r for r in expected if r["project"] == "postcss/postcss-selector-parser"
+            and r["sha"] == "e33e9bca3e9afd7ba07ffaad4fe0868d421dfb34")
+    for phase, verdict in (("before", "REVIEW"), ("after", "PASS")):
+        record = row[phase]
+        if record["complete"] is not False or record["verdict"] != "INCOMPLETE":
+            raise ValueError("Unexpected historical coverage baseline")
+        record.update(complete=True, verdict=verdict)
+    print("Requiring RC.3 scope change for", row["project"], row["sha"])
+if audits(args.runs) != expected:
     raise ValueError("Deep audit replay differs")
 print("Deep audit outcomes match")
 if args.comparison:
