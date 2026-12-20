@@ -110,6 +110,8 @@ Run `npm run benchmark:verify` and `node --test tests/measurement.test.mjs` from
 
 ### Local native procedure
 
+For the exact RC.2 installation and upgrade check, use the [Windows and macOS kit](docs/verification/rc.2/README.md) after checking its digest. It bundles the same archive pair and installation fixtures for both systems. To test the extracted kit and report intake locally, run `python3 scripts/native-kit/test.py` from the checkout. Use the full source procedure below for broader platform coverage.
+
 Run locally on Windows, macOS and Linux with a full checkout of the tested commit. Use a clean working tree with LF files, Node 20 or newer, npm, Git 2.38+ and Python 3.10+ with SQLite. On Windows use a machine that supports Git symlinks for the full suite. Record the real OS, architecture, tool versions and any skipped tests. Container results on Linux cannot establish native behavior on another OS.
 
 Use the same reviewed candidate and previous archives on each machine. Compare their SHA-256 digests with the verification reports **before running them**. On the build machine, use `npm pack` in a clean checkout with umask 022 and verify the file list, contents and permissions with `python3 scripts/verify-package.py candidate.tgz HEAD --release`. Replace both filenames below with the actual local paths.

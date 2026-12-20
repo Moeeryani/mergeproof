@@ -4,6 +4,8 @@
 
 ## Current development
 
+**[RC.2 native test kit and independent review packet](docs/verification/rc.2/README.md)** · [Local results](docs/verification/rc.2/results.md). The same [offline ZIP](docs/verification/rc.2/mergeproof-rc2.zip) contains the PowerShell and macOS launchers plus the reviewed RC.1 and RC.2 archives. Verify the ZIP before extraction. Collect consented reports privately, keep failures and skips, and use the [review worksheet](docs/verification/rc.2/review.md) and [production evidence card](docs/verification/rc.2/production.md) separately. The native and independent gates remain open.
+
 **RC.2 guard and suppression fixes · Hold publication.** The [verification report](docs/verification/v0.4.0-rc.2-guards.md) covers [package source 9b48b9d](https://github.com/Moeeryani/mergeproof/commit/9b48b9dbdfc385869a68599b9bc0f12e2a596f36) on `feature/v0.4.0`. Keep all testing local. Do not use GitHub Actions, publish, tag, merge to main, contact testers or modify the v0.3.1 branch. Use `[skip ci]` on development commits.
 
 - Two offline builds matched SHA-256 `4711ad72d2a5ef575eef57997e5e62838688185817e348e1ad296a89b280f1a0`. Earlier RC.2 builds use the same version with different bytes. At bd4958c against main at 7b43f7c both installed static checks passed with 187 parsed inputs and no findings or gaps. Repeat [the comparison](TESTING.md#rc2) whenever either tip changes.
