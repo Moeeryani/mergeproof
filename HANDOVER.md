@@ -1,8 +1,18 @@
-# MergeProof agent handover · 19 December 2026
+# MergeProof agent handover · 20 December 2026
 
 **[RC.1 GitHub prerelease](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) published at 678f4c0 and verified on [npm rc](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.3.1-rc.1).** The owner approved deferring native Windows and macOS validation for this candidate only. Complete those checks before stable. Keep main and npm latest unchanged until explicit stable approval.
 
 ## Current development
+
+**RC.3 on `feature/v0.4.0` · Hold publication.** [Local verification](docs/verification/v0.4.0-rc.3.md) · [Package source 3f9eb4c](https://github.com/Moeeryani/mergeproof/commit/3f9eb4ceb563398e12cc9954c938af3618e1ae77) · [Readiness checklist](docs/releases/v0.4.0.md#rc3--accuracy-and-semantic-verification). Keep testing local. Use `[skip ci]` on development commits. Do not use GitHub Actions, publish, tag, merge to main, change the v0.3.1 branch or contact testers.
+
+- Rebuild from the pinned commit or use the [RC.3 offline kit](docs/verification/rc.3/README.md). The npm archive SHA-256 is `94471b5713b4413d14123d6c74b00821b5268989ee0c73108e2c07e52a152d17`. The RC.2 package in that kit is the upgrade source. Add `--rc3` to native kit build, intake and test commands. Keep older reports separate. Repeat the [installed audit and scan](TESTING.md#rc3) on a clean checkout whenever either Git tip changes.
+- All four Linux versions passed 340 local tests and 13 Docker cases each. [One host process aborted at shutdown](docs/verification/v0.4.0-rc.3.md#docker-matrix) after guest success. Both individual reboot checks were clean. Keep guest exits, host exits and test outcomes separate.
+- Read the [accuracy results](benchmark/accuracy/rc3/README.md) before interpreting the scores. Simple caps now resolve and shadowed getter controls remain explicitly unresolved. Route and unit evidence can disprove some unrelated comparisons. Recheck suppressions. The original JSON precision stays at 8/12. Seek actual routing and hard-limit evidence before further changes. The [changed catch scope](docs/verification/v0.4.0-rc.3.md#history-and-coverage) removes a local comparison from module analysis. Use `--rc3` for the deep history comparison and preserve the beta.2 dataset.
+- The two new numeric projects now count as seen. Reserve new projects and pin the protocol before further detector work. Keep the [six pagination projects](benchmark/accuracy/review/README.md#reserved-pagination-evidence) unscored. A synthetic control or projected upstream assertion cannot establish production accuracy.
+- Collect native Windows and macOS results only on those systems. Arrange [independent review](docs/verification/rc.3/review.md), [production labels](docs/verification/rc.2/production.md) and [real developer sessions](docs/beta.md) separately with approval. Keep the freeze and release order. Refresh runner and dependency advisories before any authorized release.
+
+## Earlier RC.2 evidence
 
 **[RC.2 native test kit and independent review packet](docs/verification/rc.2/README.md)** · [Local results](docs/verification/rc.2/results.md). The same [offline ZIP](docs/verification/rc.2/mergeproof-rc2.zip) contains the PowerShell and macOS launchers plus the reviewed RC.1 and RC.2 archives. Verify the ZIP before extraction. Collect consented reports privately, keep failures and skips, and use the [review worksheet](docs/verification/rc.2/review.md) and [production evidence card](docs/verification/rc.2/production.md) separately. The native and independent gates remain open.
 
@@ -13,7 +23,7 @@
 - The [getter and identity comparison](benchmark/accuracy/guards/README.md) matched 14 upstream expectations in constructed cases. Treat those three projects as seen. All five failing authored guards warned. The three safe capped getters are INCOMPLETE. Shadowed calls can still be outside analysis. All 12 changed identifiers prevented stale suppression reuse. Review [migration details](docs/discovery.md#product-identity-and-suppressions) and declarative rules for shared inventory.
 - Default scans still omit 9,000 of 12,000 modules on the largest fixture. On a sufficiently provisioned machine, `--memory-mb 1536 --max-modules 12000` verified all 12,000, detected the fault and passed after repair. Old scan caches rebuild automatically. Standard audits retain their former limit.
 
-### Resume here
+### RC.2 follow-up at the time
 
 Keep the [freeze](docs/releases/v0.4.0-freeze.md). Get a second review of SKU exclusions, identity digests, getter scope handling and the opt-in module budget. Record independent findings and any disagreements. An automated replay does not complete this gate.
 

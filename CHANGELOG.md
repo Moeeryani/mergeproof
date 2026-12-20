@@ -1,3 +1,11 @@
+# v0.4.0-rc.3 · Unpublished candidate
+
+- Evaluate bounded numeric getters, aliases, single-argument wrappers, conditionals and two-argument Math.min and Math.max in supported JavaScript guards. Recognized shadowed calls now report incomplete coverage. Analysis never executes a project getter.
+- Use stable explicit routing and unit metadata to rule out unrelated cross-file comparisons. [Review suppression fingerprints](docs/discovery.md) after changes to this metadata. Different service names alone still warrant investigation.
+- Prioritize connected modules when an ordinary audit exceeds its 3,000-module budget. The cache rebuilds automatically. Existing CLI flags, API, policies and resource defaults stay unchanged.
+
+See the [accuracy results and limitations](benchmark/accuracy/rc3/README.md), [local verification](docs/verification/v0.4.0-rc.3.md) and [offline installation kit](docs/verification/rc.3/README.md).
+
 # v0.4.0-rc.2 · Unpublished candidate
 
 Disable automatic Git maintenance in disposable fixtures and the CLI demo to prevent detached jobs from accumulating. The [local Docker check](TESTING.md#docker-verification) verifies the engine and local images before running the 13 cases serially.
