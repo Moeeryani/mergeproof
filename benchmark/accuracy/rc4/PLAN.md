@@ -11,3 +11,9 @@ A mismatch between services without adequate routing evidence must stay visible.
 ## Separate routing check
 
 Read service destinations from deployment manifests. For each selected caller, independently verify a literal destination names a deployed service. Freeze the projected cases before coding. Use the same caller and two providers. Vary which provider changes its maximum and use requests below, at and above that limit in a two-parent merge. On the identified route, test a hypothetical rejecting contract. Report the route selection separately from enforcement. Do not use an expected verdict as input. Check the actual tree and both parent directions. Do not pool these synthetic outcomes with the original cases, prior projections or independent production evidence.
+
+## Frozen projection
+
+The [input rows](labels.json) identify one frontend product lookup and one load generator request. Retain the specific address variable's literal value as `targetAddress` on a request, the caller name as `service` and each Service's literal name and port as `service` and `servicePort` in separate provider documents. This is a translation to a common data shape. Neither deployment is claimed to use these JSON keys or expose a pagination endpoint. A caller can use both services for different operations. Only one address is selected for each operation.
+
+Start at page size 2 with both maxima 20. Change the size to 9, 10 or 11, and separately lower one maximum to 10. Expect a hypothetical hard failure only for 11 on the provider addressed by that request. Compare the installed RC.3 and RC.4 packages on 12 distinct trees. Keep unverified cross-service relationships separate. Do not tune on these rows.

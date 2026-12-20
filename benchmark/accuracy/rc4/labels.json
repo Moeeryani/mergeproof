@@ -1,0 +1,14 @@
+[
+  {
+    "project": "GoogleCloudPlatform/microservices-demo",
+    "caller": ["frontend", 16, 18],
+    "address": ["PRODUCT_CATALOG_SERVICE_ADDR", "productcatalogservice:3550", 69],
+    "providers": [["productcatalogservice", 3550, 69, 71, 80], ["currencyservice", 7000, 70, 72, 81]]
+  },
+  {
+    "project": "GoogleCloudPlatform/bank-of-anthos",
+    "caller": ["loadgenerator", 16, 22],
+    "address": ["FRONTEND_ADDR", "frontend:80", 43],
+    "providers": [["frontend", 80, 16, 23, 27], ["userservice", 8080, 16, 23, 27]]
+  }
+]
