@@ -10,9 +10,14 @@ import unittest
 from zipfile import ZipFile
 
 KIT = Path(__file__).resolve().parent
-ZIP = KIT.parents[1] / "docs/verification/rc.2/mergeproof-rc2.zip"
+RC3 = "--rc3" in sys.argv
+if RC3:
+    sys.argv.remove("--rc3")
+PROFILE = KIT / "rc3" if RC3 else KIT
+FOLDER = "mergeproof-rc3" if RC3 else "mergeproof-rc2"
+ZIP = KIT.parents[1] / "docs/verification" / ("rc.3" if RC3 else "rc.2") / (FOLDER + ".zip")
 PLATFORM = sys.platform
-PINS = json.loads((KIT / "pins.json").read_text())
+PINS = json.loads((PROFILE / "pins.json").read_text())
 
 
 class NativeKit(unittest.TestCase):
@@ -25,13 +30,14 @@ class NativeKit(unittest.TestCase):
             raise ValueError("ZIP digest differs from the maintainer instructions")
         with ZipFile(ZIP) as archive:
             for name in ("README.md", "verify.mjs", "pins.json", "verify-macos.sh", "verify-windows.ps1"):
-                if archive.read("mergeproof-rc2/" + name) != (KIT / name).read_bytes():
+                source = PROFILE if name in ("README.md", "pins.json") else KIT
+                if archive.read(FOLDER + "/" + name) != (source / name).read_bytes():
                     raise ValueError(f"Stale kit file {name}")
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory(prefix="native kit ")
         self.addCleanup(folder.cleanup)
-        self.root = Path(folder.name) / "mergeproof-rc2"
+        self.root = Path(folder.name) / FOLDER
         with ZipFile(ZIP) as archive:
             archive.extractall(folder.name)
 
@@ -95,14 +101,15 @@ class NativeKit(unittest.TestCase):
             path.write_text(json.dumps(row))
             files.append(path)
 
-        def intake(paths, status):
+        def intake(paths, status, rc3=RC3):
             result = subprocess.run([sys.executable, "-O", KIT / "check-reports.py",
-                                     PLATFORM, *paths], text=True, capture_output=True)
+                                     *(["--rc3"] if rc3 else []), PLATFORM, *paths], text=True, capture_output=True)
             self.assertEqual(result.returncode, status, result.stderr)
             self.assertFalse(result.stderr)
             self.assertNotIn("SECRET", result.stdout)
 
         intake(files, 0)
+        intake(files, 1, rc3=not RC3)
         intake(files[:3] + files[:1], 1)
         bad = self.root / "SECRET.json"
         for changes in ({"previous": "wrong"}, {"candidate": "wrong"}, {"platform": "other"},

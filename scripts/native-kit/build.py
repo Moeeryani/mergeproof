@@ -1,4 +1,4 @@
-"""Build an offline RC.2 install kit from two reviewed npm tarballs."""
+"""Build an offline install kit from two reviewed npm tarballs."""
 import argparse
 import hashlib
 import json
@@ -9,7 +9,6 @@ from zipfile import ZipFile, ZipInfo
 
 KIT = Path(__file__).resolve().parent
 ROOT = KIT.parents[1]
-PINS = json.loads((KIT / "pins.json").read_text())
 # Limit the payload to the install check and its local fixtures and references.
 SUPPORT = (
     "LICENSE", "package.json", "scripts/check-native.mjs", "scripts/check-install.mjs",
@@ -22,10 +21,13 @@ SUPPORT = (
 )
 
 
-def build(candidate, previous, output):
+def build(candidate, previous, output, rc3=False):
+    profile = KIT / "rc3" if rc3 else KIT
+    folder = "mergeproof-rc3" if rc3 else "mergeproof-rc2"
+    pins = json.loads((profile / "pins.json").read_text())
     files = {}
     for key, path in (("candidate", candidate), ("previous", previous)):
-        pin = PINS[key]
+        pin = pins[key]
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != pin["sha256"]:
             raise SystemExit(f"Wrong {key} digest")
@@ -34,13 +36,14 @@ def build(candidate, previous, output):
         files[key + ".tgz"] = data
     for name in SUPPORT:
         files[name] = subprocess.check_output(
-            ["git", "show", PINS["candidate"]["commit"] + ":" + name], cwd=ROOT)
+            ["git", "show", pins["candidate"]["commit"] + ":" + name], cwd=ROOT)
     for name in ("README.md", "verify.mjs", "pins.json", "verify-macos.sh", "verify-windows.ps1"):
-        files[name] = (KIT / name).read_bytes()
+        source = profile if name in ("README.md", "pins.json") else KIT
+        files[name] = (source / name).read_bytes()
     # Fixed timestamps and stored entries keep bytes stable across zlib versions.
     with ZipFile(output, "x") as archive:
         for name, data in sorted(files.items()):
-            entry = ZipInfo("mergeproof-rc2/" + name)
+            entry = ZipInfo(folder + "/" + name)
             entry.create_system = 3
             entry.external_attr = (0o100755 if name.endswith(".sh") else 0o100644) << 16
             archive.writestr(entry, data)
@@ -49,6 +52,7 @@ def build(candidate, previous, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rc3", action="store_true", help="Use RC.3 and RC.2 instead of RC.2 and RC.1")
     for arg in ("candidate", "previous", "output"):
         parser.add_argument(arg, type=Path)
     build(**vars(parser.parse_args()))
