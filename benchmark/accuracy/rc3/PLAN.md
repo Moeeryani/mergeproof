@@ -1,0 +1,7 @@
+# RC.3 verification plan
+
+Freeze RC.2 at 85a9f82 and reserve [two new projects](pins.json) before reading assertions or changing detectors. Check recorded project and revision overlap. Read public Git blobs only. Keep the separate six-project pagination reserve unscored. This release candidate is a scoped accuracy exception under the freeze. Keep the API, CLI, execution boundary and resource defaults intact.
+
+Select finite numeric clamp and range assertions with explicit upstream expectations. Exclude nonnumeric, infinite, reversed and ambiguous inputs. Freeze labels before implementation. After fixing the candidate, project each supported example into a synthetic two-parent history with the input and upper bound changed independently. Compare both directions to the actual Git tree, score each tree once and record whether a check actually ran. Record unknowns separately. A clamped result may still exceed a different hard bound. Avoid using the expected label as a detector input.
+
+Keep existing development cases, supported upstream projections and real production labels separate. Repeat the 44 development merges, the guard and stock replays, the large scan control and the release suite. Preserve real cross-service warnings, explicit policies, skipped work and unresolved inputs. No tuning on the projected examples. Independently labeled production accuracy and human review remain separate gates.
