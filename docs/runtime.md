@@ -26,7 +26,7 @@ Earlier default base images contained BusyBox 1.38.0-r9. Pulling the pinned upst
 - The pytest build adds the remaining hash-checked wheels. Keep the plain unittest image separate so checks can distinguish missing dependencies.
 - The PHPUnit build uses the same Python base with Alpine PHP 8.5 extensions. Use BuildKit with Dockerfile frontend 1.6 or newer. The builder downloads the PHPUnit 13.5.4 PHAR over HTTPS and verifies its pinned SHA-256 before the version check. The image launcher disables test history because the directory containing the PHAR is read-only during a run. When updating, confirm the checksum against the [upstream release](https://phar.phpunit.de/) and review the dependency inventory.
 
-Rebuild regularly. Record each immutable ID, check the installed package inventory against Alpine main and community advisories, and review language dependencies before use. OS package selection depends on the build date. Leave execution disabled if the image is unsuitable.
+For the Python and PHP images, require krb5-libs 1.22.5-r0 or newer on Alpine 3.25. Older local layers can predate the security fix even with the same base digest. Rebuild regularly. Record each immutable ID, check the installed package inventory against Alpine main and community advisories, and review language dependencies before use. OS package selection depends on the build date. Leave execution disabled if the image is unsuitable.
 
 ```sh
 docker build --no-cache --target plain -f integrations/runners/python.Dockerfile -t mp-unit integrations/runners
