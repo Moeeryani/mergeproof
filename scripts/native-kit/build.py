@@ -21,9 +21,9 @@ SUPPORT = (
 )
 
 
-def build(candidate, previous, output, rc3=False):
-    profile = KIT / "rc3" if rc3 else KIT
-    folder = "mergeproof-rc3" if rc3 else "mergeproof-rc2"
+def build(candidate, previous, output, release=2):
+    profile = KIT / f"rc{release}" if release != 2 else KIT
+    folder = f"mergeproof-rc{release}"
     pins = json.loads((profile / "pins.json").read_text())
     files = {}
     for key, path in (("candidate", candidate), ("previous", previous)):
@@ -52,7 +52,10 @@ def build(candidate, previous, output, rc3=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rc3", action="store_true", help="Use RC.3 and RC.2 instead of RC.2 and RC.1")
+    versions = parser.add_mutually_exclusive_group()
+    for rc in (3, 4):
+        versions.add_argument(f"--rc{rc}", dest="release", action="store_const",
+                              const=rc, default=2, help=f"Use RC.{rc} and RC.{rc - 1}")
     for arg in ("candidate", "previous", "output"):
         parser.add_argument(arg, type=Path)
     build(**vars(parser.parse_args()))

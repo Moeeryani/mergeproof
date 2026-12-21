@@ -44,11 +44,14 @@ def check(path, platform, pins):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rc3", action="store_true", help="Require the RC.3 and RC.2 digests")
+    versions = parser.add_mutually_exclusive_group()
+    for rc in (3, 4):
+        versions.add_argument(f"--rc{rc}", dest="release", action="store_const",
+                              const=rc, default=2, help=f"Use RC.{rc} and RC.{rc - 1}")
     parser.add_argument("platform", choices=("darwin", "win32", "linux"))
     parser.add_argument("reports", nargs="+", type=Path)
     args = parser.parse_args()
-    profile = KIT / "rc3" if args.rc3 else KIT
+    profile = KIT / f"rc{args.release}" if args.release != 2 else KIT
     pins = json.loads((profile / "pins.json").read_text())
     seen = set()
     invalid = 0

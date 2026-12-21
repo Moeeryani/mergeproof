@@ -10,12 +10,15 @@ import unittest
 from zipfile import ZipFile
 
 KIT = Path(__file__).resolve().parent
-RC3 = "--rc3" in sys.argv
-if RC3:
-    sys.argv.remove("--rc3")
-PROFILE = KIT / "rc3" if RC3 else KIT
-FOLDER = "mergeproof-rc3" if RC3 else "mergeproof-rc2"
-ZIP = KIT.parents[1] / "docs/verification" / ("rc.3" if RC3 else "rc.2") / (FOLDER + ".zip")
+FLAGS = [flag for flag in sys.argv if flag in ("--rc3", "--rc4")]
+if len(FLAGS) > 1:
+    raise SystemExit("Select only one kit")
+RC = int(FLAGS[0][-1]) if FLAGS else 2
+if FLAGS:
+    sys.argv.remove(FLAGS[0])
+PROFILE = KIT / f"rc{RC}" if RC != 2 else KIT
+FOLDER = f"mergeproof-rc{RC}"
+ZIP = KIT.parents[1] / "docs/verification" / f"rc.{RC}" / (FOLDER + ".zip")
 PLATFORM = sys.platform
 PINS = json.loads((PROFILE / "pins.json").read_text())
 
@@ -101,15 +104,16 @@ class NativeKit(unittest.TestCase):
             path.write_text(json.dumps(row))
             files.append(path)
 
-        def intake(paths, status, rc3=RC3):
+        def intake(paths, status, release=RC):
             result = subprocess.run([sys.executable, "-O", KIT / "check-reports.py",
-                                     *(["--rc3"] if rc3 else []), PLATFORM, *paths], text=True, capture_output=True)
+                                     *([f"--rc{release}"] if release != 2 else []), PLATFORM, *paths], text=True, capture_output=True)
             self.assertEqual(result.returncode, status, result.stderr)
             self.assertFalse(result.stderr)
             self.assertNotIn("SECRET", result.stdout)
 
         intake(files, 0)
-        intake(files, 1, rc3=not RC3)
+        for release in {2, 3, 4} - {RC}:
+            intake(files, 1, release=release)
         intake(files[:3] + files[:1], 1)
         bad = self.root / "SECRET.json"
         for changes in ({"previous": "wrong"}, {"candidate": "wrong"}, {"platform": "other"},
