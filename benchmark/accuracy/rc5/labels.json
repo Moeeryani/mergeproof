@@ -1,0 +1,18 @@
+[
+  {
+    "project": "open-telemetry/opentelemetry-demo",
+    "caller": "frontend",
+    "variable": "PRODUCT_CATALOG_ADDR",
+    "environment": { "PRODUCT_CATALOG_ADDR": "product-catalog:${PRODUCT_CATALOG_PORT}", "PRODUCT_CATALOG_PORT": "3550" },
+    "providers": [["product-catalog", 3550], ["currency", 7001]],
+    "destination": "product-catalog"
+  },
+  {
+    "project": "aws-containers/retail-store-sample-app",
+    "caller": "catalog",
+    "variable": "RETAIL_CATALOG_SEARCH_OS_ENDPOINT",
+    "environment": { "RETAIL_CATALOG_SEARCH_OS_ENDPOINT": "http://opensearch:9200" },
+    "providers": [["catalog-db", 3306], ["opensearch", 9200]],
+    "destination": "opensearch"
+  }
+]
