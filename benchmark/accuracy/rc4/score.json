@@ -1,0 +1,78 @@
+{
+  "baseline": {
+    "tp": 8,
+    "fp": 4,
+    "fn": 0,
+    "tn": 20,
+    "unscored": 0,
+    "incomplete": 0,
+    "identityErrors": 0,
+    "precision": {
+      "hits": 8,
+      "total": 12,
+      "rate": 0.6666666666666666,
+      "low": 0.39062208887279953,
+      "high": 0.8618799089087867
+    },
+    "recall": {
+      "hits": 8,
+      "total": 8,
+      "rate": 1,
+      "low": 0.6755924351161198,
+      "high": 1
+    },
+    "falseBlocks": {
+      "hits": 0,
+      "total": 24,
+      "rate": 0,
+      "low": 1.3877787807814457e-17,
+      "high": 0.13797620467498017
+    }
+  },
+  "result": {
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "tn": 24,
+    "unscored": 0,
+    "incomplete": 4,
+    "identityErrors": 0,
+    "precision": {
+      "hits": 8,
+      "total": 8,
+      "rate": 1,
+      "low": 0.6755924351161198,
+      "high": 1
+    },
+    "recall": {
+      "hits": 8,
+      "total": 8,
+      "rate": 1,
+      "low": 0.6755924351161198,
+      "high": 1
+    },
+    "falseBlocks": {
+      "hits": 0,
+      "total": 24,
+      "rate": 0,
+      "low": 1.3877787807814457e-17,
+      "high": 0.13797620467498017
+    }
+  },
+  "completed": 28,
+  "negativePasses": 20,
+  "missingComparisons": 8,
+  "attentionPrecision": {
+    "hits": 8,
+    "total": 12,
+    "rate": 0.6666666666666666,
+    "low": 0.39062208887279953,
+    "high": 0.8618799089087867
+  },
+  "unresolved": [
+    "9552a659e5db82da17376e194e2034f9c2aba80f",
+    "d656a8d559d9ec77fc77aee6752201d9aafff015",
+    "c1f1a2e53a2b38531495259fe7db2547cab1a2fe",
+    "1939371fed9a91b3b39e9b7e9b7c5157f734d230"
+  ]
+}

@@ -8,8 +8,8 @@ sys.path.insert(0, str(HERE.parent / "reserve"))
 from collect import inventory, lines, require
 
 pins = json.loads((HERE / "pins.json").read_text())
-repos = inventory(Path(sys.argv[1]), prior="3c0852c01c25903da96a2c0ecb3b7942b4f885af",
-                  pins=pins, count=2, previous_ids=63274)
+repos = inventory(Path(sys.argv[1]), prior="563a5c1bd59618607e0b82aeedbf5fcf6b9df5b0",
+                  pins=pins, count=2, previous_ids=63332)
 labels = json.loads((HERE / "labels.json").read_text())
 require([row["project"] for row in labels] == list(pins), "Missing route")
 for row in labels:
