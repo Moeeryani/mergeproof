@@ -1,5 +1,18 @@
 // A small expression language for static numeric guards. Descriptors contain
 // data only and must survive a JSON cache round trip.
+const arithmetic = {
+  "+": (x, y) => x + y,
+  "-": (x, y) => x - y,
+  "*": (x, y) => x * y,
+  "/": (x, y) => x / y,
+  "%": (x, y) => x % y,
+};
+const unaryMath = {
+  abs: Math.abs, ceil: Math.ceil, floor: Math.floor,
+  round: Math.round, trunc: Math.trunc,
+};
+export const mathMethod = (name) =>
+  name === "min" || name === "max" || Object.hasOwn(unaryMath, name);
 const comparisons = {
   "<": (x, y) => x < y,
   "<=": (x, y) => x <= y,
@@ -11,14 +24,17 @@ export function numericExpression(node, hidden = () => false) {
   function read(n, depth) {
     if (!n || --remaining < 0 || depth > 10) return null;
     const child = (v) => read(v, depth + 1);
+    if (["TSAsExpression", "TSSatisfiesExpression", "TSNonNullExpression"].includes(n.type))
+      return child(n.expression);
     if (n.type === "Identifier")
       return hidden(n.name) ? null : { name: n.name };
     if (n.type === "NumericLiteral" && Number.isFinite(n.value))
       return { value: n.value };
-    if (n.type === "UnaryExpression" && n.operator === "-" &&
-        n.argument.type === "NumericLiteral" && Number.isFinite(n.argument.value))
-      return { value: -n.argument.value };
-    if (n.type === "BinaryExpression" && ["+", "-"].includes(n.operator)) {
+    if (n.type === "UnaryExpression" && ["+", "-"].includes(n.operator)) {
+      const x = child(n.argument);
+      return x && { unary: n.operator, x };
+    }
+    if (n.type === "BinaryExpression" && Object.hasOwn(arithmetic, n.operator)) {
       const x = child(n.left), y = child(n.right);
       return x && y && { op: n.operator, x, y };
     }
@@ -32,8 +48,13 @@ export function numericExpression(node, hidden = () => false) {
     const c = n.callee;
     if (c.type === "MemberExpression" && !c.computed &&
         c.object.type === "Identifier" && c.object.name === "Math" &&
-        !hidden("Math") && ["min", "max"].includes(c.property.name) &&
-        n.arguments.length === 2) {
+        !hidden("Math") && mathMethod(c.property.name)) {
+      if (Object.hasOwn(unaryMath, c.property.name)) {
+        if (n.arguments.length !== 1) return null;
+        const x = child(n.arguments[0]);
+        return x && { unary: c.property.name, x };
+      }
+      if (n.arguments.length !== 2) return null;
       const x = child(n.arguments[0]), y = child(n.arguments[1]);
       return x && y && { op: c.property.name, x, y };
     }
@@ -53,7 +74,12 @@ export function describe(term) {
   if (term.name) return term.name;
   if (term.call) return term.call + "(" + (term.arg ? describe(term.arg) : "") + ")";
   if (Number.isFinite(term.value)) return String(term.value);
-  const x = describe(term.x), y = describe(term.y);
+  const x = describe(term.x);
+  if (term.unary)
+    return Object.hasOwn(unaryMath, term.unary)
+      ? "Math." + term.unary + "(" + x + ")"
+      : "(" + term.unary + x + ")";
+  const y = describe(term.y);
   if (term.op === "min" || term.op === "max")
     return "Math." + term.op + "(" + x + ", " + y + ")";
   const branches = term.yes ? " ? " + describe(term.yes) + " : " + describe(term.no) : "";
@@ -102,10 +128,19 @@ export function numericValue(term, file, link, model) {
         return read(m.constants[key], to, null, undefined, depth + 1);
       return;
     }
-    const x = child(n.x), y = child(n.y);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-    if (n.op === "+" || n.op === "-") {
-      const value = n.op === "+" ? x + y : x - y;
+    const x = child(n.x);
+    if (!Number.isFinite(x)) return;
+    if (n.unary) {
+      if (n.unary === "+") return x;
+      if (n.unary === "-") return -x;
+      if (Object.hasOwn(unaryMath, n.unary) && model(f)?.standardMath)
+        return unaryMath[n.unary](x);
+      return;
+    }
+    const y = child(n.y);
+    if (!Number.isFinite(y)) return;
+    if (Object.hasOwn(arithmetic, n.op)) {
+      const value = arithmetic[n.op](x, y);
       if (Number.isFinite(value)) return value;
     } else if (Object.hasOwn(comparisons, n.op)) {
       return child(comparisons[n.op](x, y) ? n.yes : n.no);

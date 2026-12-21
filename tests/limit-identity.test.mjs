@@ -224,3 +224,77 @@ test("charge and limit require stable field-specific units to rule out incompati
     assert.equal(review(f).verdict, expected);
   }
 });
+
+const imports = 'import a from "./request.json" with { type: "json" };\n' +
+  'import b from "./provider.json" with { type: "json" };\n';
+const clipped = imports + "export const effective = Math.min(a.pageSize, b.maxPageSize);";
+function pagination(t, code, { extra = {}, edit = {}, explicit = false } = {}) {
+  const f = repo();
+  t.after(f.close);
+  const client = (pageSize) => ({ "request.json": { service: "catalog", pageSize } });
+  const server = (maxPageSize) => ({ "provider.json": { service: "catalog", maxPageSize } });
+  const base = { ...client(1), ...server(12), "consume.mjs": code, ...extra };
+  if (explicit) base[".mergeproof.json"] = { rules: [{
+    id: "hard-page", op: "lte", left: { file: "request.json", pointer: "/pageSize" },
+    right: { file: "provider.json", pointer: "/maxPageSize" },
+  }] };
+  f.branches(base, { ...client(9), ...edit }, server(5));
+  return f;
+}
+
+test("standalone imports bind a cap to the exact pair, with policy taking precedence", async (t) => {
+  for (const code of [clipped, imports + "export default Math.min(b.maxPageSize, a.pageSize);"]) {
+    const f = pagination(t, code);
+    for (const [a, b] of [["main", "feature"], ["feature", "main"]]) {
+      for (const r of [audit(a, b, { cwd: f.cwd, deep: true, evidence: true }),
+        await scan(a, b, { cwd: f.cwd })]) {
+        assert.equal(r.verdict, "PASS", JSON.stringify(r.findings));
+        assert.deepEqual(r.discovery.suggestions, []);
+      }
+    }
+  }
+  const r = review(pagination(t, clipped, { explicit: true }));
+  assert.equal(r.verdict, "BLOCK");
+  assert.equal(r.findings[0].rule, "hard-page");
+});
+
+test("raw, ambiguous, changed and unrelated pagination uses retain the warning", (t) => {
+  for (const [code, options] of [
+    [imports + "if (a.pageSize > b.maxPageSize) throw Error();"],
+    [clipped.replace("min", "max")], [clipped.replace(");", ") + 1;")],
+    [clipped.replace("b.maxPageSize", "a.maxPageSize")],
+    [clipped.replace("provider.json", "else.json"), { extra: { "else.json": {} } }],
+    [clipped.replace("a.pageSize", "a.other.pageSize")],
+    [clipped.replace("effective", "Math")], ["/*" + clipped + "*/"],
+    [clipped + "export const raw = a.pageSize;"],
+    [clipped + "Math.min = other;"],
+    [clipped, { extra: { "other.js": "export default 1;" } }],
+    [clipped, { edit: { "consume.mjs": clipped + "\n" } }],
+    [clipped, { edit: { "request.json": { service: "catalog", targetService: "catalog", pageSize: 9 } } }],
+    [clipped, { edit: { "new.py": "pass" } }],
+  ]) {
+    const r = review(pagination(t, code, options));
+    assert.equal(r.verdict, "REVIEW", code);
+    assert.equal(limits(r).length, 1, code);
+  }
+});
+
+test("dimension checks work in either order and preserve ambiguous or declared constraints", (t) => {
+  for (const [x, y, expected, explicit] of [
+    ["rows", "USD", "PASS"], ["kg", "ms", "PASS"], ["seconds", "ft", "PASS"],
+    ["cm", "m", "REVIEW"], ["s", "S", "REVIEW"], ["oz", "lb", "REVIEW"],
+    ["kg", "unknown", "REVIEW"], ["USD", "EUR", "REVIEW"], ["kg", "ms", "BLOCK", true],
+  ]) {
+    const f = repo();
+    t.after(f.close);
+    const one = (charge) => ({ "request.yaml": "charge: " + charge + "\nchargeUnit: " + x + "\n" });
+    const two = (limit) => ({ "provider.json": { limit, limitUnit: y } });
+    const base = { ...one(1), ...two(12) };
+    if (explicit) base[".mergeproof.json"] = { rules: [{
+      id: "hard", op: "lte", left: { file: "request.yaml", pointer: "/charge" },
+      right: { file: "provider.json", pointer: "/limit" },
+    }] };
+    f.branches(base, one(9), two(5));
+    assert.equal(review(f).verdict, expected, x + "/" + y);
+  }
+});
