@@ -1,0 +1,5 @@
+Node,npm,kit,ordinary_pass,integration_pass,failed,cancelled,windows_skips,docker_skips,filter_skips,standalone_handbook_playground_pass,playground_exit,benchmark_exit
+v20.20.2,10.8.2,passed,319,3,0,0,12,13,1,22,0,0
+v22.24.0,10.9.9,passed,319,3,0,0,12,13,0,22,0,0
+v24.5.0,11.5.2,passed,319,3,0,0,12,13,0,22,0,0
+v26.15.1,11.21.3,passed,319,3,0,0,12,13,0,22,0,0

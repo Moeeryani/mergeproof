@@ -35,7 +35,7 @@ Exit 0 means all four Node majors have a well-formed installation pass for that 
 
 | Platform | Node 20 | Node 22 | Node 24 | Node 26 | Full suite and exceptions |
 | --- | --- | --- | --- | --- | --- |
-| Windows | Pending | Pending | Pending | Pending | Pending |
+| Windows | Pass | Pass | Pass | Pass | [RC.2 Windows report](windows/REPORT.md) · 322 passed per version, 25 skips plus one filtered case on Node 20. Maintainer review pending. |
 | macOS | Pending | Pending | Pending | Pending | Pending |
 
 ## Rebuild and test offline
