@@ -110,6 +110,8 @@ Run `npm run benchmark:verify` and `node --test tests/measurement.test.mjs` from
 
 ### Local native procedure
 
+For the exact RC.2 installation and upgrade check, use the [Windows and macOS kit](docs/verification/rc.2/README.md) after checking its digest. It bundles the same archive pair and installation fixtures for both systems. To test the extracted kit and report intake locally, run `python3 scripts/native-kit/test.py` from the checkout. Use the full source procedure below for broader platform coverage.
+
 Run locally on Windows, macOS and Linux with a full checkout of the tested commit. Use a clean working tree with LF files, Node 20 or newer, npm, Git 2.38+ and Python 3.10+ with SQLite. On Windows use a machine that supports Git symlinks for the full suite. Record the real OS, architecture, tool versions and any skipped tests. Container results on Linux cannot establish native behavior on another OS.
 
 Use the same reviewed candidate and previous archives on each machine. Compare their SHA-256 digests with the verification reports **before running them**. On the build machine, use `npm pack` in a clean checkout with umask 022 and verify the file list, contents and permissions with `python3 scripts/verify-package.py candidate.tgz HEAD --release`. Replace both filenames below with the actual local paths.
@@ -228,3 +230,12 @@ This local check uses the same Docker socket and runner variables as the Docker 
 - Exit 2 means verification could not finish. Check the feeds, Docker socket, image IDs and inventory before retrying.
 
 Keep the image IDs and feed hashes with the result. Check `unmatched` separately. A missing feed entry gives no assurance about that package. Repeat the language dependency and signature checks in the [patched runner report](docs/verification/v0.4.0-rc.2-patched.md#advisory-review) separately.
+
+## RC.3
+
+Use the [pinned verification kit](docs/verification/rc.3/README.md) and [independent worksheet](docs/verification/rc.3/review.md). Its candidate is 3f9eb4c and previous package is 9b48b9d. Use a full local checkout containing the verification scripts. Check the archives and install into fresh prefixes as shown in the worksheet. Keep all checks local and exclude the composite Action.
+
+1. Run the [native procedure](#local-native-procedure) and [Docker procedure](#docker-verification) separately on each supported Node major. Keep results for each host separate. Save any skipped checks and reasons. For Linux kit regression testing, use `python3 scripts/native-kit/test.py --rc3` with PowerShell and sh available. Omitting the flag selects the previous kit.
+2. Run the [accuracy comparisons](benchmark/accuracy/rc3/README.md#reproduce) against both installed archives. Require identical trees, guard states and recorded outcomes. Check the [historical replay](benchmark/mergeproof-bench/README.md) and [performance benchmark](#alpha6) separately. The original beta.2 observations stay frozen.
+3. Repeat the [package, integrations and candidate checks](#rc2) with CANDIDATE set to the installed RC.3 root. Set SOURCE to the actual feature revision and TARGET to the current main revision. Inspect findings, gaps, unresolved inputs and tree agreement even on exit 0.
+4. Use `python3 scripts/native-kit/check-reports.py --rc3` followed by the platform and four report paths as shown in the kit. Linux launcher rejection and simulated reports provide no Windows or macOS evidence.

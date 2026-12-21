@@ -1,3 +1,4 @@
+import { describe, getter, numericExpression } from "./numeric.mjs";
 import { scriptFacts } from "./script-facts.mjs";
 import { expressRoutes } from "./routes.mjs";
 // Pure AST extraction. No imports or project configuration are evaluated.
@@ -79,31 +80,6 @@ function contract(n) {
     line: n.loc.start.line,
   };
 }
-// Only module-level const functions with one pure return expression.
-// A null descriptor keeps unsupported calls visible as unresolved rules.
-function getter(fn) {
-  if (fn.async || fn.generator || fn.params.length || fn.id) return null;
-  let expr = fn.body;
-  if (expr.type === "BlockStatement") {
-    if (expr.body.length !== 1 || expr.body[0].type !== "ReturnStatement")
-      return null;
-    expr = expr.body[0].argument;
-  }
-  if (expr?.type === "Identifier") return { name: expr.name, offset: 0 };
-  if (
-    expr?.type === "BinaryExpression" &&
-    ["+", "-"].includes(expr.operator) &&
-    expr.left.type === "Identifier" &&
-    expr.right.type === "NumericLiteral" &&
-    Number.isSafeInteger(expr.right.value)
-  )
-    return {
-      name: expr.left.name,
-      offset: expr.operator === "+" ? expr.right.value : -expr.right.value,
-    };
-  return null;
-}
-
 const inverse = {
   "<": ">=",
   ">": "<=",
@@ -148,6 +124,7 @@ export function javascript(file, source, impact = false) {
     defs = record(),
     values = record(),
     getters = record(),
+    constants = record(),
     calls = [],
     rules = [],
     exports = record(),
@@ -203,7 +180,13 @@ export function javascript(file, source, impact = false) {
             defs[key] = contract(v);
             if (n.kind === "const" && d.init === v) getters[key] = getter(v);
           }
-          if (n.kind === "const") literal(key, v);
+          if (n.kind === "const") {
+            literal(key, v);
+            if (!Object.hasOwn(values, key) && !functions.has(v?.type)) {
+              const expr = numericExpression(d.init);
+              if (expr) constants[key] = expr;
+            }
+          }
           expose(key);
         }
         if (
@@ -239,7 +222,10 @@ export function javascript(file, source, impact = false) {
       }
     }
   }
-  const hasGetters = Object.keys(getters).length > 0;
+  // Only trust direct Math calls. A binding, alias or write anywhere
+  // in the module invalidates the built-in assumption conservatively.
+  let standardMath = !Object.hasOwn(defs, "Math");
+  const mathUses = new WeakSet();
   function visit(scope, outer = new Set()) {
     let hidden = new Set(outer);
     const aliases = record();
@@ -304,22 +290,26 @@ export function javascript(file, source, impact = false) {
     function rule(n, negate, kind) {
       if (n?.type !== "BinaryExpression" || !Object.hasOwn(inverse, n.operator))
         return;
-      function operand(expr) {
-        if (
-          kind === "guard" &&
-          expr.type === "CallExpression" &&
-          expr.callee.type === "Identifier" &&
-          expr.arguments.length === 0 &&
-          Object.hasOwn(getters, expr.callee.name) &&
-          !shadowed(expr.callee.name)
-        )
-          return expr.callee.name + "()";
-        return symbol(expr);
+      const terms = {};
+      function operand(expr, side) {
+        if (kind === "guard" && expr.type === "CallExpression") {
+          const name = symbol(expr.callee);
+          const local = expr.callee.type === "Identifier" && Object.hasOwn(getters, name);
+          if (!local && !["Math.min", "Math.max"].includes(name)) return;
+          const term = numericExpression(expr, shadowed);
+          // Keep shadowed calls visible without binding them to the outer
+          // variable or confusing them with a sibling check on another line.
+          if (!term) return name + "(?)";
+          terms[side] = term;
+          return describe(term);
+        }
+        const name = symbol(expr);
+        return shadowed(name) ? undefined : name;
       }
-      const left = operand(n.left),
-        right = operand(n.right);
-      if (!left || !right || shadowed(left) || shadowed(right)) return;
+      const left = operand(n.left, "left"), right = operand(n.right, "right");
+      if (!left || !right) return;
       rules.push({
+        ...(Object.keys(terms).length ? { terms } : {}),
         left,
         right,
         op: negate ? inverse[n.operator] : n.operator,
@@ -332,6 +322,11 @@ export function javascript(file, source, impact = false) {
         visit(n, hidden);
         return false;
       }
+      if (n.type === "CallExpression" && n.callee.type === "MemberExpression" &&
+          !n.callee.computed && ["min", "max"].includes(n.callee.property.name))
+        mathUses.add(n.callee.object);
+      if (n.type === "Identifier" && n.name === "Math" && !mathUses.has(n))
+        standardMath = false;
       const line = n.loc?.start.line;
       if (
         n.type === "IfStatement" &&
@@ -353,7 +348,7 @@ export function javascript(file, source, impact = false) {
         const call = callOf(n.object) ?? aliases[symbol(n.object)];
         if (call) addCall(call, n.property.name, line);
       }
-      if (hasGetters) return enter(n);
+      return enter(n);
     });
   }
   visit(tree);
@@ -368,6 +363,8 @@ export function javascript(file, source, impact = false) {
     calls,
     values,
     getters,
+    constants,
+    standardMath,
     rules,
   };
 }

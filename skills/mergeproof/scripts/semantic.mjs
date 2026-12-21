@@ -1,3 +1,4 @@
+import { numericValue } from "./numeric.mjs";
 import { prioritize } from "./prioritize.mjs";
 import { impactGraph } from "./impact.mjs";
 import { property } from "./business.mjs";
@@ -110,15 +111,20 @@ export function semantics(r, store, impact = false, context) {
     return true;
   });
   const index = context?.index;
-  const list = context
+  // Spend the same 3,000 parser slots on the changed dependency graph
+  // first. Otherwise an unchanged barrel can sort behind the cutoff.
+  const selection = context ?? (modules.length > 3000 ? {
+    limits: { modules: 3000, indexBytes: 16e6, indexEdges: 50000, indexFiles: 20000 },
+  } : null);
+  const list = selection
     ? prioritize(
         modules,
         changed,
-        store.priorityStore(context.limits.indexBytes),
+        store.priorityStore(selection.limits.indexBytes),
         r,
-        context,
+        selection,
       )
-    : modules.slice(0, 3000);
+    : modules;
   info.files = list.length;
   if (modules.length > list.length)
     r.gaps.push(
@@ -451,29 +457,29 @@ export function semantics(r, store, impact = false, context) {
         },
       );
     }
-    for (const rule of model.rules) {
+    for (const current of model.rules) {
+      const { terms, ...rule } = current;
       const { left, right, op } = rule;
-      function operand(ref, name) {
-        // Resolve each snapshot independently. Never call project code.
-        const call = name.endsWith("()");
-        const getter = call && own(get(ref, f)?.getters, name.slice(0, -2));
-        if (call && !getter) return;
-        const l = link(ref, f, call ? getter.name : name);
-        const value = l && own(l.model.values, l.key);
-        if (!call) return value;
-        if (!Number.isFinite(value)) return;
-        const result = value + getter.offset;
-        if (Number.isFinite(result)) return result;
+      function operand(ref, snapshot, side) {
+        const name = snapshot[side];
+        const term = snapshot.terms?.[side];
+        if (!term) {
+          if (name.endsWith("(?)")) return;
+          const l = link(ref, f, name);
+          const value = l && own(l.model.values, l.key);
+          if (value !== undefined || !l || !own(l.model.constants, l.key))
+            return value;
+        }
+        return numericValue(term ?? { name }, f,
+          (file, key) => link(ref, file, key), (file) => get(ref, file));
       }
       const states = statesFor((ref) => {
-        if (
-          !get(ref, f)?.rules.some(
-            (u) => u.left === left && u.right === right && u.op === op,
-          )
-        )
-          return "unknown";
-        const a = operand(ref, left),
-          b = operand(ref, right);
+        const snapshot = ref === r.tree ? current : get(ref, f)?.rules.find(
+          (u) => u.left === left && u.right === right && u.op === op && u.kind === rule.kind,
+        );
+        if (!snapshot) return "unknown";
+        const a = operand(ref, snapshot, "left"),
+          b = operand(ref, snapshot, "right");
         if (
           a === undefined ||
           typeof a !== typeof b ||
@@ -486,13 +492,13 @@ export function semantics(r, store, impact = false, context) {
       if (info.rules.length < 200) {
         info.rules.push({ file: f, ...rule, states });
         if (r.properties && ["<=", ">="].includes(op)) {
-          const [a, b] = op === "<=" ? [left, right] : [right, left];
+          const [a, b] = op === "<=" ? ["left", "right"] : ["right", "left"];
           property(
             r,
             f + ":" + rule.line + " " + text,
             "lte",
-            operand(r.tree, a),
-            operand(r.tree, b),
+            operand(r.tree, current, a),
+            operand(r.tree, current, b),
           );
         }
       } else if (r.schedule)

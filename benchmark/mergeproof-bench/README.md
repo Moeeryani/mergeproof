@@ -6,6 +6,8 @@ The [protocol](PROTOCOL.md) and [project split](pins.json) were committed at [5d
 
 [RC.2 follow-up](../accuracy/guards/README.md) covers the getter fix. The beta.2 dashboard and observations here remain historical. The current replay detects the formerly unsupported numeric getter. The unrelated charge and limit warnings remain.
 
+[RC.3 history replay](../../docs/verification/v0.4.0-rc.3.md#history-and-coverage) differs from this frozen dataset on one project's scope. For a new run at RC.3 add `--rc3` to both check-runs.py commands. The option requires that exact difference. Omit it when checking the original data.
+
 ## Verify the saved evidence
 
 From the checkout root, use Node 20 or 24, Python 3.10+ with SQLite and a recent Git with merge-tree stdin support. The recorded replay used Node 24.22.3, Python 3.12.14 and Git 2.56.1 on Linux. These commands work without a network or a repository cache.

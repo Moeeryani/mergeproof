@@ -14,7 +14,8 @@ const { audit, evaluate } = await import(pathToFileURL(
 const emit = (row) => console.log(JSON.stringify(row));
 const states = (candidate) => ({ base: "pass", target: "pass", source: "pass", candidate });
 
-const revised = process.argv[3] === "--revised";
+const rc3 = process.argv[3] === "--rc3";
+const revised = rc3 || process.argv[3] === "--revised";
 function trial(files, inspect, unresolved = false) {
   const f = repo();
   try {
@@ -175,7 +176,7 @@ for (const [name, code, rejected] of [
       ...request(4), ...limit(32),
       "check.mjs": 'import { n } from "./request.mjs";\nimport { cap } from "./limit.mjs";\n' + code,
     };
-    const unresolved = revised && name === "capped";
+    const unresolved = rc3 ? name === "shadow" : revised && name === "capped";
     const result = trial([base, request(n), limit(16)], (reads) => {
       const snapshots = [base, { ...base, ...request(n) }, { ...base, ...limit(16) },
         { ...base, ...request(n), ...limit(16) }];
@@ -184,7 +185,7 @@ for (const [name, code, rejected] of [
       return (r) => {
         const rules = r.semantic.rules;
         assert(rules.length <= 1);
-        if (revised) assert.equal(rules.length, Number(name !== "shadow"));
+        if (revised) assert.equal(rules.length, Number(rc3 || name !== "shadow"));
         else if (name === "direct") assert.equal(rules.length, 1);
         if (rules.length) {
           assert.equal(rules[0].file, "check.mjs");

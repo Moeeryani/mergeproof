@@ -1,5 +1,7 @@
 # Benchmark plan
 
+[RC.3 verification](benchmark/accuracy/rc3/README.md) compares twelve preselected numeric projections and repeats the development cases. The 18 additional routing and unit controls measure behavior given explicit metadata. Keep them separate from the original inferred-limit score of 8 correct warnings out of 12 and from independent production evidence.
+
 [Beta.2 results and limitations](docs/verification/v0.4.0-beta.2.md) · [Reproduction and offline dashboard](benchmark/mergeproof-bench/README.md)
 
 The local replay covers 18,589 historical merges from 403 projects. It also tests 256 repaired manifest discrepancies, 6,000 constructed catalog merges and 80 boundary cases. The advisory precision target was missed for inferred limits. Structural repairs and hypothetical controls do not establish production accuracy.

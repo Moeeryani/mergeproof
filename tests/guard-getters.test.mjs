@@ -53,7 +53,7 @@ test("dynamic, async, impure and non-numeric getters remain unverified", (t) => 
   for (const expr of [
     "() => n * 2", "() => other()", "async () => n", "() => '17'",
     "() => { sideEffect(); return n }", "(n = 20) => n", "() => read()",
-    "() => Math.min(n, cap)", "function* () { yield n }",
+    "() => Math.min(n, external())", "function* () { yield n }",
   ]) {
     const r = review(fixture(t, "const read = " + expr + "; " + guard));
     assert.equal(r.verdict, "INCOMPLETE", expr);
@@ -71,7 +71,10 @@ test("a shadowed getter never borrows the outer value or hides a sibling guard",
     "for (const read of []) { " + guard + " }",
     guard,
   ].join("\n")));
-  assert.deepEqual(r.semantic.rules.map((x) => x.line), [7]);
+  assert.deepEqual(r.semantic.rules.map((x) => [x.line, x.states.candidate]), [
+    [3, "unknown"], [4, "unknown"], [5, "unknown"], [6, "unknown"], [7, "fail"],
+  ]);
+  assert.equal(r.decision.coverage.views[0].unresolved, 4);
   assert.equal(r.findings.length, 1);
 });
 
@@ -91,5 +94,67 @@ test("getter expressions are resolved per revision on cold and warm scans", asyn
     assert.equal(r.performance.cache.state, state);
     assert.deepEqual(r.findings, expected.findings);
     assert.deepEqual(r.semantic.rules, expected.semantic.rules);
+  }
+});
+
+test("clamps, conditional caps and direct min keep the actual four-snapshot values", (t) => {
+  for (const [expr, expected] of [
+    ["Math.min(n, cap)", "pass"],
+    ["Math.max(0, Math.min(n, cap))", "pass"],
+    ["n > cap ? cap : n", "pass"],
+    ["Math.min(n, cap + 1)", "fail"],
+    ["Math.max(n, cap)", "fail"],
+  ]) {
+    const f = fixture(t, "const read = () => " + expr + "; " + guard);
+    for (const reverse of [true, false]) {
+      const r = review(f, reverse);
+      assert.equal(r.verdict, expected === "pass" ? "PASS" : "REVIEW");
+      assert.deepEqual(r.semantic.rules[0].states, {
+        base: "pass", target: "pass", source: "pass", candidate: expected,
+      });
+    }
+  }
+  const inline = fixture(t, "if(Math.min(n, cap) > cap) throw Error()");
+  assert.equal(review(inline).semantic.rules[0].states.candidate, "pass");
+});
+
+test("resolve imported pure wrappers in the defining module on cold and warm scans", async (t) => {
+  const f = repo();
+  t.after(f.close);
+  f.branches({
+    "limit.ts": "export const cap = 32",
+    "request.ts": "export const n = 4",
+    "wrapper.ts": "const ceiling = 20; export const clip = (value: number) => Math.min(value, ceiling);",
+    "check.ts": 'import {n} from "./request"; import {cap} from "./limit";' +
+      'import {clip as trim} from "./wrapper"; const ceiling = 1; const size = n + 1;' +
+      'const read = () => trim(size); ' + guard,
+  }, { "request.ts": "export const n = 16" }, { "limit.ts": "export const cap = 16" });
+  const dir = mkdtempSync(join(tmpdir(), "mp-cap-"));
+  t.after(() => removeTemp(dir));
+  const expected = review(f);
+  assert.equal(expected.verdict, "REVIEW");
+  for (const state of ["cold", "warm"]) {
+    const r = await scan("feature", "main", { cwd: f.cwd, cacheDir: join(dir, "index") });
+    assert.equal(r.performance.cache.state, state);
+    assert.deepEqual(r.semantic.rules, expected.semantic.rules);
+    assert.deepEqual(r.findings, expected.findings);
+  }
+});
+
+test("shadowed or mutated built-ins, recursive aliases and dynamic calls cannot prove a cap", (t) => {
+  for (const code of [
+    "const Math={min:(n)=>n}; const read=()=>Math.min(n,cap);",
+    "Math.min = () => n; const read=()=>Math.min(n,cap);",
+    "const read=()=>Math.min(n, cap, other());",
+    "const read=()=>Math.min(...values);",
+    "const read=()=>Math.min(read(), cap);",
+    "const x=y, y=x, read=()=>x;",
+    "const wrap = (n) => { throw Error() }; const read=()=>wrap(n);",
+    "const wrap = (n) => n; const read=()=>wrap();",
+    "const read = () => sideEffect() ? cap : n;",
+  ]) {
+    const r = review(fixture(t, code + guard));
+    assert.equal(r.verdict, "INCOMPLETE", code);
+    assert.equal(r.semantic.rules[0].states.candidate, "unknown");
   }
 });
