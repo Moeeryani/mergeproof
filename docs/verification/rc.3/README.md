@@ -1,6 +1,6 @@
 # RC.3 offline verification
 
-[Download the kit](mergeproof-rc3.zip) · [Tester instructions](../../../scripts/native-kit/rc3/README.md) · [Limit checks](../../../benchmark/accuracy/limits/README.md) · [Prior build evidence](../v0.4.0-rc.3.md) · [Remaining checks](../../releases/v0.4.0.md#rc3--accuracy-and-semantic-verification)
+[Download the kit](mergeproof-rc3.zip) · [Tester instructions](../../../scripts/native-kit/rc3/README.md) · [Current verification](limits.md) · [Limit checks](../../../benchmark/accuracy/limits/README.md) · [Prior build evidence](../v0.4.0-rc.3.md) · [Remaining checks](../../releases/v0.4.0.md#rc3--accuracy-and-semantic-verification)
 
 **Unpublished.** This kit supersedes the 3f9eb4c and 68e522f builds under the same version. Check the digest before using any report. Windows and macOS verification is pending. Use a fresh directory. Check the entire ZIP against a trusted copy of this digest before extraction. Old RC.2 results remain useful for comparison but cannot validate this package.
 
