@@ -40,7 +40,8 @@ for (const [kind, rows] of Object.entries(labels)) {
         const r = audit(source, target, { cwd: f.cwd, deep: true, evidence: true, counterexamples: true });
         assert.equal(r.tree, tree);
         const baseline = r.version === "0.4.0-rc.2";
-        if (!baseline) assert.equal(r.version, process.argv[3] === "--rc4" ? "0.4.0-rc.4" : "0.4.0-rc.3");
+        if (!baseline) assert.equal(r.version, process.argv[3] === "--rc5" ? "0.4.0-rc.5" :
+          process.argv[3] === "--rc4" ? "0.4.0-rc.4" : "0.4.0-rc.3");
         const unknown = baseline && clamp;
         const rejected = !clamp && !expected;
         assert.equal(r.semantic.rules.length, 2);

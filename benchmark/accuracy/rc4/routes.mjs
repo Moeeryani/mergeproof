@@ -43,7 +43,7 @@ for (const { project, caller, address, providers } of labels) {
         const [before, after] = packages.map(({ audit }, i) => {
           function check(a, b) {
             const r = audit(a, b, { cwd: f.cwd, evidence: true, deep: true });
-            assert.equal(r.version, "0.4.0-rc." + (i + 3));
+            assert.equal(r.version, "0.4.0-rc." + (i && process.argv[4] === "--rc5" ? 5 : i + 3));
             assert.equal(r.tree, tree);
             assert(r.decision.coverage.complete);
             const compared = r.discovery.suggestions.map((s) => {

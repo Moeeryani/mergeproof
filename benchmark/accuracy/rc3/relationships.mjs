@@ -26,7 +26,8 @@ function trial(kind, base, one, two, violates) {
     const [before, after] = packages.map(({ audit }, index) => {
       function run(a, b) {
         const r = audit(a, b, { cwd: f.cwd, deep: true, evidence: true });
-        assert.equal(r.version, "0.4.0-rc." + (index && process.argv[4] === "--rc4" ? 4 : index + 2));
+        assert.equal(r.version, "0.4.0-rc." + (index && process.argv[4] === "--rc5" ? 5 :
+          index && process.argv[4] === "--rc4" ? 4 : index + 2));
         assert.equal(r.tree, tree);
         assert(r.decision.coverage.complete);
         assert(r.findings.length <= 1);
