@@ -1,0 +1,8 @@
+{
+  "ddnexus/pagy": ["gem/lib/pagy/classes/request.rb", 33, 38, "min"],
+  "django-tastypie/django-tastypie": ["tastypie/paginator.py", 70, 83, "min"],
+  "feathersjs/feathers": ["packages/adapter-commons/src/query.ts", 84, 96, "min"],
+  "kaminari/kaminari": ["kaminari-core/lib/kaminari/models/page_scope_methods.rb", 7, 21, "min"],
+  "marshmallow-code/flask-smorest": ["src/flask_smorest/pagination.py", 55, 70, "range"],
+  "spring-projects/spring-data-commons": ["src/main/java/org/springframework/data/web/PageableHandlerMethodArgumentResolverSupport.java", 203, 219, "min"]
+}

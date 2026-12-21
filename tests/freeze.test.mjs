@@ -62,6 +62,7 @@ test("runner builds pin bases, enforce security floors and verify downloads", ()
     }
     if (name !== "javascript") {
       assert.match(recipe, /'sqlite-libs>=3\.54\.1-r1'/);
+      assert(recipe.includes("'krb5-libs>=1.22.5-r0'"));
       assert.match(recipe, /--only-binary=:all: --require-hashes/);
     }
   }

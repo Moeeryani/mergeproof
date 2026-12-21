@@ -106,3 +106,21 @@ test("changing service address or port invalidates suppression without leaking t
     assert(!JSON.stringify([r.findings, r.discovery]).includes("private.invalid"));
   }
 });
+
+test("a standalone cap cannot override contradictory address or port evidence", (t) => {
+  for (const [address, expected] of [["items:80", "PASS"], ["items:81", "REVIEW"],
+    ["unknown:80", "REVIEW"], ["items:80/path", "REVIEW"]]) {
+    const f = repo();
+    t.after(f.close);
+    const client = (pageSize) => ({
+      "client.json": { pageSize, service: "web", targetAddress: address },
+    });
+    const server = (maxPageSize) => result(maxPageSize, { servicePort: 80 });
+    f.branches({
+      ...client(1), ...server(20),
+      "consumer.mjs": 'import x from "./client.json"; import y from "./capacity.json";' +
+        'export default Math.min(x.pageSize, y.maxPageSize);',
+    }, client(13), server(12));
+    assert.equal(review(f.cwd).verdict, expected);
+  }
+});

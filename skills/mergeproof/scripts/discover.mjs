@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { posix as path } from "node:path";
+import { paginationCap } from "./pagination.mjs";
 import { checkCollections } from "./collections.mjs";
 import { lookup, anchor, parseData } from "./data.mjs";
 import { businessPairs, comparison, ops, property } from "./business.mjs";
@@ -18,8 +19,17 @@ const signature = ({ op, left, right }) =>
   JSON.stringify([op, keyOf(left), keyOf(right)]);
 const endpoint = (file, pointer) => ({ file, pointer });
 
-const moneyUnits = new Set(["cents", "dollars", "euros", "USD", "EUR", "GBP"]);
-const countUnits = new Set(["rows", "items", "pages", "records", "requests"]);
+// Exact, case-sensitive symbols only. Never convert values or compare
+// currency codes as distinct dimensions.
+const dimensions = new Map();
+for (const group of [
+  ["cents", "dollars", "euros", "USD", "EUR", "GBP"],
+  ["rows", "items", "pages", "records", "requests"],
+  ["mm", "cm", "m", "km", "ft", "in", "yd"],
+  ["ms", "s", "seconds", "minutes", "hours"],
+  ["mg", "g", "kg", "oz", "lb"],
+  ["ml", "mL", "ltr", "L", "fl-oz"],
+]) for (const unit of group) dimensions.set(unit, group);
 const stableToken = (v) =>
   typeof v === "string" && /^[a-z0-9][a-z0-9._:-]*$/i.test(v) && /[a-z]/i.test(v);
 
@@ -73,7 +83,9 @@ const businessRoles = new Set(
   businessPairs.flatMap(([x, y]) => [normalize(x), normalize(y)]),
 );
 const roles = new Set(pairs.flatMap(([x, y]) => [normalize(x), normalize(y)]));
-export function discoverRules(r, { files, read, preload }, history) {
+export function discoverRules(r, store, history) {
+  const { files, read, preload } = store;
+  let cap;
   const refs = {
     base: r.base,
     target: r.target,
@@ -249,7 +261,8 @@ export function discoverRules(r, { files, read, preload }, history) {
         identity(ref, left, "chargeUnit"), identity(ref, right, "limitUnit"),
       ]);
       const [[charge, limit]] = units;
-      if (numeric && moneyUnits.has(charge) && countUnits.has(limit) &&
+      if (numeric && dimensions.has(charge) && dimensions.has(limit) &&
+          dimensions.get(charge) !== dimensions.get(limit) &&
           units.every(([x, y]) => x === charge && y === limit)) return;
       if (units.some(([x, y]) => x !== undefined || y !== undefined))
         identityKey = JSON.stringify([sig, field, units]);
@@ -282,11 +295,11 @@ export function discoverRules(r, { files, read, preload }, history) {
           identityKey = JSON.stringify([sig, field, keys, routes]);
         const indexed = numeric && !limited && !result.skipped &&
           !truncatedRoles.has("maxpagesize") && !truncatedRoles.has("pagesize");
+        const address = indexed && present(addresses) ? addressRoute(addresses) : undefined;
+        const route = present(routes) ? routes[0] : address;
+        const consistent = (!present(addresses) || (address !== undefined && address === route)) &&
+          (!present(routes) || routes.every((dest) => dest === route));
         if (indexed && stableToken(b) && keys.every(([, provider]) => provider === b)) {
-          const address = present(addresses) && addressRoute(addresses);
-          const route = present(routes) ? routes[0] : address;
-          const consistent = (!present(addresses) || address === route) &&
-            (!present(routes) || routes.every((dest) => dest === route));
           if (consistent && stableToken(route)) {
             const provider = uniqueProvider(route);
             if (provider && provider.file !== left.file &&
@@ -306,6 +319,13 @@ export function discoverRules(r, { files, read, preload }, history) {
             unverified = true;
             reason += " · unverified cross-service route";
           }
+        }
+        if (indexed && consistent &&
+            left.pointer === "/pageSize" && right.pointer === "/maxPageSize" &&
+            keys.every(([x, y]) => x === a && y === b) &&
+            (route === undefined || (stableToken(route) && route === b))) {
+          cap ??= paginationCap(Object.values(refs), store) ?? false;
+          if (cap.request === left.file && cap.provider === right.file) return;
         }
         reason += " · check whether the provider rejects or caps oversized requests";
       }

@@ -1,0 +1,10 @@
+[
+  ["convert-units/convert-units", "src/__tests__/incompatibilities.test.ts", 16, 17, "ltr", "kg", false],
+  ["convert-units/convert-units", "src/__tests__/incompatibilities.test.ts", 29, 30, "fl-oz", "oz", false],
+  ["convert-units/convert-units", "src/__tests__/incompatibilities.test.ts", 42, 43, "kg", "fl-oz", false],
+  ["convert-units/convert-units", "src/__tests__/incompatibilities.test.ts", 55, 56, "kg", "ft", false],
+  ["gentooboontoo/js-quantities", "spec/quantitiesSpec.js", 628, 633, "m", "s", false],
+  ["gentooboontoo/js-quantities", "spec/quantitiesSpec.js", 629, 636, "s", "m", false],
+  ["gentooboontoo/js-quantities", "spec/quantitiesSpec.js", 607, 609, "m", "m", true],
+  ["gentooboontoo/js-quantities", "spec/quantitiesSpec.js", 607, 616, "m", "cm", true]
+]

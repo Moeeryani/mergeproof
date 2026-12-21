@@ -51,7 +51,7 @@ test("guard getters resolve either operand, arithmetic and exact boundaries", (t
 
 test("dynamic, async, impure and non-numeric getters remain unverified", (t) => {
   for (const expr of [
-    "() => n * 2", "() => other()", "async () => n", "() => '17'",
+    "() => n ** external", "() => other()", "async () => n", "() => '17'",
     "() => { sideEffect(); return n }", "(n = 20) => n", "() => read()",
     "() => Math.min(n, external())", "function* () { yield n }",
   ]) {
@@ -156,5 +156,71 @@ test("shadowed or mutated built-ins, recursive aliases and dynamic calls cannot 
     const r = review(fixture(t, code + guard));
     assert.equal(r.verdict, "INCOMPLETE", code);
     assert.equal(r.semantic.rules[0].states.candidate, "unknown");
+  }
+});
+
+test("compound numeric expressions agree with direct JS for both merge directions", (t) => {
+  const n = 17, cap = 16;
+  for (const [expr, actual] of [
+    ["n * 2 - 4", n * 2 - 4],
+    ["Math.abs(-n) % 17", Math.abs(-n) % 17],
+    ["Math.floor(+n * 0.99)", Math.floor(+n * 0.99)],
+    ["Math.ceil(n / 1.05)", Math.ceil(n / 1.05)],
+    ["Math.round(n / 2) * 2", Math.round(n / 2) * 2],
+    ["Math.trunc(n / 2) * 2", Math.trunc(n / 2) * 2],
+    ["Math.min(n * 1.5, cap)", Math.min(n * 1.5, cap)],
+    ["n > cap ? cap + 1 : n", n > cap ? cap + 1 : n],
+  ]) {
+    const f = fixture(t, "if ((" + expr + ") > cap) throw Error()");
+    for (const reverse of [true, false]) {
+      const r = review(f, reverse);
+      assert.equal(r.verdict, actual > cap ? "REVIEW" : "PASS", expr);
+      assert.deepEqual(r.semantic.rules[0].states, {
+        base: "pass", target: "pass", source: "pass",
+        candidate: actual > cap ? "fail" : "pass",
+      }, expr);
+    }
+  }
+  const r = review(fixture(t, "if (n * 2 > 32) throw Error()"));
+  assert.equal(r.semantic.rules[0].states.candidate, "fail");
+});
+
+test("unsupported numeric results, dynamic inputs and mutated Math stay unknown", (t) => {
+  for (const code of [
+    "const read = () => n / 0;",
+    "const read = () => n % 0;",
+    "const read = () => n * 1e308;",
+    "const read = () => Math.abs(n, cap);",
+    "const read = () => Math.round(other() * 2);",
+    "const read = () => Math.floor('17');",
+    "const read = () => Math.random() * n;",
+    "const read = () => Math.round(n); function f(x = (Math.round = other)) {}",
+    "const read = () => Math.abs(n); globalThis['Math'].abs = other;",
+    "const read = () => Math.ceil(n); const alias = Math;",
+    "const read = () => Math.trunc(n); const Math = other;",
+  ]) {
+    const r = review(fixture(t, code + guard));
+    assert.equal(r.verdict, "INCOMPLETE", code);
+    assert.equal(r.semantic.rules[0].states.candidate, "unknown");
+  }
+});
+
+test("typed scaled getters survive a cache round trip and do not capture locals", async (t) => {
+  const f = repo();
+  t.after(f.close);
+  f.branches({
+    "limit.ts": "export const cap = 32",
+    "request.ts": "export const n = 4",
+    "check.ts": 'import {cap} from "./limit"; import {n} from "./request";' +
+      'const read = () => Math.round((n as number) * 10) / 10;' +
+      'function f(n: number) { if (n * 2 > cap) throw Error() } ' + guard,
+  }, { "request.ts": "export const n = 16.97" }, { "limit.ts": "export const cap = 16" });
+  const dir = mkdtempSync(join(tmpdir(), "mp-scaled-"));
+  t.after(() => removeTemp(dir));
+  for (const state of ["cold", "warm"]) {
+    const r = await scan("feature", "main", { cwd: f.cwd, cacheDir: join(dir, "index") });
+    assert.equal(r.performance.cache.state, state);
+    assert.equal(r.verdict, "REVIEW");
+    assert.deepEqual(r.semantic.rules.map((x) => x.states.candidate), ["fail"]);
   }
 });

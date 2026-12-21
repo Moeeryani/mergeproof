@@ -1,4 +1,4 @@
-import { describe, getter, numericExpression } from "./numeric.mjs";
+import { describe, getter, mathMethod, numericExpression } from "./numeric.mjs";
 import { scriptFacts } from "./script-facts.mjs";
 import { expressRoutes } from "./routes.mjs";
 // Pure AST extraction. No imports or project configuration are evaluated.
@@ -226,6 +226,15 @@ export function javascript(file, source, impact = false) {
   // in the module invalidates the built-in assumption conservatively.
   let standardMath = !Object.hasOwn(defs, "Math");
   const mathUses = new WeakSet();
+  // Include parameter initializers and computed keys skipped by scope visits.
+  walk(tree, (n) => {
+    if (n.type === "CallExpression" && n.callee.type === "MemberExpression" &&
+        !n.callee.computed && mathMethod(n.callee.property.name))
+      mathUses.add(n.callee.object);
+    if ((n.type === "Identifier" && n.name === "Math" && !mathUses.has(n)) ||
+        (n.type === "StringLiteral" && n.value === "Math"))
+      standardMath = false;
+  });
   function visit(scope, outer = new Set()) {
     let hidden = new Set(outer);
     const aliases = record();
@@ -295,7 +304,7 @@ export function javascript(file, source, impact = false) {
         if (kind === "guard" && expr.type === "CallExpression") {
           const name = symbol(expr.callee);
           const local = expr.callee.type === "Identifier" && Object.hasOwn(getters, name);
-          if (!local && !["Math.min", "Math.max"].includes(name)) return;
+          if (!local && !(name?.startsWith("Math.") && mathMethod(name.slice(5)))) return;
           const term = numericExpression(expr, shadowed);
           // Keep shadowed calls visible without binding them to the outer
           // variable or confusing them with a sibling check on another line.
@@ -303,10 +312,37 @@ export function javascript(file, source, impact = false) {
           terms[side] = term;
           return describe(term);
         }
+        // Restrict new inline expressions to known module bindings. A local
+        // loop counter or an arbitrary method is not a module contract.
+        if (kind === "guard" && ["BinaryExpression", "ConditionalExpression",
+          "UnaryExpression", "TSAsExpression", "TSSatisfiesExpression"].includes(expr.type)) {
+          let bound = false;
+          const term = numericExpression(expr, (key) => {
+            if (shadowed(key)) return true;
+            if (key === "Math") return false;
+            if (![values, constants, bindings, getters].some((m) => Object.hasOwn(m, key)))
+              return true;
+            bound = true;
+            return false;
+          });
+          if (term && bound) {
+            terms[side] = term;
+            return describe(term);
+          }
+        }
         const name = symbol(expr);
         return shadowed(name) ? undefined : name;
       }
-      const left = operand(n.left, "left"), right = operand(n.right, "right");
+      let left = operand(n.left, "left"), right = operand(n.right, "right");
+      // Literal bounds are useful for a recognized expression. Avoid turning
+      // ordinary comparisons between unrelated literals into module rules.
+      function literalBound(expr, side) {
+        if (expr.type !== "NumericLiteral" || !Number.isFinite(expr.value)) return;
+        terms[side] = { value: expr.value };
+        return describe(terms[side]);
+      }
+      if (terms.left && !right) right = literalBound(n.right, "right");
+      if (terms.right && !left) left = literalBound(n.left, "left");
       if (!left || !right) return;
       rules.push({
         ...(Object.keys(terms).length ? { terms } : {}),
@@ -322,11 +358,6 @@ export function javascript(file, source, impact = false) {
         visit(n, hidden);
         return false;
       }
-      if (n.type === "CallExpression" && n.callee.type === "MemberExpression" &&
-          !n.callee.computed && ["min", "max"].includes(n.callee.property.name))
-        mathUses.add(n.callee.object);
-      if (n.type === "Identifier" && n.name === "Math" && !mathUses.has(n))
-        standardMath = false;
       const line = n.loc?.start.line;
       if (
         n.type === "IfStatement" &&
