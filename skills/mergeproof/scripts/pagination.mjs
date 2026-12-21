@@ -1,9 +1,8 @@
-// An inferred limit describes a raw request. Only discount it for a standalone
-// consumer that demonstrably exports the capped value of this exact pair.
+// Trust only a single unchanged consumer that binds both exact JSON inputs.
 import { posix as path } from "node:path";
 import { parse } from "./vendor/babel.mjs";
 
-function importsOfCap(file, source) {
+function consumerOf(file, source) {
   const { program } = parse(source, { sourceType: "module" });
   if (program.body.length !== 3 || program.directives.length) return;
   const [first, second, out] = program.body;
@@ -24,6 +23,28 @@ function importsOfCap(file, source) {
         attrs[0].value.value !== "json")) return;
     inputs.set(name, dest);
   }
+  if (out.type === "IfStatement" && !out.alternate) {
+    const { test, consequent } = out;
+    const body = consequent.type === "BlockStatement" ? consequent.body : [consequent];
+    if (body.length !== 1 || body[0].type !== "ThrowStatement" ||
+        test.type !== "LogicalExpression" || test.operator !== "&&") return;
+    // The service comparison must use the very same two bindings as the
+    // limit comparison. Do not generalize an equality in another branch.
+    const binding = (node, key) =>
+      node.type === "MemberExpression" && !node.computed &&
+      node.object.type === "Identifier" && node.property.name === key
+        ? inputs.get(node.object.name) : undefined;
+    const { left: match, right: limit } = test;
+    if (match.type !== "BinaryExpression" || match.operator !== "===" ||
+        limit.type !== "BinaryExpression" || limit.operator !== ">") return;
+    const request = binding(limit.left, "pageSize");
+    const provider = binding(limit.right, "maxPageSize");
+    if (request && provider && request !== provider &&
+        binding(match.left, "service") === request &&
+        binding(match.right, "service") === provider)
+      return { kind: "same-service", request, provider };
+    return;
+  }
   let call = out.declaration;
   if (out.type === "ExportNamedDeclaration") {
     if (call?.kind !== "const" || call.declarations.length !== 1) return;
@@ -43,10 +64,10 @@ function importsOfCap(file, source) {
     fields.set(arg.property.name, inputs.get(arg.object.name));
   }
   const request = fields.get("pageSize"), provider = fields.get("maxPageSize");
-  if (request && provider && request !== provider) return { request, provider };
+  if (request && provider && request !== provider) return { kind: "cap", request, provider };
 }
 
-export function paginationCap(refs, { tree, read }) {
+export function paginationConsumer(refs, { tree, read }) {
   let file, id;
   for (const ref of refs) {
     const entries = tree(ref);
@@ -66,7 +87,7 @@ export function paginationCap(refs, { tree, read }) {
   const source = read.optional(refs[0], file);
   if (!source || source.length > 8192) return;
   try {
-    return importsOfCap(file, source);
+    return consumerOf(file, source);
   } catch {
     // Inconclusive evidence must leave the ordinary warning in place.
   }

@@ -365,7 +365,7 @@ export function html(r) {
 .graph article p{font-size:13px;margin:12px 0 6px}
 @media(max-width:850px){.graph{grid-template-columns:1fr}.graph .center{order:-1}}
 </style>
-<header><b>⑂ &nbsp; MergeProof / 0.4.0-rc.4</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
+<header><b>⑂ &nbsp; MergeProof / 0.4.0-rc.5</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
 <h1>${esc(r.verdict)} <strong>·</strong> ${count(r.findings.length, "finding")}</h1>
 <p>${esc(reviewNote(r))}</p>
 ${list(decisionNotes(r, false))}

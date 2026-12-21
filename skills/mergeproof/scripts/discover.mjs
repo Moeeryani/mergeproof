@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { posix as path } from "node:path";
-import { paginationCap } from "./pagination.mjs";
+import { paginationConsumer } from "./pagination.mjs";
 import { checkCollections } from "./collections.mjs";
 import { lookup, anchor, parseData } from "./data.mjs";
 import { businessPairs, comparison, ops, property } from "./business.mjs";
@@ -85,7 +85,7 @@ const businessRoles = new Set(
 const roles = new Set(pairs.flatMap(([x, y]) => [normalize(x), normalize(y)]));
 export function discoverRules(r, store, history) {
   const { files, read, preload } = store;
-  let cap;
+  let consumer;
   const refs = {
     base: r.base,
     target: r.target,
@@ -209,8 +209,23 @@ export function discoverRules(r, store, history) {
     return possibleConsumer;
   }
 
-  // Accept literal DNS labels with an explicit TCP port. Do not split a
-  // service identifier, resolve DNS, substitute variables or parse URLs.
+  // A whole placeholder may refer to a literal in this same record only.
+  // Never read process.env, run a shell or follow arbitrary substitutions.
+  function configuredAddress(ref, side, variable) {
+    const ptr = side.pointer.slice(0, side.pointer.lastIndexOf("/") + 1);
+    const env = lookup(doc(ref, side.file), ptr + "environment", side.selectors);
+    if (!env || typeof env !== "object" || Array.isArray(env)) return;
+    const get = (name) => Object.hasOwn(env, name) ? env[name] : undefined;
+    const address = get(variable);
+    if (typeof address !== "string" || address.length > 128) return;
+    const match = /^(?:https?:\/\/)?([a-z][a-z0-9-]*):(?:(\d{1,5})|\$\{([A-Z_][A-Z0-9_]*)\})$/.exec(address);
+    if (!match) return;
+    const port = match[2] ?? get(match[3]);
+    if (typeof port === "string" && /^[1-9]\d{0,4}$/.test(port))
+      return match[1] + ":" + port;
+  }
+
+  // Require one stable, literal DNS label and matching TCP port.
   function addressRoute(addresses) {
     const [first] = addresses;
     if (typeof first !== "string" || !addresses.every((x) => x === first)) return;
@@ -289,13 +304,29 @@ export function discoverRules(r, store, history) {
         const addresses = fields(left, "targetAddress");
         const ports = fields(right, "servicePort");
         const present = (values) => values.some((v) => v !== undefined);
-        if (present(addresses) || present(ports))
+        const variable = typeof addresses[0] === "string" &&
+          /^\$\{([A-Z_][A-Z0-9_]*)\}$/.exec(addresses[0])?.[1];
+        const configured = addresses.some((v) => typeof v === "string" && v.includes("${"));
+        const bindings = configured ? fields(left, "environment") : [];
+        if (configured)
+          identityKey = JSON.stringify([sig, field, keys, routes, addresses, ports, bindings]);
+        else if (present(addresses) || present(ports))
           identityKey = JSON.stringify([sig, field, keys, routes, addresses, ports]);
         else if (present(routes))
           identityKey = JSON.stringify([sig, field, keys, routes]);
         const indexed = numeric && !limited && !result.skipped &&
           !truncatedRoles.has("maxpagesize") && !truncatedRoles.has("pagesize");
-        const address = indexed && present(addresses) ? addressRoute(addresses) : undefined;
+        let address;
+        if (indexed && present(addresses)) {
+          if (variable && addresses.every((v) => v === addresses[0]) &&
+              left.pointer === "/pageSize" && right.pointer === "/maxPageSize" &&
+              keys.every(([caller]) => caller === a) &&
+              bindings.every((env) => env?.value && env.value === bindings[0]?.value) &&
+              !hasConsumer()) {
+            address = addressRoute(Object.values(refs).map((ref) =>
+              configuredAddress(ref, left, variable)));
+          } else if (!configured) address = addressRoute(addresses);
+        }
         const route = present(routes) ? routes[0] : address;
         const consistent = (!present(addresses) || (address !== undefined && address === route)) &&
           (!present(routes) || routes.every((dest) => dest === route));
@@ -305,9 +336,11 @@ export function discoverRules(r, store, history) {
             if (provider && provider.file !== left.file &&
                 ops.lte(value(r.base, left), value(r.base, provider))) {
               if (route.toLowerCase() !== b.toLowerCase()) return;
-              if (route === b) reason += address
-                ? " · targetAddress matches service and port"
-                : " · explicit targetService matches provider";
+              if (route === b) {
+                if (!address) reason += " · explicit targetService matches provider";
+                else if (variable) reason += " · configured targetAddress matches service and port";
+                else reason += " · targetAddress matches service and port";
+              }
             }
           } else if (!present(routes) && !present(addresses) &&
               stableToken(a) && a.toLowerCase() !== b.toLowerCase() &&
@@ -324,8 +357,15 @@ export function discoverRules(r, store, history) {
             left.pointer === "/pageSize" && right.pointer === "/maxPageSize" &&
             keys.every(([x, y]) => x === a && y === b) &&
             (route === undefined || (stableToken(route) && route === b))) {
-          cap ??= paginationCap(Object.values(refs), store) ?? false;
-          if (cap.request === left.file && cap.provider === right.file) return;
+          consumer ??= paginationConsumer(Object.values(refs), store) ?? false;
+          if (consumer.request === left.file && consumer.provider === right.file) {
+            if (consumer.kind === "cap") return;
+            if (consumer.kind === "same-service" && !present(routes) &&
+                !present(addresses) && !present(ports) && stableToken(a) && stableToken(b)) {
+              if (a.toLowerCase() !== b.toLowerCase()) return;
+              if (a === b) reason += " · consumer checks matching service identities";
+            }
+          }
         }
         reason += " · check whether the provider rejects or caps oversized requests";
       }

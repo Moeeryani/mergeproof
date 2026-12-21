@@ -10,7 +10,7 @@ import unittest
 from zipfile import ZipFile
 
 KIT = Path(__file__).resolve().parent
-FLAGS = [flag for flag in sys.argv if flag in ("--rc3", "--rc4")]
+FLAGS = [flag for flag in sys.argv if flag in ("--rc3", "--rc4", "--rc5")]
 if len(FLAGS) > 1:
     raise SystemExit("Select only one kit")
 RC = int(FLAGS[0][-1]) if FLAGS else 2
@@ -112,7 +112,7 @@ class NativeKit(unittest.TestCase):
             self.assertNotIn("SECRET", result.stdout)
 
         intake(files, 0)
-        for release in {2, 3, 4} - {RC}:
+        for release in {2, 3, 4, 5} - {RC}:
             intake(files, 1, release=release)
         intake(files[:3] + files[:1], 1)
         bad = self.root / "SECRET.json"
