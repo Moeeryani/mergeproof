@@ -19,6 +19,9 @@ for (const rows of [prior, current]) {
     assert.equal(row.tree, prior[i].tree);
     assert.equal(row.comparison, prior[i].comparison);
     assert.equal(row.block, false);
+    if (row.rule === "inferred-lte" && row.comparison === "mismatch") {
+      assert(row.observed || !row.complete, "An unresolved mismatch cannot silently pass");
+    }
     assert.equal(row.verdict, !row.complete ? "INCOMPLETE" : row.observed ? "REVIEW" : "PASS");
   }
 }

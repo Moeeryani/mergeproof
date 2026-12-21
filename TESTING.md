@@ -239,3 +239,12 @@ Use the [pinned verification kit](docs/verification/rc.3/README.md) and [indepen
 2. Run the [accuracy comparisons](benchmark/accuracy/rc3/README.md#reproduce) against both installed archives. Require identical trees, guard states and recorded outcomes. Check the [historical replay](benchmark/mergeproof-bench/README.md) and [performance benchmark](#alpha6) separately. The original beta.2 observations stay frozen.
 3. Repeat the [package, integrations and candidate checks](#rc2) with CANDIDATE set to the installed RC.3 root. Set SOURCE to the actual feature revision and TARGET to the current main revision. Inspect findings, gaps, unresolved inputs and tree agreement even on exit 0.
 4. Use `python3 scripts/native-kit/check-reports.py --rc3` followed by the platform and four report paths as shown in the kit. Linux launcher rejection and simulated reports provide no Windows or macOS evidence.
+
+## RC.4
+
+Use the [current kit](docs/verification/rc.4/README.md), [review procedure](docs/verification/rc.4/review.md) and [accuracy comparison](benchmark/accuracy/rc4/README.md#reproduce-offline). Verify candidate 205e63d and previous package 44f2ee7 against the kit hashes. Exclude the composite Action. Use local disposable Git repositories, fresh installation prefixes and a new cache.
+
+1. Use the [local procedure](#local-native-procedure) with each Node version. Run `python3 scripts/native-kit/test.py --rc4` and use `--rc4` for the builder and intake checker. The RC.3 kit tests the previous pair.
+2. Follow the [Docker procedure](#docker-verification) on reviewed local images with the patched Kerberos floor. Verify the [Alpine feeds](#alpine-runner-advisories) and exact IDs before relying on a runner assessment. Never use the superseded Python or PHP images.
+3. Follow [RC.2 checks](#rc2) with CANDIDATE set to the RC.4 installation and source and target set to the two actual Git tips. Verify the archive against the package commit and compare the installed audit and scan with Git on a clean checkout. Repeat the [performance protocol](#alpha6).
+4. Reproduce the [deep benchmarks](benchmark/mergeproof-bench/README.md) with the existing `--rc3` history profile. Run the [51 limits controls](benchmark/accuracy/limits/README.md) with RC.4 as CANDIDATE. For the [prior numeric checks](benchmark/accuracy/rc3/README.md#reproduce) append `--rc4` to rc3/replay.mjs and rc3/relationships.mjs when RC.4 replaces RC.3. Keep the review/replay.mjs expectation flag at `--rc3`.

@@ -1,5 +1,7 @@
 # Benchmark plan
 
+[RC.4 precision and coverage](benchmark/accuracy/rc4/README.md) reports 8 correct warnings out of 8 on the original JSON diagnostic. Four cases moved to INCOMPLETE. Counting all items needing attention gives 8/12. The two reserved application routes supply twelve separate synthetic projections. Treat those projects as seen.
+
 [Limit and arithmetic follow-up](benchmark/accuracy/limits/README.md) compares 51 constructed trees. All six accepted oversize requests still warned with bare JSON. Direct evidence of a cap cleared those warnings while preserving all three warnings for rejected requests. The six pagination projects now count as seen.
 
 [RC.3 verification](benchmark/accuracy/rc3/README.md) compares twelve preselected numeric projections and repeats the development cases. The 18 additional routing and unit controls measure behavior given explicit metadata. Keep them separate from the original inferred-limit score of 8 correct warnings out of 12 and from independent production evidence.

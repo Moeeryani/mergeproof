@@ -1,3 +1,9 @@
+# v0.4.0-rc.4 · Unpublished candidate
+
+Check explicit service addresses and integer ports when inferring pagination limits. Preserve the four numeric states when a cross-service route cannot be established. Affected mismatches now report INCOMPLETE (exit 3) and stay out of automatically exported rules and counterexamples. Check strict-policy and CI handling, and recheck suppression fingerprints after service changes.
+
+The candidate includes the [updated RC.3 fixes](docs/verification/rc.3/limits.md) for capped consumers, arithmetic, units and patched runner dependencies. See [migration notes](docs/discovery.md), [accuracy and coverage](benchmark/accuracy/rc4/README.md) and [verification](docs/verification/v0.4.0-rc.4.md).
+
 # v0.4.0-rc.3 · Unpublished candidate
 
 - Evaluate bounded numeric getters, aliases, single-argument wrappers, conditionals and two-argument Math.min and Math.max in supported JavaScript guards. Recognized shadowed calls now report incomplete coverage. Analysis never executes a project getter.

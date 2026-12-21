@@ -4,6 +4,15 @@
 
 ## Current development
 
+**RC.4 on `feature/v0.4.0` · Hold publication.** [Verification](docs/verification/v0.4.0-rc.4.md) · [Package source 205e63d](https://github.com/Moeeryani/mergeproof/commit/205e63d208a5523af1a0be33101dd10677ceeae4) · [Checklist](docs/releases/v0.4.0.md#rc4--service-routing-and-precision). Keep work local. Use `[skip ci]`. No GitHub Actions, publishing, tags, main edits, v0.3.1 branch changes or outreach.
+
+- The [kit](docs/verification/rc.4/README.md) upgrades patched RC.3 (44f2ee7) to RC.4. The candidate SHA-256 is `a02531d715acd1b505e596a495a287bdba4dd2a98cc20afc1b736ac9585751b4`. Use `--rc4` for the native scripts. The earlier local b3a735e was superseded when concurrent commits through 563a5c1 were integrated. Never use its archive, caches or previous Python and PHP images.
+- Read the [scorecard and coverage](benchmark/accuracy/rc4/README.md) together. The original diagnostic reached 8/8 correct warnings and 8/8 recall. Four different-service cases became INCOMPLETE, leaving twelve items requiring attention. Verify the actual destination and enforcement code. If confirmed, declare a hard limit in target policy. Do not treat unknown callers as safe. Check exit 3 handling, suppressions and rule exports before deployment.
+- The two new application routes and all prior projections count as seen. Reserve fresh projects and label the operation and behavior independently before further detector tuning. Include real deployments with off-repository consumers and paired safe controls. Compare abstentions and total manual workload alongside precision and recall. Keep the original datasets and scoring rules intact.
+- Follow the [local matrix](TESTING.md#rc4), collect genuine native Windows and macOS reports, [second review](docs/verification/rc.4/review.md), [production labels](docs/verification/rc.2/production.md) and [developer validation](docs/beta.md) separately. Repeat the installed audit and scan on both current Git tips. Refresh dependency and runner evidence before an authorized release. Preserve the existing release order.
+
+## Earlier RC.3 evidence
+
 **RC.3 on `feature/v0.4.0` · Hold publication.** [Local verification](docs/verification/rc.3/limits.md) · [Limit and arithmetic checks](benchmark/accuracy/limits/README.md) · [Package source 44f2ee7](https://github.com/Moeeryani/mergeproof/commit/44f2ee777799261991998fafbe6b0bd48a83a2f1) · [Readiness checklist](docs/releases/v0.4.0.md#rc3--accuracy-and-semantic-verification). Keep testing local. Use `[skip ci]` on development commits. Do not use GitHub Actions, publish, tag, merge to main, change the v0.3.1 branch or contact testers.
 
 - Rebuild from the pinned commit or use the [RC.3 offline kit](docs/verification/rc.3/README.md). The npm archive SHA-256 is `f853a851eb12c143cc32cb2f9ce12aa7f1ce114df13db9b41cfb62d1f6e9300d`. The RC.2 package in that kit is the upgrade source. Add `--rc3` to native kit build, intake and test commands. Keep older reports separate. Repeat the [installed audit and scan](TESTING.md#rc3) on a clean checkout whenever either Git tip changes.
