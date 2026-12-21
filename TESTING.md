@@ -233,7 +233,7 @@ Keep the image IDs and feed hashes with the result. Check `unmatched` separately
 
 ## RC.3
 
-Use the [pinned verification kit](docs/verification/rc.3/README.md) and [independent worksheet](docs/verification/rc.3/review.md). Its candidate is 3f9eb4c and previous package is 9b48b9d. Use a full local checkout containing the verification scripts. Check the archives and install into fresh prefixes as shown in the worksheet. Keep all checks local and exclude the composite Action.
+Use the [pinned verification kit](docs/verification/rc.3/README.md) and [independent worksheet](docs/verification/rc.3/review.md). Its candidate is 68e522f and previous package is 9b48b9d. Use a full local checkout containing the verification scripts. Check the archives and install into fresh prefixes as shown in the worksheet. Keep all checks local and exclude the composite Action.
 
 1. Run the [native procedure](#local-native-procedure) and [Docker procedure](#docker-verification) separately on each supported Node major. Keep results for each host separate. Save any skipped checks and reasons. For Linux kit regression testing, use `python3 scripts/native-kit/test.py --rc3` with PowerShell and sh available. Omitting the flag selects the previous kit.
 2. Run the [accuracy comparisons](benchmark/accuracy/rc3/README.md#reproduce) against both installed archives. Require identical trees, guard states and recorded outcomes. Check the [historical replay](benchmark/mergeproof-bench/README.md) and [performance benchmark](#alpha6) separately. The original beta.2 observations stay frozen.
