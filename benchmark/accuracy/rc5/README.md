@@ -37,3 +37,5 @@ node benchmark/accuracy/rc5/replay.mjs "$RC4" "$RC5" > "$out/score.json"
 cmp "$out/score.json" benchmark/accuracy/rc5/score.json
 node benchmark/accuracy/rc5/counterexample.mjs
 ```
+
+To check the upstream inputs separately, use full local histories containing the pinned commits and their relevant blobs in [plan order](PLAN.md). In a full MergeProof checkout run `python3 -IB benchmark/accuracy/rc5/verify.py "$OTEL" "$RETAIL"`. The offline verifier checks the selected bindings and names, the provider ports and commit overlap with each other and 63,348 prior benchmark identifiers. The retail search endpoint is configured but search defaults to disabled. Its case assumes an enabled caller. This check cannot validate the hypothetical rejection behavior or establish that the application used the operation.

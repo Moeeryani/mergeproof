@@ -4,6 +4,16 @@
 
 ## Current development
 
+**RC.5 on `feature/v0.4.0` · Keep publication on hold.** [Local verification](docs/verification/v0.4.0-rc.5.md) · [Package source 241b420](https://github.com/Moeeryani/mergeproof/commit/241b420a08190401ff6b69ff79c3b365dfd444e4) · [Remaining gates](docs/releases/v0.4.0.md#rc5--effective-precision). Use local tests and `[skip ci]`. Keep GitHub Actions, external posting, tags and publication off. Preserve main, v0.3.1 and release order.
+
+- Use the [offline kit](docs/verification/rc.5/README.md) for RC.4 to RC.5. The candidate tarball SHA-256 is `68ebe64cf8925f77f2421fd14ece3b4ddce8fccf4e79e191ac9a37b67eec4262`. Use `--rc5` for build, tests and report intake. [Native Windows evidence](docs/verification/rc.2/windows/REPORT.md) covers RC.2 only. Both native platforms remain open for RC.5.
+- [Linux results](docs/verification/v0.4.0-rc.5.md#docker-results) cover 1,476 passes including 52 Docker tests across four Node versions. All 16 upgrade paths passed. The Alpine inventory retry matched the earlier pinned assessment. Keep the 54 unmatched entries visible. The 18,589 stored observations and 403 deep audits matched.
+- Preserve the [frozen comparisons](benchmark/accuracy/rc5/README.md). With evidence, the guard and configuration groups reached 8/8 and 2/2. The original JSON diagnostic is still 8/12 effective precision. The four ambiguous trees admit both an independent and a failing external consumer. Do not clear them by assuming names imply independent services. Keep all four in the workload denominator.
+- Verify the actual operation, enabled flags, runtime overrides and any off-repository callers. Check existing suppressions for variable addresses. Use a new scan cache. The [consumer check](docs/discovery.md#rc5-pagination-evidence) accepts only a narrow standalone form. The two public deployment projections and earlier cohorts are now seen. Reserve fresh repositories and independent production labels before further tuning.
+- Repeat the [local matrix](TESTING.md#rc5) and installed Git comparison on both current tips. Preserve the inventory timeout and Docker logs. Obtain [independent review](docs/verification/rc.5/review.md), [real developer sessions](docs/beta.md) and [production evidence](docs/verification/rc.2/production.md) separately. Refresh release security evidence before any distribution decision.
+
+## Earlier RC.4 evidence
+
 **RC.4 on `feature/v0.4.0` · Hold publication.** [Verification](docs/verification/v0.4.0-rc.4.md) · [Package source 205e63d](https://github.com/Moeeryani/mergeproof/commit/205e63d208a5523af1a0be33101dd10677ceeae4) · [Checklist](docs/releases/v0.4.0.md#rc4--service-routing-and-precision). Keep work local. Use `[skip ci]`. No GitHub Actions, publishing, tags, main edits, v0.3.1 branch changes or outreach.
 
 - The [kit](docs/verification/rc.4/README.md) upgrades patched RC.3 (44f2ee7) to RC.4. The candidate SHA-256 is `a02531d715acd1b505e596a495a287bdba4dd2a98cc20afc1b736ac9585751b4`. Use `--rc4` for the native scripts. The earlier local b3a735e was superseded when concurrent commits through 563a5c1 were integrated. Never use its archive, caches or previous Python and PHP images.

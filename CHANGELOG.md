@@ -1,3 +1,9 @@
+# v0.4.0-rc.5 · Unpublished candidate
+
+- Recognize a standalone same-service pagination guard and stable address bindings from a committed environment map. No new flags or dependencies. See [assumptions and fallback behavior](docs/discovery.md#rc5-pagination-evidence).
+- Rebuild scan caches automatically. Review suppressions for placeholder addresses. An explicit hard limit still takes precedence.
+- [Count every decision needing attention](benchmark/accuracy/rc5/README.md). With the guard present RC.5 eliminates four false alerts. The original diagnostic lacks that evidence and remains at 8/12. [Verification and limitations](docs/verification/v0.4.0-rc.5.md).
+
 # v0.4.0-rc.4 · Unpublished candidate
 
 Check explicit service addresses and integer ports when inferring pagination limits. Preserve the four numeric states when a cross-service route cannot be established. Affected mismatches now report INCOMPLETE (exit 3) and stay out of automatically exported rules and counterexamples. Check strict-policy and CI handling, and recheck suppression fingerprints after service changes.

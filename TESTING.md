@@ -242,9 +242,18 @@ Use the [pinned verification kit](docs/verification/rc.3/README.md) and [indepen
 
 ## RC.4
 
-Use the [current kit](docs/verification/rc.4/README.md), [review procedure](docs/verification/rc.4/review.md) and [accuracy comparison](benchmark/accuracy/rc4/README.md#reproduce-offline). Verify candidate 205e63d and previous package 44f2ee7 against the kit hashes. Exclude the composite Action. Use local disposable Git repositories, fresh installation prefixes and a new cache.
+Use the [RC.4 kit](docs/verification/rc.4/README.md), [review procedure](docs/verification/rc.4/review.md) and [accuracy comparison](benchmark/accuracy/rc4/README.md#reproduce-offline). Verify candidate 205e63d and previous package 44f2ee7 against the kit hashes. Exclude the composite Action. Use local disposable Git repositories, fresh installation prefixes and a new cache.
 
 1. Use the [local procedure](#local-native-procedure) with each Node version. Run `python3 scripts/native-kit/test.py --rc4` and use `--rc4` for the builder and intake checker. The RC.3 kit tests the previous pair.
 2. Follow the [Docker procedure](#docker-verification) on reviewed local images with the patched Kerberos floor. Verify the [Alpine feeds](#alpine-runner-advisories) and exact IDs before relying on a runner assessment. Never use the superseded Python or PHP images.
 3. Follow [RC.2 checks](#rc2) with CANDIDATE set to the RC.4 installation and source and target set to the two actual Git tips. Verify the archive against the package commit and compare the installed audit and scan with Git on a clean checkout. Repeat the [performance protocol](#alpha6).
 4. Reproduce the [deep benchmarks](benchmark/mergeproof-bench/README.md) with the existing `--rc3` history profile. Run the [51 limits controls](benchmark/accuracy/limits/README.md) with RC.4 as CANDIDATE. For the [prior numeric checks](benchmark/accuracy/rc3/README.md#reproduce) append `--rc4` to rc3/replay.mjs and rc3/relationships.mjs when RC.4 replaces RC.3. Keep the review/replay.mjs expectation flag at `--rc3`.
+
+## RC.5
+
+Use the [offline kit](docs/verification/rc.5/README.md) and [independent review procedure](docs/verification/rc.5/review.md) for candidate 241b420 and previous 205e63d. Pass `--rc5` to the native builder, tests and intake checker. Keep the [Windows results for RC.2](docs/verification/rc.2/windows/REPORT.md) separate.
+
+1. Run the [local matrix](#local-native-procedure) and [container tests](#docker-verification) on each Node major. Exclude the composite Action. Keep failure logs, skipped checks, runner IDs and [inventory coverage](#alpine-runner-advisories).
+2. Run the [offline comparison](benchmark/accuracy/rc5/README.md#reproduce-offline). Include all four incomplete decisions in the original denominator. Check the negative controls with `node --test tests/pagination-evidence.test.mjs tests/service-routing.test.mjs`.
+3. Repeat [RC.4 steps 3 and 4](#rc4) with the new installed candidate, both current tips and the same historical expectations. Append `--rc5` in place of `--rc4` to the two numeric scripts. For the earlier routing projection use `node benchmark/accuracy/rc4/routes.mjs "$RC3" "$RC5" --rc5` with the patched RC.3 baseline and compare its output to rc4/routes.jsonl. No expected results change.
+4. Verify `python3 scripts/verify-package.py "$KIT/candidate.tgz" HEAD --release` and `python3 scripts/check-candidate.py "$RC5" HEAD origin/main` from the clean feature checkout. Inspect both coverage views and Git tree equality.
