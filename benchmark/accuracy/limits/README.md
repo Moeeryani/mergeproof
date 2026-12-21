@@ -2,7 +2,7 @@
 
 21 December 2026 · [Protocol](PLAN.md) · [Results by Git tree](results.jsonl) · [Candidate source](https://github.com/Moeeryani/mergeproof/commit/68e522f1ea10deebdae3ea3de19aa9f1ff4c1e52)
 
-Both archives identify as 0.4.0-rc.3. The prior package at 3f9eb4c hashes to `94471b5713b4413d14123d6c74b00821b5268989ee0c73108e2c07e52a152d17`. The [replacement](../../../docs/verification/rc.3/README.md) at 68e522f hashes to `fd010c6cc4c25ee3ede44982f869b5b5e7f89ed99df765a1d83789771e16666f`. The 51 constructed Git trees each gave the same result in both directions. The harness compared the tree with an actual Git merge. It used the installed packages and read upstream sources as data.
+All archives identify as 0.4.0-rc.3. The prior package at 3f9eb4c hashes to `94471b5713b4413d14123d6c74b00821b5268989ee0c73108e2c07e52a152d17`. The detector build at 68e522f hashes to `fd010c6cc4c25ee3ede44982f869b5b5e7f89ed99df765a1d83789771e16666f`. The [current offline kit](../../../docs/verification/rc.3/README.md) at 44f2ee7 updates the Python and PHP runner recipes and documentation. All skill files are byte-identical to 68e522f. The 51 constructed Git trees each gave the same result in both directions. The harness compared the tree with an actual Git merge. It used the installed packages and read upstream sources as data.
 
 ## Pagination
 
@@ -28,7 +28,7 @@ The clamp history originally selected in dae4caa had already been used in the co
 
 ## Reproduce locally
 
-Use a full checkout. Set OUT to a fresh temporary directory and CANDIDATE to the trusted installed package root from the [current kit](../../../docs/verification/rc.3/README.md). Extract the earlier archive from the Git object below. Verify its SHA-256 against the value above before installing. CACHE and REVIEW hold bare repositories as owner--repository for the [three pins](pins.json) and [six pagination pins](../review/pins.json).
+Use a full checkout. Set OUT to a fresh temporary directory and CANDIDATE to the trusted installed package root from the [current kit](../../../docs/verification/rc.3/README.md) or from a verified build of 68e522f. Extract the earlier archive from the Git object below. Verify its SHA-256 against the value above before installing. CACHE and REVIEW hold bare repositories as owner--repository for the [three pins](pins.json) and [six pagination pins](../review/pins.json).
 
 ```sh
 set -eu

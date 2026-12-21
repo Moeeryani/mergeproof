@@ -1,8 +1,8 @@
 {
   "candidate": {
     "version": "0.4.0-rc.3",
-    "commit": "68e522f1ea10deebdae3ea3de19aa9f1ff4c1e52",
-    "sha256": "fd010c6cc4c25ee3ede44982f869b5b5e7f89ed99df765a1d83789771e16666f"
+    "commit": "44f2ee777799261991998fafbe6b0bd48a83a2f1",
+    "sha256": "f853a851eb12c143cc32cb2f9ce12aa7f1ce114df13db9b41cfb62d1f6e9300d"
   },
   "previous": {
     "version": "0.4.0-rc.2",

@@ -7,8 +7,8 @@
 Check the [archive identities](README.md) and the [frozen interface](../../releases/v0.4.0-freeze.md). Use a full checkout of the RC.3 evidence revision for the scripts and the following pinned revisions for the product. Review scripts before running them. Use disposable synthetic repositories, keep repository execution off and use local tools only.
 
 ```sh
-git diff 9b48b9d..68e522f -- package.json skills/mergeproof/scripts
-git diff 9b48b9d..68e522f -- tests/guard-getters.test.mjs tests/limit-identity.test.mjs
+git diff 9b48b9d..44f2ee7 -- package.json skills/mergeproof/scripts
+git diff 9b48b9d..44f2ee7 -- tests/guard-getters.test.mjs tests/limit-identity.test.mjs
 ```
 
 Write down your own expected comparison for base, both parents and the actual merged tree. Include parent-only and merge-induced failures. Check each merge direction and compare the reported tree to Git. Record when the data cannot establish the answer.
@@ -28,7 +28,7 @@ Use a verified extraction of the kit. Set KIT to its absolute inner folder. In a
 ```sh
 set -eu
 OUT=$(mktemp -d)
-python3 scripts/verify-package.py "$KIT/candidate.tgz" 68e522f --release
+python3 scripts/verify-package.py "$KIT/candidate.tgz" 44f2ee7 --release
 python3 scripts/verify-package.py "$KIT/previous.tgz" 9b48b9d --release
 for role in candidate previous; do
   npm install --offline --prefix "$OUT/$role" --ignore-scripts --no-audit --no-fund "$KIT/$role.tgz"
