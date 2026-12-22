@@ -66,3 +66,7 @@ node benchmark/accuracy/rc6/gate.mjs "$out/raw.jsonl" --require-target
 ```
 
 The optional final command exits 1 on RC.6. This is the [unmet target](gate.json). Exit 2 denotes an invalid replay. The ordinary report prints the same score without enforcing the threshold.
+
+## Post-implementation controls
+
+Run `node benchmark/accuracy/rc6/boundaries.mjs "$RC6"` to compare deep audits, scans and repeat scans in both directions. These controls use the exact inventory budgets of 256 eligible files, 32,768 fields and depth 12, then exceed each by one. At the boundary a unique route can exclude an unrelated provider. An added nested duplicate restores the comparison and removing it permits the exclusion again, even with the same cache. An exceeded budget keeps the advisory. These cases are excluded from all accuracy scores.

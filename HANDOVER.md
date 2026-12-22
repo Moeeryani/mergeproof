@@ -4,6 +4,17 @@
 
 ## Current development
 
+**RC.6 on `feature/v0.4.0` · Hold publication.** [Package source 51e9e31](https://github.com/Moeeryani/mergeproof/commit/51e9e3125b1a5d0baa1f29aafdfeb1a7d4d25eeb) · [Local verification](docs/verification/v0.4.0-rc.6.md) · [Remaining gates](docs/releases/v0.4.0.md#rc6--real-merge-validation-and-hardening). Keep checks local and commits marked `[skip ci]`. Do not invoke Actions, publish, tag, contact testers or change main or the v0.3.1 branch.
+
+- Use [the offline kit](docs/verification/rc.6/README.md) with `--rc6` for RC.5 to RC.6. Candidate SHA-256 `48bb3c3d1b84844d4109bcb01d0d0bde03a9aac75efc7697d16385b867fe1985`. The Windows reports are for RC.2 only. Collect native Windows and macOS results against this exact package.
+- The [Linux matrix](docs/verification/v0.4.0-rc.6.md#docker-and-totals) passed 1,500 cases including 52 Docker tests. All 16 upgrade paths passed. The 18,589 prior observations and 403 deep audits matched. Retain five containerd broken-pipe messages and 54 unmatched security inventory entries in the record.
+- Read [the replay and controls](benchmark/accuracy/rc6/README.md). The 39 public merges include a manual resolution and a reverse-only incoming manifest mismatch. The two preselected repairs already existed on one parent. The 16 constructed cases improved from 4/8 to 4/4 effective precision. The projects are now seen. Reserve fresh projects before any further detector tuning.
+- The original effective precision gate stays open at 8/12. The [threshold command](benchmark/accuracy/rc6/README.md#check-the-original-gate) exits 1 as expected. Four pairs lack destination or enforcement evidence. Obtain actual caller and provider contracts before clearing them. Do not pool test groups, change labels or assume different services cannot communicate. Explain any future evidence change before revising the frozen expectations.
+- Review [the routing and cap assumptions](docs/discovery.md#rc6-pagination-checks). Recheck strict policies and use cache rc.6-1. Repeat the [installed comparison](TESTING.md#rc6) whenever either tip changes. Keep the default 12,000-module coverage limit visible.
+- Collect [independent technical review](docs/verification/rc.6/review.md), [production evidence](docs/verification/rc.2/production.md) and [developer validation](docs/beta.md) separately. Refresh package and runner security evidence before any release decision. Preserve the 0.3.1 release sequence.
+
+## Earlier RC.5 evidence
+
 **RC.5 on `feature/v0.4.0` · Keep publication on hold.** [Local verification](docs/verification/v0.4.0-rc.5.md) · [Package source 241b420](https://github.com/Moeeryani/mergeproof/commit/241b420a08190401ff6b69ff79c3b365dfd444e4) · [Remaining gates](docs/releases/v0.4.0.md#rc5--effective-precision). Use local tests and `[skip ci]`. Keep GitHub Actions, external posting, tags and publication off. Preserve main, v0.3.1 and release order.
 
 - Use the [offline kit](docs/verification/rc.5/README.md) for RC.4 to RC.5. The candidate tarball SHA-256 is `68ebe64cf8925f77f2421fd14ece3b4ddce8fccf4e79e191ac9a37b67eec4262`. Use `--rc5` for build, tests and report intake. [Native Windows evidence](docs/verification/rc.2/windows/REPORT.md) covers RC.2 only. Both native platforms remain open for RC.5.
