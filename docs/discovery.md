@@ -64,6 +64,22 @@ The map and address must stay fixed across all four snapshots. A possible JS/TS 
 
 A standalone JS or MJS consumer may import the two JSON records and throw only when `request.service === provider.service && request.pageSize > provider.maxPageSize`. The same standalone module limits apply as for a direct cap. With distinct stable identifiers and no explicit routing or provider port, that conditional cannot reject this pair. Extra statements, other consumers, loose equality or unstable identities prevent this inference. Neither check overrides a declared hard rule. Unknown external callers are outside this proof. Without evidence, a cross-service mismatch still needs manual confirmation.
 
+## RC.6 pagination checks
+
+The same standalone consumer restriction also covers a direct conditional export such as `export default q.pageSize > p.maxPageSize ? p.maxPageSize : q.pageSize` and an exact assignment before export.
+
+```js
+import q from "./request.json" with { type: "json" };
+import p from "./capacity.json" with { type: "json" };
+let n = q.pageSize;
+if (n > p.maxPageSize) n = p.maxPageSize;
+export default n;
+```
+
+Both uses of the maximum must come from the same imported provider. The only mutable value is the local copy. An extra statement, different export, changed module, another consumer in the tree or contradictory route keeps the pair eligible. The service guard also accepts strict comparison in reverse order. These checks assume the standalone consumer is authoritative. They cannot verify an external caller or general middleware.
+
+Before using a destination to exclude another provider, discovery now checks all four snapshots for competing definitions, including added files and nested records. It compares names without case to detect collisions. This additional check supports up to 256 eligible data files per snapshot, excluding npm manifests and locks, 32,768 fields and depth 12. A nonregular input, unreadable document, exceeded budget or possible JS/TS importer prevents the exclusion. This can restore a REVIEW and a strict policy can escalate it. New records outside the base index do not acquire independent inferred rules from this check. Declare a hard policy for known obligations.
+
 ## Limits
 
 Discovery prioritizes changed files among up to 5,000 eligible base documents. Manifest matching focuses on touched package directories. Independently added or edited records can trigger an advisory identifier collision within the same directory. This pairwise check covers up to 3,000 documents and reports up to 500 cross-branch pairs. Name uniqueness is a project-specific assumption. JSON decoding accepts a single leading UTF-8 byte order mark. It cannot prove project-wide uniqueness. The import scan searches the Git tree for potentially affected consumers and loads up to 10,000 relevant scripts. It excludes build products, fixture directories, the policy, TS configs and API roots. Individual walks stop at depth 12 or 8,192 entries. Role buckets keep 80 fields, the historical scan considers 256 seed pairs from up to 15,000 distinct values and the comparison budget is 5,000 signatures. Check skipped counts and gaps. Static TypeScript checks use a pattern for direct named declarations and relative consumers. Reexports, aliases and generated code need compiler validation. OpenAPI supports local JSON and YAML references under repository paths. Remote references and YAML aliases are excluded.

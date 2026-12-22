@@ -3,7 +3,7 @@
   "publisher": "moeeryani",
   "displayName": "MergeProof Review",
   "description": "Inspect the current committed branch with a locally installed MergeProof CLI.",
-  "version": "0.4.0-rc.5",
+  "version": "0.4.0-rc.6",
   "private": true,
   "engines": {
     "vscode": "^1.90.0"

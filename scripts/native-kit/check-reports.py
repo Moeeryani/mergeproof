@@ -45,7 +45,7 @@ def check(path, platform, pins):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     versions = parser.add_mutually_exclusive_group()
-    for rc in (3, 4, 5):
+    for rc in (3, 4, 5, 6):
         versions.add_argument(f"--rc{rc}", dest="release", action="store_const",
                               const=rc, default=2, help=f"Use RC.{rc} and RC.{rc - 1}")
     parser.add_argument("platform", choices=("darwin", "win32", "linux"))

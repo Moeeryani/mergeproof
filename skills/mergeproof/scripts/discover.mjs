@@ -176,6 +176,41 @@ export function discoverRules(r, store, history) {
   const truncatedRoles = new Set();
   const groups = new Map(), candidates = new Map();
   const providerCache = new Map();
+  // Base indexing cannot see a provider added on a parent. Before using
+  // a route to discard a comparison, bound and count every eligible record
+  // in each snapshot. Any uncertainty disables the exclusion.
+  let providerCounts;
+  function countProviders() {
+    const counts = [];
+    for (const ref of Object.values(refs)) {
+      const docs = [...files(ref)].filter((f) => eligible(f) && !manifest(f));
+      if (docs.length > 256) return;
+      preload(ref, docs);
+      const count = new Map();
+      let budget = 32768;
+      function visit(o, depth) {
+        if (!o || typeof o !== "object") return true;
+        if (depth > 12) return false;
+        for (const key of Object.keys(o)) {
+          if (--budget < 0) return false;
+          if (normalize(key) === "maxpagesize" && Object.hasOwn(o, "service") &&
+              stableToken(o.service)) {
+            const service = o.service.toLowerCase();
+            count.set(service, (count.get(service) ?? 0) + 1);
+          }
+          if (!visit(o[key], depth + 1)) return false;
+        }
+        return true;
+      }
+      for (const file of docs) {
+        if (!store.tree(ref).get(file).mode.startsWith("100")) return;
+        const data = doc(ref, file);
+        if (data === undefined || !visit(data, 0)) return;
+      }
+      counts.push(count);
+    }
+    return counts;
+  }
   function uniqueProvider(name) {
     if (!providerCache.has(name)) {
       const matches = [];
@@ -190,7 +225,10 @@ export function discoverRules(r, store, history) {
         }
         matches.push(side);
       }
-      providerCache.set(name, matches.length === 1 ? matches[0] : null);
+      providerCounts ??= countProviders() ?? false;
+      const unique = matches.length === 1 && providerCounts &&
+        providerCounts.every((counts) => counts.get(name.toLowerCase()) === 1);
+      providerCache.set(name, unique ? matches[0] : null);
     }
     return providerCache.get(name);
   }
@@ -335,7 +373,7 @@ export function discoverRules(r, store, history) {
             const provider = uniqueProvider(route);
             if (provider && provider.file !== left.file &&
                 ops.lte(value(r.base, left), value(r.base, provider))) {
-              if (route.toLowerCase() !== b.toLowerCase()) return;
+              if (route.toLowerCase() !== b.toLowerCase() && !hasConsumer()) return;
               if (route === b) {
                 if (!address) reason += " · explicit targetService matches provider";
                 else if (variable) reason += " · configured targetAddress matches service and port";
