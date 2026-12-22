@@ -6,7 +6,7 @@
 
 Use separate people for implementation, blind labeling and adjudication. Record conflicts and previous exposure. Freeze the candidate hash from the [kit pins](../../../scripts/native-kit/rc7/pins.json), policy, detector scope, eligibility, sampling dates, supported operation and failure identity before any predictions. Reserve all forks and related projects together. Keep the packets, evidence and signed-off hashes private. Share only consented summaries.
 
-Use two complete bare clones matching the [pins](PLAN.md) and a full feature checkout. Set EVE and QUERY to the absolute bare paths in that order. The manifest uses UTF-8 and LF. Neither script needs network access.
+Use two complete bare clones matching the [pins](PLAN.md) and a full feature checkout. Set EVE and QUERY to the absolute bare paths in that order. Set OUT to a fresh private directory outside the checkout. The manifest uses UTF-8 and LF. Neither script needs network access.
 
 ```sh
 set -eu

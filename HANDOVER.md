@@ -1,8 +1,18 @@
-# MergeProof agent handover · 21 December 2026
+# MergeProof agent handover · 22 December 2026
 
 **[RC.1 GitHub prerelease](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) published at 678f4c0 and verified on [npm rc](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.3.1-rc.1).** The owner approved deferring native Windows and macOS validation for this candidate only. Complete those checks before stable. Keep main and npm latest unchanged until explicit stable approval.
 
 ## Current development
+
+**RC.7 on `feature/v0.4.0` · Hold publication.** [Source a262e6f](https://github.com/Moeeryani/mergeproof/commit/a262e6f198de67d5c84ddefb262f8c9090b4132d) · [Verification](docs/verification/v0.4.0-rc.7.md) · [Open gates](docs/releases/v0.4.0.md#rc7--caller-evidence-and-independent-validation). Use local checks only and mark commits `[skip ci]`. Preserve main, the v0.3.1 branch, npm tags and the release order. No Actions, distribution or outreach without separate authorization.
+
+- The [RC.7 kit](docs/verification/rc.7/README.md) upgrades RC.6 to RC.7. Use `--rc7` for native build, tests and intake. The candidate SHA-256 is `e991794e000cffd462ce40406c7c8af02e72438c87454f66d49b31002bbcb78c`. Collect the full native Windows and macOS matrices and offline launcher results against those exact bytes. The Windows report applies only to RC.2.
+- Read the [caller comparisons](benchmark/accuracy/rc7/README.md) and [scope assumptions](docs/discovery.md#rc7-pagination-checks). Preserve the four ambiguous cases. The 85% gate still returns 1 at 8/12 with 8/8 recall. The 4/4 scoped and 8/8 shared results require additional caller code. Obtain actual deployment evidence before reconsidering these cases. Keep the same scoring, visibility and labels. Review strict policies, suppressions and callers outside Git. Use a fresh rc.7-1 cache.
+- Keep Eve and Laravel Query Builder blind. Only topology was sampled. Use the [private label procedure](benchmark/accuracy/rc7/INDEPENDENT.md) with an independent coordinator before any predictions. No independent production scores exist yet. Reserve additional disjoint histories for the full targets. Separately obtain [technical review](docs/verification/rc.7/review.md) and [voluntary developer sessions](docs/beta.md).
+- The [Linux matrix](docs/verification/v0.4.0-rc.7.md#docker-and-totals) passed 1,520 tests including 52 Docker cases. The 18,589 earlier observations, 403 deep audits and 39 real merge comparisons matched. Keep temporary guest memory files on a sufficiently large executable filesystem and verify wrapper status separately.
+- Follow [local verification](TESTING.md#rc7) on each new tip. Repeat the installed audit and scan against current main. Retain the default 12,000-module coverage gap, failed Docker attempts and [security limitations](docs/verification/rc.7/security.md). Recheck SecDB and the package feeds before release. Signed index matches do not establish advisory coverage.
+
+## Earlier RC.6 evidence
 
 **RC.6 on `feature/v0.4.0` · Hold publication.** [Package source 51e9e31](https://github.com/Moeeryani/mergeproof/commit/51e9e3125b1a5d0baa1f29aafdfeb1a7d4d25eeb) · [Local verification](docs/verification/v0.4.0-rc.6.md) · [Remaining gates](docs/releases/v0.4.0.md#rc6--real-merge-validation-and-hardening). Keep checks local and commits marked `[skip ci]`. Do not invoke Actions, publish, tag, contact testers or change main or the v0.3.1 branch.
 
