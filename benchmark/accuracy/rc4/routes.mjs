@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { repo } from "../../fixtures.mjs";
 
+const candidateRC = process.argv[4] === "--rc6" ? 6 : 4;
 const labels = JSON.parse(readFileSync(new URL("labels.json", import.meta.url)));
 const packages = await Promise.all(process.argv.slice(2, 4).map((root) =>
   import(pathToFileURL(resolve(root, "skills/mergeproof/scripts/audit.mjs")))));
@@ -43,7 +44,7 @@ for (const { project, caller, address, providers } of labels) {
         const [before, after] = packages.map(({ audit }, i) => {
           function check(a, b) {
             const r = audit(a, b, { cwd: f.cwd, evidence: true, deep: true });
-            assert.equal(r.version, "0.4.0-rc." + (i && process.argv[4] === "--rc5" ? 5 : i + 3));
+            assert.equal(r.version, "0.4.0-rc." + (i ? candidateRC : 3));
             assert.equal(r.tree, tree);
             assert(r.decision.coverage.complete);
             const compared = r.discovery.suggestions.map((s) => {

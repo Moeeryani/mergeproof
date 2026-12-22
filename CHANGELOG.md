@@ -1,3 +1,9 @@
+# v0.4.0-rc.6 · Unpublished candidate
+
+- Recognize exact conditional caps and assignment before export in a standalone consumer. Support strict service equality in either operand order.
+- Recheck provider uniqueness in all four snapshots. A second provider or possible importer can restore a warning. Review strict policies and the [analysis limits](docs/discovery.md#rc6-pagination-checks). Existing scan caches rebuild automatically.
+- [Historical replay](benchmark/accuracy/rc6/README.md) covers 39 real merges. On separate paired controls, all four false alerts were removed and all four violations remained visible. The original four ambiguous mismatches stay open. See [verification](docs/verification/v0.4.0-rc.6.md).
+
 # v0.4.0-rc.5 · Unpublished candidate
 
 - Recognize a standalone same-service pagination guard and stable address bindings from a committed environment map. No new flags or dependencies. See [assumptions and fallback behavior](docs/discovery.md#rc5-pagination-evidence).

@@ -1,0 +1,24 @@
+{
+  "trees": 32,
+  "effective": {
+    "hits": 8,
+    "total": 12,
+    "rate": 0.6666666666666666,
+    "low": 0.39062208887279953,
+    "high": 0.8618799089087867
+  },
+  "recall": {
+    "hits": 8,
+    "total": 8,
+    "rate": 1,
+    "low": 0.6755924351161198,
+    "high": 1
+  },
+  "incomplete": [
+    "9552a659e5db82da17376e194e2034f9c2aba80f",
+    "d656a8d559d9ec77fc77aee6752201d9aafff015",
+    "c1f1a2e53a2b38531495259fe7db2547cab1a2fe",
+    "1939371fed9a91b3b39e9b7e9b7c5157f734d230"
+  ],
+  "meetsTarget": false
+}

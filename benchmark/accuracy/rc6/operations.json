@@ -1,0 +1,208 @@
+{
+  "before": {
+    "effective": {
+      "hits": 4,
+      "total": 8,
+      "rate": 0.5,
+      "low": 0.21521606221387757,
+      "high": 0.7847839377861224
+    },
+    "recall": {
+      "hits": 4,
+      "total": 4,
+      "rate": 1,
+      "low": 0.5101091635454027,
+      "high": 1
+    },
+    "incomplete": 0
+  },
+  "after": {
+    "effective": {
+      "hits": 4,
+      "total": 4,
+      "rate": 1,
+      "low": 0.5101091635454027,
+      "high": 1
+    },
+    "recall": {
+      "hits": 4,
+      "total": 4,
+      "rate": 1,
+      "low": 0.5101091635454027,
+      "high": 1
+    },
+    "incomplete": 0
+  },
+  "rows": [
+    {
+      "tree": "2513fac0f194eba0ef906ef75700c327425f0295",
+      "kind": "cap",
+      "request": 19,
+      "threshold": 20,
+      "fails": false,
+      "effectiveLimit": 19,
+      "before": "PASS",
+      "after": "PASS"
+    },
+    {
+      "tree": "f8ed8b2ac1e079e922c6001a8bcbefe98e94aba6",
+      "kind": "reject",
+      "request": 19,
+      "threshold": 20,
+      "fails": false,
+      "effectiveLimit": 19,
+      "before": "PASS",
+      "after": "PASS"
+    },
+    {
+      "tree": "69bb848241e89ab5286e87ba3ca4dc7b4c2272f5",
+      "kind": "cap",
+      "request": 20,
+      "threshold": 20,
+      "fails": false,
+      "effectiveLimit": 20,
+      "before": "PASS",
+      "after": "PASS"
+    },
+    {
+      "tree": "228716bbd4726bbdb958d742d85bf37fb1300bc8",
+      "kind": "reject",
+      "request": 20,
+      "threshold": 20,
+      "fails": false,
+      "effectiveLimit": 20,
+      "before": "PASS",
+      "after": "PASS"
+    },
+    {
+      "tree": "860492a2b590fac6fa4d83de522e8cdeb5b53945",
+      "kind": "cap",
+      "request": 21,
+      "threshold": 20,
+      "fails": false,
+      "effectiveLimit": 20,
+      "before": "REVIEW",
+      "after": "PASS"
+    },
+    {
+      "tree": "004e8cd9e47848124d2bd72532653a79b6a24337",
+      "kind": "reject",
+      "request": 21,
+      "threshold": 20,
+      "fails": true,
+      "effectiveLimit": null,
+      "before": "REVIEW",
+      "after": "REVIEW"
+    },
+    {
+      "tree": "7be2704a05a80ab0a6c4a3fe7523e66e55df7cc9",
+      "kind": "cap",
+      "request": 100,
+      "threshold": 20,
+      "fails": false,
+      "effectiveLimit": 20,
+      "before": "REVIEW",
+      "after": "PASS"
+    },
+    {
+      "tree": "a942faa47ece25ba0a8b59eb963575e3d828b6df",
+      "kind": "reject",
+      "request": 100,
+      "threshold": 20,
+      "fails": true,
+      "effectiveLimit": null,
+      "before": "REVIEW",
+      "after": "REVIEW"
+    },
+    {
+      "tree": "bb532d7a01537dad2272b483aaec4d1364c2ec7a",
+      "kind": "cap",
+      "request": 39,
+      "threshold": 40,
+      "fails": false,
+      "effectiveLimit": 39,
+      "before": "PASS",
+      "after": "PASS"
+    },
+    {
+      "tree": "07a0e892b64319778c5b1ccba6c626a8cf28b19a",
+      "kind": "reject",
+      "request": 39,
+      "threshold": 40,
+      "fails": false,
+      "effectiveLimit": 39,
+      "before": "PASS",
+      "after": "PASS"
+    },
+    {
+      "tree": "f3678981c563142362d61aa84994a5b199e835c6",
+      "kind": "cap",
+      "request": 40,
+      "threshold": 40,
+      "fails": false,
+      "effectiveLimit": 40,
+      "before": "PASS",
+      "after": "PASS"
+    },
+    {
+      "tree": "3475d2030847f32f7dddbf6108c27696913c22b6",
+      "kind": "reject",
+      "request": 40,
+      "threshold": 40,
+      "fails": false,
+      "effectiveLimit": 40,
+      "before": "PASS",
+      "after": "PASS"
+    },
+    {
+      "tree": "8ce23479ac34bd4e5584bd74cceb33682e86a2a4",
+      "kind": "cap",
+      "request": 41,
+      "threshold": 40,
+      "fails": false,
+      "effectiveLimit": 40,
+      "before": "REVIEW",
+      "after": "PASS"
+    },
+    {
+      "tree": "e61cd4e5f6fa40f2c1b8cf5a5e1363102a23d326",
+      "kind": "reject",
+      "request": 41,
+      "threshold": 40,
+      "fails": true,
+      "effectiveLimit": null,
+      "before": "REVIEW",
+      "after": "REVIEW"
+    },
+    {
+      "tree": "46f2cde5f0dcf5abe9c39ff52d5b821f0e14d829",
+      "kind": "cap",
+      "request": 100,
+      "threshold": 40,
+      "fails": false,
+      "effectiveLimit": 40,
+      "before": "REVIEW",
+      "after": "PASS"
+    },
+    {
+      "tree": "4dbc3bf659737cff517bd85d03b318dcd45357ce",
+      "kind": "reject",
+      "request": 100,
+      "threshold": 40,
+      "fails": true,
+      "effectiveLimit": null,
+      "before": "REVIEW",
+      "after": "REVIEW"
+    }
+  ],
+  "count": {
+    "tree": "1a8caf9b95ce8af039fdaa7fd740caece3b2eb57",
+    "kind": "count",
+    "request": 200,
+    "threshold": 100,
+    "fails": false,
+    "effectiveLimit": 200,
+    "before": "PASS",
+    "after": "PASS"
+  }
+}

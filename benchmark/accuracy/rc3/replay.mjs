@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { repo } from "../../fixtures.mjs";
 
+const candidateRC = ({ "--rc4": 4, "--rc5": 5, "--rc6": 6 })[process.argv[3]] ?? 3;
 const root = resolve(process.argv[2], "skills/mergeproof/scripts");
 const load = (name) => import(pathToFileURL(resolve(root, name + ".mjs")));
 const { audit } = await load("audit");
@@ -40,8 +41,7 @@ for (const [kind, rows] of Object.entries(labels)) {
         const r = audit(source, target, { cwd: f.cwd, deep: true, evidence: true, counterexamples: true });
         assert.equal(r.tree, tree);
         const baseline = r.version === "0.4.0-rc.2";
-        if (!baseline) assert.equal(r.version, process.argv[3] === "--rc5" ? "0.4.0-rc.5" :
-          process.argv[3] === "--rc4" ? "0.4.0-rc.4" : "0.4.0-rc.3");
+        if (!baseline) assert.equal(r.version, "0.4.0-rc." + candidateRC);
         const unknown = baseline && clamp;
         const rejected = !clamp && !expected;
         assert.equal(r.semantic.rules.length, 2);

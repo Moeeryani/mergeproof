@@ -257,3 +257,12 @@ Use the [offline kit](docs/verification/rc.5/README.md) and [independent review 
 2. Run the [offline comparison](benchmark/accuracy/rc5/README.md#reproduce-offline). Include all four incomplete decisions in the original denominator. Check the negative controls with `node --test tests/pagination-evidence.test.mjs tests/service-routing.test.mjs`.
 3. Repeat [RC.4 steps 3 and 4](#rc4) with the new installed candidate, both current tips and the same historical expectations. Append `--rc5` in place of `--rc4` to the two numeric scripts. For the earlier routing projection use `node benchmark/accuracy/rc4/routes.mjs "$RC3" "$RC5" --rc5` with the patched RC.3 baseline and compare its output to rc4/routes.jsonl. No expected results change.
 4. Verify `python3 scripts/verify-package.py "$KIT/candidate.tgz" HEAD --release` and `python3 scripts/check-candidate.py "$RC5" HEAD origin/main` from the clean feature checkout. Inspect both coverage views and Git tree equality.
+
+## RC.6
+
+Use the [offline kit](docs/verification/rc.6/README.md) with candidate 51e9e31 and previous 241b420. The kit scripts accept `--rc6`. Keep earlier native results with their original pins. Verify every archive before installation.
+
+1. Run the [local matrix](#local-native-procedure) and [Docker matrix](#docker-verification) separately on Node 20, 22, 24 and 26. Exclude the composite Action and use the pinned images with [Alpine checks](#alpine-runner-advisories). Retain skips, timeouts and daemon evidence.
+2. Run the [review worksheet](docs/verification/rc.6/review.md) and [history and operation comparison](benchmark/accuracy/rc6/README.md#reproduce-offline). Compare tree IDs and full results. Do not count a resolved historical tree as a clean automatic reconstruction.
+3. Repeat [RC.5 step 3](#rc5) with RC6 as candidate. Use `--rc6` on the two RC.3 numeric drivers and the RC.4 and RC.5 comparison drivers. Keep RC.2, patched RC.3 and RC.4 baselines respectively. Preserve the `--rc3` expectation profile for the earlier review and historical checks.
+4. Run `python3 scripts/verify-package.py "$KIT/candidate.tgz" HEAD --release` and `python3 scripts/check-candidate.py "$RC6" HEAD origin/main` in the clean feature checkout. Review both views for coverage gaps and verify Git tree equality whenever either tip changes.

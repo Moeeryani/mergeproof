@@ -8,6 +8,7 @@ import { repo } from "../../fixtures.mjs";
 import { cases } from "../cases.mjs";
 import { interval } from "../../mergeproof-bench/score.mjs";
 
+const candidateRC = process.argv[4] === "--rc6" ? 6 : 5;
 const packages = await Promise.all(process.argv.slice(2, 4).map((root) =>
   import(pathToFileURL(resolve(root, "skills/mergeproof/scripts/audit.mjs")))));
 assert.equal(packages.length, 2, "Supply installed RC.4 and RC.5 package roots");
@@ -34,7 +35,7 @@ function trial({ base, edits, endpoints, oracle, expected, cohort, original, pro
     const [before, after] = packages.map(({ audit }, index) => {
       function inspect(source, target) {
         const r = audit(source, target, { cwd: f.cwd, evidence: true, deep: true });
-        assert.equal(r.version, "0.4.0-rc." + (index + 4));
+        assert.equal(r.version, "0.4.0-rc." + (index ? candidateRC : 4));
         assert.equal(r.tree, tree);
         const complete = r.decision.coverage.complete;
         const candidates = r.discovery.suggestions;
