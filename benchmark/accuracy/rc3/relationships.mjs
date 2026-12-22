@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { repo } from "../../fixtures.mjs";
 
-const candidateRC = ({ "--rc4": 4, "--rc5": 5, "--rc6": 6 })[process.argv[4]] ?? 3;
+const candidateRC = ({ "--rc4": 4, "--rc5": 5, "--rc6": 6, "--rc7": 7 })[process.argv[4]] ?? 3;
 assert(process.argv[2] && process.argv[3], "Supply installed RC.2 and RC.3 roots");
 const packages = await Promise.all(process.argv.slice(2, 4).map((root) =>
   import(pathToFileURL(resolve(root, "skills/mergeproof/scripts/audit.mjs")))));

@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { repo } from "../../fixtures.mjs";
 
-const candidateRC = ({ "--rc4": 4, "--rc5": 5, "--rc6": 6 })[process.argv[3]] ?? 3;
+const candidateRC = ({ "--rc4": 4, "--rc5": 5, "--rc6": 6, "--rc7": 7 })[process.argv[3]] ?? 3;
 const root = resolve(process.argv[2], "skills/mergeproof/scripts");
 const load = (name) => import(pathToFileURL(resolve(root, name + ".mjs")));
 const { audit } = await load("audit");

@@ -1,5 +1,7 @@
 # Benchmark plan
 
+[RC.7 caller evidence](benchmark/accuracy/rc7/README.md) improves the two rejection groups to 4/4 and 8/8 effective precision. The original 8/12 diagnostic is unchanged. [Blind pilot intake](benchmark/accuracy/rc7/INDEPENDENT.md) reserves 40 real merges for independent labeling. No production score is available.
+
 [RC.4 precision and coverage](benchmark/accuracy/rc4/README.md) reports 8 correct warnings out of 8 on the original JSON diagnostic. Four cases moved to INCOMPLETE. Counting all items needing attention gives 8/12. The two reserved application routes supply twelve separate synthetic projections. Treat those projects as seen.
 
 [Limit and arithmetic follow-up](benchmark/accuracy/limits/README.md) compares 51 constructed trees. All six accepted oversize requests still warned with bare JSON. Direct evidence of a cap cleared those warnings while preserving all three warnings for rejected requests. The six pagination projects now count as seen.

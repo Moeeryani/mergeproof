@@ -47,7 +47,7 @@ function trial(kind, request, threshold) {
     const [before, after] = packages.map(({ audit }, i) => {
       function check(source, target) {
         const r = audit(source, target, { cwd: f.cwd, evidence: true, deep: true });
-        assert.equal(r.version, "0.4.0-rc." + (5 + i));
+        assert.equal(r.version, "0.4.0-rc." + (i && process.argv[4] === "--rc7" ? 7 : 5 + i));
         assert.equal(r.tree, tree);
         assert.equal(r.base, base);
         assert.equal(r.findings.length, r.decision.signals.length);

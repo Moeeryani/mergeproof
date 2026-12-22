@@ -1,0 +1,177 @@
+{
+  "indexes": {
+    "main": {
+      "description": "v3.25.1-104-ga15ab911108",
+      "sha256": "d25464b5d784076d8695fbeff74ea6fb44986580561da99171eff67b2109564f"
+    },
+    "community": {
+      "description": "v3.25.1-104-ga15ab911108",
+      "sha256": "abdb2559618d842d134ca5c9273a8ec2d1e541677239b4b182d64930d9931034"
+    }
+  },
+  "evidence": [
+    {
+      "image": "8db13d2566cb4b2722457f4e3ddc2f07304c1272e2253b2c05b2fd17cbaaacf6",
+      "database": "68cef1dd7946d14e5fefcefe492db55cf8b2de4e14913f2ecdf86dea0e685502",
+      "unmatchedOrigins": 5,
+      "binaries": 6,
+      "virtual": 0
+    },
+    {
+      "image": "3d23ea6326e617f8a359d77b9b8bbbbe61ece89f826ace24020395e205195392",
+      "database": "84b4bfba30de91a720e89fda9715edccd1df712915fabe099edd7cfaf98cafcb",
+      "unmatchedOrigins": 14,
+      "binaries": 15,
+      "virtual": 1
+    },
+    {
+      "image": "0abdd5702779339119e9c684f030a4f075a5cdf478b2374a40ab1140e53d9b58",
+      "database": "68cef1dd7946d14e5fefcefe492db55cf8b2de4e14913f2ecdf86dea0e685502",
+      "unmatchedOrigins": 5,
+      "binaries": 6,
+      "virtual": 0
+    },
+    {
+      "image": "ae34217151516437811e001a5b2b6bff48ab1a578be181910602d620aaf5e0e6",
+      "database": "84b4bfba30de91a720e89fda9715edccd1df712915fabe099edd7cfaf98cafcb",
+      "unmatchedOrigins": 14,
+      "binaries": 15,
+      "virtual": 1
+    },
+    {
+      "image": "4ec329288ee8b00f9cc8010d40789ea2b017b6cc5297b7902459d7119af3b1c7",
+      "database": "976c1451c45630465d6e95c00ff147ede0f13ab8719adde42dbe7854800ea39a",
+      "unmatchedOrigins": 16,
+      "binaries": 17,
+      "virtual": 1
+    }
+  ],
+  "packages": [
+    {
+      "origin": ".python-rundeps",
+      "version": "20261216.025244",
+      "status": "virtual",
+      "package": ".python-rundeps",
+      "occurrences": 3
+    },
+    {
+      "origin": "alpine-base",
+      "version": "3.25.1-r0",
+      "status": "signed-index",
+      "package": "alpine-release",
+      "occurrences": 5
+    },
+    {
+      "origin": "alpine-baselayout",
+      "version": "3.8.0-r0",
+      "status": "signed-index",
+      "package": "alpine-baselayout",
+      "occurrences": 5
+    },
+    {
+      "origin": "alpine-baselayout",
+      "version": "3.8.0-r0",
+      "status": "signed-index",
+      "package": "alpine-baselayout-data",
+      "occurrences": 5
+    },
+    {
+      "origin": "alpine-keys",
+      "version": "2.6-r0",
+      "status": "signed-index",
+      "package": "alpine-keys",
+      "occurrences": 5
+    },
+    {
+      "origin": "argon2",
+      "version": "20190702-r5",
+      "status": "signed-index",
+      "package": "argon2-libs",
+      "occurrences": 1
+    },
+    {
+      "origin": "ca-certificates",
+      "version": "20261020-r0",
+      "status": "signed-index",
+      "package": "ca-certificates",
+      "occurrences": 3
+    },
+    {
+      "origin": "ca-certificates",
+      "version": "20261020-r0",
+      "status": "signed-index",
+      "package": "ca-certificates-bundle",
+      "occurrences": 5
+    },
+    {
+      "origin": "gdbm",
+      "version": "1.26-r0",
+      "status": "signed-index",
+      "package": "gdbm",
+      "occurrences": 3
+    },
+    {
+      "origin": "keyutils",
+      "version": "1.6.3-r4",
+      "status": "signed-index",
+      "package": "keyutils-libs",
+      "occurrences": 3
+    },
+    {
+      "origin": "krb5-conf",
+      "version": "1.0-r2",
+      "status": "signed-index",
+      "package": "krb5-conf",
+      "occurrences": 3
+    },
+    {
+      "origin": "libedit",
+      "version": "20260512.3.1-r0",
+      "status": "signed-index",
+      "package": "libedit",
+      "occurrences": 1
+    },
+    {
+      "origin": "libffi",
+      "version": "3.8.3-r0",
+      "status": "signed-index",
+      "package": "libffi",
+      "occurrences": 3
+    },
+    {
+      "origin": "libnsl",
+      "version": "2.0.1-r2",
+      "status": "signed-index",
+      "package": "libnsl",
+      "occurrences": 3
+    },
+    {
+      "origin": "libverto",
+      "version": "0.3.2-r2",
+      "status": "signed-index",
+      "package": "libverto",
+      "occurrences": 3
+    },
+    {
+      "origin": "pax-utils",
+      "version": "1.3.11-r0",
+      "status": "signed-index",
+      "package": "scanelf",
+      "occurrences": 5
+    },
+    {
+      "origin": "readline",
+      "version": "8.3.3-r1",
+      "status": "signed-index",
+      "package": "readline",
+      "occurrences": 3
+    },
+    {
+      "origin": "tzdata",
+      "version": "2026f-r0",
+      "status": "signed-index",
+      "package": "tzdata",
+      "occurrences": 3
+    }
+  ]
+}

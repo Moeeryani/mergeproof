@@ -266,3 +266,17 @@ Use the [offline kit](docs/verification/rc.6/README.md) with candidate 51e9e31 a
 2. Run the [review worksheet](docs/verification/rc.6/review.md) and [history and operation comparison](benchmark/accuracy/rc6/README.md#reproduce-offline). Compare tree IDs and full results. Do not count a resolved historical tree as a clean automatic reconstruction.
 3. Repeat [RC.5 step 3](#rc5) with RC6 as candidate. Use `--rc6` on the two RC.3 numeric drivers and the RC.4 and RC.5 comparison drivers. Keep RC.2, patched RC.3 and RC.4 baselines respectively. Preserve the `--rc3` expectation profile for the earlier review and historical checks.
 4. Run `python3 scripts/verify-package.py "$KIT/candidate.tgz" HEAD --release` and `python3 scripts/check-candidate.py "$RC6" HEAD origin/main` in the clean feature checkout. Review both views for coverage gaps and verify Git tree equality whenever either tip changes.
+
+### RC.7
+
+Use the [offline kit](docs/verification/rc.7/README.md), [review worksheet](docs/verification/rc.7/review.md) and [freeze](docs/releases/v0.4.0-freeze.md). Exclude GitHub Actions, publication and unapproved external communication.
+
+1. Repeat the [local suite](#local-native-procedure) on Node 20, 22, 24 and 26. Run [Docker separately](#docker-verification) with the reviewed images. Preserve all failed or interrupted attempts and check each guest's container list and final exit status.
+2. Repeat the [RC.6 checks](#rc6) with the new candidate. Select `--rc7` for the native scripts, RC.3 numeric and relationship drivers, RC.4 routes, RC.5 replay and RC.6 history, operations and boundaries. Keep RC.3 expectations for historical deep checks. Follow the [exact comparisons](benchmark/accuracy/rc7/README.md#reproduce-the-checks) and [performance protocol](#alpha6).
+3. Run the [authored caller controls](docs/verification/rc.7/review.md#reproduce-offline) offline. The raw 44-case gate remains unchanged. Verify [pilot selection](benchmark/accuracy/rc7/INDEPENDENT.md) with metadata only. Keep the held-out histories out of detector runs until labels are independently locked.
+4. Verify the [signed index evidence](docs/verification/rc.7/security.md) alongside Alpine SecDB, dependency audits, parser rebuilds and the PHPUnit signatures. Rebuild the ZIP byte for byte and repeat the installed comparison anytime either Git tip moves.
+
+```sh
+python3 scripts/verify-package.py "$KIT/candidate.tgz" HEAD --release
+python3 scripts/check-candidate.py "$RC7" HEAD origin/main
+```

@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { repo } from "../../fixtures.mjs";
 
-const candidateRC = process.argv[4] === "--rc6" ? 6 : 4;
+const candidateRC = ({ "--rc6": 6, "--rc7": 7 })[process.argv[4]] ?? 4;
 const labels = JSON.parse(readFileSync(new URL("labels.json", import.meta.url)));
 const packages = await Promise.all(process.argv.slice(2, 4).map((root) =>
   import(pathToFileURL(resolve(root, "skills/mergeproof/scripts/audit.mjs")))));

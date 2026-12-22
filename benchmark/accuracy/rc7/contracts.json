@@ -1,0 +1,1736 @@
+{
+  "scoped": {
+    "before": {
+      "effective": {
+        "hits": 4,
+        "total": 8,
+        "rate": 0.5,
+        "low": 0.21521606221387757,
+        "high": 0.7847839377861224
+      },
+      "recall": {
+        "hits": 4,
+        "total": 4,
+        "rate": 1,
+        "low": 0.5101091635454027,
+        "high": 1
+      },
+      "incomplete": 0,
+      "manual": 8
+    },
+    "after": {
+      "effective": {
+        "hits": 4,
+        "total": 4,
+        "rate": 1,
+        "low": 0.5101091635454027,
+        "high": 1
+      },
+      "recall": {
+        "hits": 4,
+        "total": 4,
+        "rate": 1,
+        "low": 0.5101091635454027,
+        "high": 1
+      },
+      "incomplete": 0,
+      "manual": 4
+    },
+    "rows": [
+      {
+        "tree": "91f40fe2a1ac01975f3ee3b95bdd45f9971bb19d",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "c757bfe37ae9dc16866b80685476310945f2542f",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "aaa3f6b2eb4babb76653e9a19dc2332c1274385b",
+        "layout": "split",
+        "relation": "independent",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "33f961e1736e8e387ae4a1a8150efbe4a9f73cef",
+        "layout": "split",
+        "relation": "linked",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "bd707a15620121564ff48bed03b4345cfd5db564",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "1e20b5e2aba6b08a3662f555c1bbfa7491fcd9a6",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "04de707bf2a29dd66cbabb68cab6ba75ffbf6daf",
+        "layout": "split",
+        "relation": "independent",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "d5109ca6b45c5c971c43b2251fce3c807450305b",
+        "layout": "split",
+        "relation": "linked",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "9ee0ac7b366455e2df18a53aa7fb5625e7019a98",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "052513481aea06bbe38a92a8c31f1c6d20c0b9a1",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "703f4cef74f7b77fd7b8ef901ab028f490ae662a",
+        "layout": "split",
+        "relation": "independent",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "549c903d62f614b7e83462dedad0114a3587182f",
+        "layout": "split",
+        "relation": "linked",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "a5eca148bc8fa6737207eadbbd2315cebc48f4f7",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "c77ca556adf539a4c2adc7caf6fc4dd6924047f0",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "5703509096278eed5c68a135705f845ac0cb80b0",
+        "layout": "split",
+        "relation": "independent",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "da2c24b4b1e0ac2711b950ca1cfb78a5c56c2c64",
+        "layout": "split",
+        "relation": "linked",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      }
+    ]
+  },
+  "shared": {
+    "before": {
+      "effective": {
+        "hits": 8,
+        "total": 16,
+        "rate": 0.5,
+        "low": 0.27999563610326017,
+        "high": 0.7200043638967398
+      },
+      "recall": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1,
+        "low": 0.6755924351161198,
+        "high": 1
+      },
+      "incomplete": 16,
+      "manual": 16
+    },
+    "after": {
+      "effective": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1,
+        "low": 0.6755924351161198,
+        "high": 1
+      },
+      "recall": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1,
+        "low": 0.6755924351161198,
+        "high": 1
+      },
+      "incomplete": 0,
+      "manual": 8
+    },
+    "rows": [
+      {
+        "tree": "c15bec86d7a44077fcf4e8641b4658dae834dd67",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "ef72b18f3fd3bcd9fd4aef76aaba8d34d3634aa2",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "c60824fccfb55d01b373e5119406228b090c502c",
+        "layout": "split",
+        "relation": "independent",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "2ebcf54dd79e7318dd3825e4f9fcc0b0a2d301e4",
+        "layout": "split",
+        "relation": "linked",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "7f5a370968377d5a6c4d6c10a9df1ff7586f6cce",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "c8b766f1c882acc1c3ed39d0265e5de94b94bb76",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "fc2ddf68892b69e98b773a1e2c0aef83ec9fdfd0",
+        "layout": "split",
+        "relation": "independent",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "22ee9f1973a56a4d25386531a9365134a7e32747",
+        "layout": "split",
+        "relation": "linked",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "7c26322aac8bfd8d677b395b6acd31ac75464408",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "1a4f6a569070aae677e093b6c2638aebced9d6ff",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "9d287be9a827b85c1373744ecc31f35106d2cf44",
+        "layout": "split",
+        "relation": "independent",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "b81d3acafb452b6cc8e15bf92fc86ad3adbf19d1",
+        "layout": "split",
+        "relation": "linked",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "1c392861de1403a3e37c481a7f52999e51d3b293",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "c462312ea7a690da644589559dc8d256aef9eaf3",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "8af29ab08d0fccc5976d1f4b26418e3831cafb39",
+        "layout": "split",
+        "relation": "independent",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      },
+      {
+        "tree": "af5325398298063e5f6f74d58d769e583b9c3d09",
+        "layout": "split",
+        "relation": "linked",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": false,
+            "value": null
+          },
+          {
+            "rejected": true,
+            "value": null
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "INCOMPLETE",
+          "complete": false
+        },
+        "after": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        }
+      }
+    ]
+  },
+  "capped": {
+    "before": {
+      "effective": {
+        "hits": 0,
+        "total": 8,
+        "rate": 0,
+        "low": 0,
+        "high": 0.32440756488388023
+      },
+      "recall": null,
+      "incomplete": 0,
+      "manual": 8
+    },
+    "after": {
+      "effective": null,
+      "recall": null,
+      "incomplete": 0,
+      "manual": 0
+    },
+    "rows": [
+      {
+        "tree": "3c85c73ccdbe2ba6b6a503463db007d412a9ada4",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 23
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 23
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "e528a627bafce4bd731d9bbd6ca3c2ec0ada9850",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 23
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 23
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "eef62582386cf09f300fe12807e9a09042098234",
+        "layout": "split",
+        "relation": "independent",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 23
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 23
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "6c1c1b928ab2a69982c71bc1ee5902caa6964bde",
+        "layout": "split",
+        "relation": "linked",
+        "offset": -1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 23
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 23
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "939705fe32587b13e247d0df04c0d019508ae7db",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "ad36978720e84823b55243f54049666339da2566",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "b34f75c47511086ba4bc96a17d6712dd4b838420",
+        "layout": "split",
+        "relation": "independent",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "dca2de8a3504e753d0ae9b404a91336005128580",
+        "layout": "split",
+        "relation": "linked",
+        "offset": 0,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "2875daaf589358b7e765db1ea583d47b8cc65fa0",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 25
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "deaf91d35c1a57315f390f88def6eac3496d8521",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 25
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "1406406731bdc6073bceabcce97747eab7e00b1a",
+        "layout": "split",
+        "relation": "independent",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 25
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "b89dc2dfd60cac5905d98f8b04e019607a3875f7",
+        "layout": "split",
+        "relation": "linked",
+        "offset": 1,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 25
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "9849e68e599678f28e0e94bbcefb665824a92ea3",
+        "layout": "shared",
+        "relation": "independent",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 26
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "e85895dc2b841d120a8856c65809c25bd18803d3",
+        "layout": "shared",
+        "relation": "linked",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 26
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "83404b276a1810fe7f819386464bd89b6c02cba5",
+        "layout": "split",
+        "relation": "independent",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 26
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      },
+      {
+        "tree": "3248bd547c3e65653c8adf4f19a61578ee6a0927",
+        "layout": "split",
+        "relation": "linked",
+        "offset": 2,
+        "actual": [
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 26
+          },
+          {
+            "rejected": false,
+            "value": 12
+          },
+          {
+            "rejected": false,
+            "value": 24
+          }
+        ],
+        "before": {
+          "observed": true,
+          "verdict": "REVIEW",
+          "complete": true
+        },
+        "after": {
+          "observed": false,
+          "verdict": "PASS",
+          "complete": true
+        }
+      }
+    ]
+  }
+}

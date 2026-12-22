@@ -1,3 +1,8 @@
+# v0.4.0-rc.7 · Unpublished candidate
+
+- Trace an exact two-record JSON re-export to a standalone caller. Resolve matching numeric rejection guards without repeating an advisory. Keep potential conflicting reads in Python, PHP, JS and TS visible. Review the [assumptions](docs/discovery.md#rc7-pagination-checks) before relying on an exclusion.
+- Preserve the four original unknown destinations and record [48 separate controls](benchmark/accuracy/rc7/README.md). Prepare [independent validation](benchmark/accuracy/rc7/INDEPENDENT.md), an [offline upgrade kit](docs/verification/rc.7/README.md) and [signed index checks](docs/verification/rc.7/security.md). No new public commands or runtime dependencies.
+
 # v0.4.0-rc.6 · Unpublished candidate
 
 - Recognize exact conditional caps and assignment before export in a standalone consumer. Support strict service equality in either operand order.

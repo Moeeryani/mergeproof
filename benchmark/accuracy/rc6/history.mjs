@@ -6,6 +6,8 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const [previous, current, ...repos] = process.argv.slice(2);
+const candidate = repos.at(-1) === "--rc7" ? 7 : 6;
+if (candidate === 7) repos.pop();
 const packages = await Promise.all([previous, current].map((root) =>
   import(pathToFileURL(resolve(root, "skills/mergeproof/scripts/audit.mjs")))));
 const plan = readFileSync(new URL("PLAN.md", import.meta.url), "utf8");
@@ -123,7 +125,7 @@ for (const [i, [, project, tip]] of pins.entries()) {
     const observations = packages.map(({ audit }, j) => {
       function inspect(a, b, expected, recorded = false) {
         const r = audit(a, b, { cwd, deep: true, evidence: true, ...(recorded ? { actual: merge } : {}) });
-        assert.equal(r.version, "0.4.0-rc." + (j + 5));
+        assert.equal(r.version, "0.4.0-rc." + (j ? candidate : 5));
         assert.equal(r.tree, expected);
         assert.equal(r.base, base);
         assert.equal(r.dirty, false);
@@ -150,7 +152,7 @@ for (const [i, [, project, tip]] of pins.entries()) {
         recorded: inspect(source, target, actual, true) };
     });
     const result = { project, merge, target, source, base, tree, reverseTree, actual,
-      sameTree: actual === tree, rc5: observations[0], rc6: observations[1] };
+      sameTree: actual === tree, rc5: observations[0], ["rc" + candidate]: observations[1] };
     if (merge === repair) {
       assert(tree);
       const states = Object.fromEntries(Object.entries({ base, target, source, tree, actual })

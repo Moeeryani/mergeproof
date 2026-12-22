@@ -44,7 +44,7 @@ async function trial(name, extra, clear) {
       for (const [a, b] of [["feature", "main"], ["main", "feature"]]) {
         const reference = audit(a, b, { cwd: f.cwd, evidence: true, deep: true });
         for (const r of [reference, await scan(a, b, opts), await scan(a, b, opts)]) {
-          assert.equal(r.version, "0.4.0-rc.6");
+          assert.equal(r.version, process.argv[3] === "--rc7" ? "0.4.0-rc.7" : "0.4.0-rc.6");
           assert.equal(r.tree, reference.tree);
           assert.equal(r.verdict, eligible ? "PASS" : "REVIEW", name);
           assert.equal(r.findings.length, eligible ? 0 : 1);
