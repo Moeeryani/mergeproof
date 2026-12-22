@@ -80,6 +80,26 @@ Both uses of the maximum must come from the same imported provider. The only mut
 
 Before using a destination to exclude another provider, discovery now checks all four snapshots for competing definitions, including added files and nested records. It compares names without case to detect collisions. This additional check supports up to 256 eligible data files per snapshot, excluding npm manifests and locks, 32,768 fields and depth 12. A nonregular input, unreadable document, exceeded budget or possible JS/TS importer prevents the exclusion. This can restore a REVIEW and a strict policy can escalate it. New records outside the base index do not acquire independent inferred rules from this check. Declare a hard policy for known obligations.
 
+## RC.7 pagination checks
+
+A standalone caller can also import both records through one unchanged JS or MJS file. For example, this file can supply two named bindings.
+
+```js
+export { default as client } from "./request.json" with { type: "json" };
+export { default as api } from "./capacity.json" with { type: "json" };
+```
+
+The only caller can then use the same exact service check or cap as above.
+
+```js
+import { client as q, api as p } from "./config.mjs";
+if (q.service === p.service && q.pageSize > p.maxPageSize) throw Error();
+```
+
+Both modules must be identical across all four snapshots. Each has an 8,192-character limit. Only canonical relative imports, exactly two named re-exports of JSON defaults, one import and the previously supported guard or cap forms qualify. The tree may contain at most 256 regular files, with only JSON and Markdown alongside the two modules. Dynamic paths, extra code and additional callers prevent this exclusion. The check assumes the caller is authoritative and inspects Git data without executing it.
+
+For an unconditional oversize rejection, the impact scan can verify the same guard against the exact numeric operands of an existing discovery comparison in all four snapshots. The original advisory remains the single finding. A bare file name in JS, TS, Python or PHP can now prevent a routing exclusion even when a different target is declared. Text matches include comments and can restore a REVIEW or a policy block. Constructed paths and callers outside Git can escape this search. Check the deployed consumer, route and effective limit, and retain INCOMPLETE when a cross-service relationship cannot be verified.
+
 ## Limits
 
 Discovery prioritizes changed files among up to 5,000 eligible base documents. Manifest matching focuses on touched package directories. Independently added or edited records can trigger an advisory identifier collision within the same directory. This pairwise check covers up to 3,000 documents and reports up to 500 cross-branch pairs. Name uniqueness is a project-specific assumption. JSON decoding accepts a single leading UTF-8 byte order mark. It cannot prove project-wide uniqueness. The import scan searches the Git tree for potentially affected consumers and loads up to 10,000 relevant scripts. It excludes build products, fixture directories, the policy, TS configs and API roots. Individual walks stop at depth 12 or 8,192 entries. Role buckets keep 80 fields, the historical scan considers 256 seed pairs from up to 15,000 distinct values and the comparison budget is 5,000 signatures. Check skipped counts and gaps. Static TypeScript checks use a pattern for direct named declarations and relative consumers. Reexports, aliases and generated code need compiler validation. OpenAPI supports local JSON and YAML references under repository paths. Remote references and YAML aliases are excluded.

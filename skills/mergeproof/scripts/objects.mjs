@@ -124,7 +124,9 @@ export function snapshots(
       const parts = file.split("/");
       const stem = parts.pop().replace(/\.[cm]?[jt]sx?$/, "");
       if (!stem || stem.includes("\n")) return scripts;
-      needles.add("/" + stem);
+      // A bare filename in a file read can contradict a declared route.
+      // Only use this conservative search to retain a comparison.
+      needles.add(mode === "configuration" ? stem : "/" + stem);
       if (stem === "index") needles.add("/" + (parts.pop() ?? ""));
     }
     const selected = new Set(scripts.filter((f) => changes.has(f)));
@@ -134,6 +136,7 @@ export function snapshots(
         const rows = git(
           "grep",
           "--threads=4",
+          ...(mode === "configuration" ? ["-i"] : []),
           "--no-textconv",
           "-l",
           "-z",
@@ -142,7 +145,11 @@ export function snapshots(
           cwd + "/patterns",
           ref,
           "--",
-          ...(mode === "python"
+          ...(mode === "configuration"
+            ? [":(icase)*.py", ":(icase)*.php", ":(icase)*.js", ":(icase)*.ts",
+               ":(icase)*.?js", ":(icase)*.?ts", ":(icase)*.jsx", ":(icase)*.tsx",
+               ":(icase)*.?jsx", ":(icase)*.?tsx"]
+            : mode === "python"
             ? ["*.py"]
             : [
                 "*.ts",

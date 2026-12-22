@@ -53,7 +53,7 @@ def build(candidate, previous, output, release=2):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     versions = parser.add_mutually_exclusive_group()
-    for rc in (3, 4, 5, 6):
+    for rc in (3, 4, 5, 6, 7):
         versions.add_argument(f"--rc{rc}", dest="release", action="store_const",
                               const=rc, default=2, help=f"Use RC.{rc} and RC.{rc - 1}")
     for arg in ("candidate", "previous", "output"):

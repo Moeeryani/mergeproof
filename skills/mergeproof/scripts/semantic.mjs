@@ -1,3 +1,4 @@
+import { paginationConsumer, paginationGuard } from "./pagination.mjs";
 import { numericValue } from "./numeric.mjs";
 import { prioritize } from "./prioritize.mjs";
 import { impactGraph } from "./impact.mjs";
@@ -365,6 +366,7 @@ export function semantics(r, store, impact = false, context) {
       ...extra,
     });
   }
+  let pagination;
   for (const f of list) {
     const model = get(r.tree, f);
     if (!model) continue;
@@ -488,6 +490,14 @@ export function semantics(r, store, impact = false, context) {
           return "unknown";
         return cmp[op](a, b) ? "pass" : "fail";
       });
+      let paired;
+      if (states.candidate === "unknown" && rule.kind === "guard" && op === "<=" &&
+          left.endsWith(".pageSize") && right.endsWith(".maxPageSize") &&
+          r.discovery?.suggestions.length) {
+        pagination ??= paginationConsumer(Object.values(refs), store) ?? false;
+        paired = paginationGuard(pagination, r.discovery.suggestions, f, rule, refs, store.read);
+        if (paired) Object.assign(states, paired);
+      }
       const text = left + " " + op + " " + right;
       if (info.rules.length < 200) {
         info.rules.push({ file: f, ...rule, states });
@@ -503,7 +513,7 @@ export function semantics(r, store, impact = false, context) {
         }
       } else if (r.schedule)
         r.schedule.omittedRules = (r.schedule.omittedRules ?? 0) + 1;
-      if (states.target === "pass" || states.source === "pass")
+      if (!paired && (states.target === "pass" || states.source === "pass"))
         report(
           "source-constraint",
           f,

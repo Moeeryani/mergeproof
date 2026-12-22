@@ -240,8 +240,8 @@ export function discoverRules(r, store, history) {
       const paths = new Set(["pagesize", "maxpagesize"].flatMap((role) =>
         groups.get(role).map(({ e }) => e.file)));
       possibleConsumer = [...new Set(Object.values(refs))].some((ref) => {
-        const scripts = [...files(ref)].filter((f) => /\.[cm]?[jt]sx?$/.test(f));
-        return scripts.length > 0 && read.importers(ref, paths, scripts, "javascript").length > 0;
+        const scripts = [...files(ref)].filter((f) => /\.(?:[cm]?[jt]sx?|py|php)$/i.test(f));
+        return scripts.length > 0 && read.importers(ref, paths, scripts, "configuration").length > 0;
       });
     }
     return possibleConsumer;
