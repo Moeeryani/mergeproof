@@ -1,8 +1,12 @@
-# MergeProof agent handover · 22 December 2026
+# MergeProof agent handover
+
+[v0.4.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.4.0) is stable on [npm](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.4.0) and GitHub. See the [distribution checks](docs/verification/v0.4.0.md) for tested commands and open validation work. Earlier publication holds below describe previous milestones.
+
+## Historical notes
 
 **[RC.1 GitHub prerelease](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) published at 678f4c0 and verified on [npm rc](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.3.1-rc.1).** The owner approved deferring native Windows and macOS validation for this candidate only. Complete those checks before stable. Keep main and npm latest unchanged until explicit stable approval.
 
-## Current development
+## Candidate history
 
 **RC.7 on `feature/v0.4.0` · Hold publication.** [Source a262e6f](https://github.com/Moeeryani/mergeproof/commit/a262e6f198de67d5c84ddefb262f8c9090b4132d) · [Verification](docs/verification/v0.4.0-rc.7.md) · [Open gates](docs/releases/v0.4.0.md#rc7--caller-evidence-and-independent-validation). Use local checks only and mark commits `[skip ci]`. Preserve main, the v0.3.1 branch, npm tags and the release order. No Actions, distribution or outreach without separate authorization.
 

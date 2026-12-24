@@ -1,5 +1,9 @@
 # MergeProof release plan
 
+[v0.4.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.4.0) is stable on [npm](https://www.npmjs.com/package/@moeeryani/mergeproof/v/0.4.0) and GitHub. See the [distribution checks](docs/verification/v0.4.0.md) for tested commands and open validation work. Earlier publication holds below describe previous milestones.
+
+## Historical notes
+
 **v0.3.1 stable preparation · Blocked on native checks.** [Agent handover](HANDOVER.md) · [Verification so far](docs/verification/v0.3.1.md)
 
 [v0.4.0-rc.7](docs/verification/v0.4.0-rc.7.md) traces a forwarded consumer and prepares a [40-merge blind pilot](benchmark/accuracy/rc7/INDEPENDENT.md). The original effective precision gate remains open at 8/12. Follow the [remaining gates](docs/releases/v0.4.0.md#rc7--caller-evidence-and-independent-validation) before any distribution decision.

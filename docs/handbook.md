@@ -25,7 +25,7 @@ npm run playground -- migration
 npm run playground -- parallel
 ```
 
-Try the $106 limit, a response without email, the $800 boundary and a rename of city. In the final example, compare a pair of agents with all three at the 20-cent cap. Each pair fits. Together the agents charge 24 cents. The [benchmark](https://github.com/Moeeryani/mergeproof/tree/feature/v0.4.0/benchmark/mergeproof-bench) measures a separate set of observations.
+Try the $106 limit, a response without email, the $800 boundary and a rename of city. In the final example, compare a pair of agents with all three at the 20-cent cap. Each pair fits. Together the agents charge 24 cents. The [benchmark](https://github.com/Moeeryani/mergeproof/tree/v0.4.0/benchmark/mergeproof-bench) measures a separate set of observations.
 
 ## Move from 0.3
 

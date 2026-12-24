@@ -4,7 +4,7 @@
 
 ## Next steps
 
-Measure false alarms by rule on more recorded failures with verified repairs. Expand coverage of dynamic calls and large repositories. Validate the editor and CLI on Windows and macOS.
+Measure false alarms by rule on more recorded failures with verified repairs. Expand coverage of dynamic calls and large repositories. Complete native Linux, macOS and Docker checks and the independent evaluation. See [v0.4.0 verification](docs/verification/v0.4.0.md).
 
 ## v0.3.0
 

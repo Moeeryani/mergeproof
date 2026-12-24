@@ -26,7 +26,7 @@ Share only if you choose to participate and have an agreed private contact. Revi
 
 ## Maintainer review
 
-Confirm consent first. Keep contact information separate and delete raw notes on withdrawal or within 90 days. Exclude demos and automatic retries. Use one record per consenting project, retaining incomplete attempts. Count activation only after seven days of observation and retention only after day 28. Include unknown follow-ups in the eligible denominator. Split findings by rule and adjudication status. Keep a separate list of unresolved defects, reproduction steps and the decision to fix or defer. Report aggregate counts, medians and limitations according to [success metrics](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/SUCCESS_METRICS.md). With zero participants all rates remain undefined.
+Confirm consent first. Keep contact information separate and delete raw notes on withdrawal or within 90 days. Exclude demos and automatic retries. Use one record per consenting project, retaining incomplete attempts. Count activation only after seven days of observation and retention only after day 28. Include unknown follow-ups in the eligible denominator. Split findings by rule and adjudication status. Keep a separate list of unresolved defects, reproduction steps and the decision to fix or defer. Report aggregate counts, medians and limitations according to [success metrics](https://github.com/Moeeryani/mergeproof/blob/v0.4.0/SUCCESS_METRICS.md). With zero participants all rates remain undefined.
 
 ## العربية
 

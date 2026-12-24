@@ -2,6 +2,24 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
+## Try the checkout demo
+
+With Node.js 20+ and Git 2.38+, run this in an empty folder.
+
+```sh
+npx --yes @moeeryani/mergeproof@0.4.0 demo --evidence --counterexamples --html checkout.html
+```
+
+Open `checkout.html` locally. Expect **REVIEW** with zero Git conflicts. Each branch passes alone, but together the charge exceeds the limit by 4. The tool infers the rule from source code. Confirm it before blocking a merge.
+
+Try the [interactive example](docs/index.html) locally. Raise the limit to 106. The same rule now passes at equality. This slider illustrates the rule without rerunning the CLI.
+
+[العربية](README.ar.md) · [Install](#install-mergeproof) · [Read the report](docs/guide.md#guided-review-and-reports)
+
+## Explore v0.4.0
+
+Run the npm scripts below from a source checkout.
+
 **MergeProof v0.4.0.** Windows x64 verification passed. Linux, macOS, Docker and independent accuracy validation remain open. [Release notes and remaining checks](https://github.com/Moeeryani/mergeproof/releases/tag/v0.4.0). Download the [offline playground](examples/playground/index.html) and open it locally. Run `npm run playground -- checkout` to reproduce the first example. The [handbook](docs/handbook.md) covers migration, architecture, detectors, trusted plugins and troubleshooting. See the [voluntary beta protocol](docs/beta.md) for local validation.
 
 Explore [MergeProof Bench](benchmark/mergeproof-bench/README.md) and the [offline dashboard](benchmark/mergeproof-bench/index.html). From this checkout run `npm run benchmark:verify` to reproduce the scorecard from local observations. The results separate structural changes, upstream repairs and hypothetical merges.
@@ -16,13 +34,7 @@ Run `npm run demo:repair` for an isolated checkout repair. [Preview a patch and 
 
 Compare [parallel branches, worktrees and merge orders](docs/guide.md#parallel-changes-and-merge-order) with `matrix`, `stack`, `worktrees` and `watch`. Run `npm run demo:parallel` to see a checkout that passes every pairwise check and fails when all three branches merge.
 
-Use this checkout for [evidence mode](docs/guide.md#evidence-mode) and [business rules](docs/contracts.md#business-rules-in-040-alpha2). Add `--counterexamples` to show numeric inputs that violate supported rules. Keep reports private. Published npm versions do not yet include these flags.
-
-Try a checkout failure where both branches pass in isolation. Open the generated report locally to trace the price and provider changes and see the repair verified in a second simulation.
-
-```sh
-node skills/mergeproof/scripts/cli.mjs demo --evidence --counterexamples --html checkout.html
-```
+See the guides to [evidence mode](docs/guide.md#evidence-mode) and [business rules](docs/contracts.md#business-rules-in-040-alpha2). Add `--counterexamples` to show numeric inputs that violate supported rules. Keep reports private.
 
 [Release guide](docs/guide.md) · [Framework evidence](benchmark/frameworks/README.md) · [Offline explorer](benchmark/explorer.html) · [Custom checks and generated tests](docs/extensions.md)
 

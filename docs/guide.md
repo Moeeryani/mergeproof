@@ -1,10 +1,10 @@
 # MergeProof 0.4.0
 
-[English handbook](handbook.md) · [الدليل العربي](handbook.ar.md) · [Offline playground](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/examples/playground/index.html)
+[English handbook](handbook.md) · [الدليل العربي](handbook.ar.md) · [Offline playground](https://github.com/Moeeryani/mergeproof/blob/v0.4.0/examples/playground/index.html)
 
 ## Interpreting benchmark results
 
-[MergeProof Bench](https://github.com/Moeeryani/mergeproof/tree/feature/v0.4.0/benchmark/mergeproof-bench) ships in the source checkout. Use `npm run benchmark:verify` there to check the recorded results offline. Open `benchmark/mergeproof-bench/index.html` locally to filter by cohort and detector. The npm CLI has no benchmark dependency.
+[MergeProof Bench](https://github.com/Moeeryani/mergeproof/tree/v0.4.0/benchmark/mergeproof-bench) ships in the source checkout. Use `npm run benchmark:verify` there to check the recorded results offline. Open `benchmark/mergeproof-bench/index.html` locally to filter by cohort and detector. The npm CLI has no benchmark dependency.
 
 Each label answers a specific question about a file, field or rule. For example, an npm lockfile can disagree with a manifest while installation still succeeds. A warning can also reflect coincidental field names. Check the active signal, project context and manual checks before using evidence to set policy. Coverage, false blocks and missing signals all matter.
 
@@ -246,7 +246,7 @@ Python audits now compare keyword names, keyword-only requirements, defaults, po
 Requires Git 2.38+, Node 20+ and Python 3.9+ for Python analysis. The packaged CLI has no runtime npm dependencies.
 
 ```sh
-git clone --branch feature/v0.4.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch v0.4.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 node skills/mergeproof/scripts/cli.mjs demo --html /tmp/checkout.html
 npm test
