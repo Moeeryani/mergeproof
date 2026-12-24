@@ -2,7 +2,7 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
-**v0.4.0-rc.8 · Unpublished candidate.** Local verification is in progress. [Release notes and remaining checks](docs/verification/v0.4.0-rc.8.md). Download the [offline playground](examples/playground/index.html) and open it locally. Run `npm run playground -- checkout` to reproduce the first example. The [handbook](docs/handbook.md) covers migration, architecture, detectors, trusted plugins and troubleshooting. See the [voluntary beta protocol](docs/beta.md) for local validation.
+**MergeProof v0.4.0.** Windows x64 verification passed. Linux, macOS, Docker and independent accuracy validation remain open. [Release notes and remaining checks](https://github.com/Moeeryani/mergeproof/releases/tag/v0.4.0). Download the [offline playground](examples/playground/index.html) and open it locally. Run `npm run playground -- checkout` to reproduce the first example. The [handbook](docs/handbook.md) covers migration, architecture, detectors, trusted plugins and troubleshooting. See the [voluntary beta protocol](docs/beta.md) for local validation.
 
 Explore [MergeProof Bench](benchmark/mergeproof-bench/README.md) and the [offline dashboard](benchmark/mergeproof-bench/index.html). From this checkout run `npm run benchmark:verify` to reproduce the scorecard from local observations. The results separate structural changes, upstream repairs and hypothetical merges.
 
@@ -26,7 +26,7 @@ node skills/mergeproof/scripts/cli.mjs demo --evidence --counterexamples --html 
 
 [Release guide](docs/guide.md) · [Framework evidence](benchmark/frameworks/README.md) · [Offline explorer](benchmark/explorer.html) · [Custom checks and generated tests](docs/extensions.md)
 
-[العربية](README.ar.md) · [Prerelease v0.3.1-rc.1](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1) · [Define a rule](docs/contracts.md) · [Benchmark](benchmark/README.md)
+[العربية](README.ar.md) · [Release v0.4.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.4.0) · [Define a rule](docs/contracts.md) · [Benchmark](benchmark/README.md)
 
 ![Checkout demo. Both branches pass. Combining a charge of 106 with a limit of 102 breaks checkout.](assets/demo.gif)
 
@@ -39,19 +39,19 @@ One branch raises a charge from 100 to 106. Another lowers the provider limit fr
 | feature | 100 | 102 | Pass |
 | Combined | 106 | 102 | **Fails** |
 
-## Install the published RC
+## Install MergeProof
 
 Requires Node.js 20+ and Git 2.38+. The standalone skill includes the YAML parser. Install the [npm package](https://www.npmjs.com/package/@moeeryani/mergeproof) or try the example in a release checkout.
 
 ```sh
-npm install -g @moeeryani/mergeproof@0.3.1-rc.1
+npm install -g @moeeryani/mergeproof@0.4.0
 mergeproof --version
 ```
 
 ### Run a disposable demo
 
 ```sh
-git clone --branch feature/v0.4.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch v0.4.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo:discover
 ```

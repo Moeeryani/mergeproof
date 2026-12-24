@@ -4,7 +4,7 @@
 
 ## First review
 
-From a trusted checkout of `feature/v0.4.0`, use Node 20+ and Git 2.38+. Install Python 3.9+ for Python analysis and the SQLite demo. The development CLI needs no npm install. Run the first two commands to check the version and try an isolated example. Run the last two from a complete checkout where HEAD contains the incoming work and main is the destination. Substitute your local destination ref if needed.
+From a trusted checkout of `v0.4.0`, use Node 20+ and Git 2.38+. Install Python 3.9+ for Python analysis and the SQLite demo. The development CLI needs no npm install. Run the first two commands to check the version and try an isolated example. Run the last two from a complete checkout where HEAD contains the incoming work and main is the destination. Substitute your local destination ref if needed.
 
 ```sh
 node skills/mergeproof/scripts/cli.mjs --version
@@ -15,7 +15,7 @@ node skills/mergeproof/scripts/cli.mjs audit HEAD main --deep --evidence --json
 
 For another project, use the absolute path to the trusted cli.mjs while working in that project's directory. Check the pinned source and target. All inputs come from committed revisions. Commit intended edits first. Keep reports private because they can contain paths, fragments and business values.
 
-Try the [offline playground](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/examples/playground/index.html). Download the HTML file and open it locally. Select a scenario and change one input. Compare the independent check with the verdict. In the source checkout, each command below creates disposable repositories and verifies the real merge trees for three variants.
+Try the [offline playground](https://github.com/Moeeryani/mergeproof/blob/v0.4.0/examples/playground/index.html). Download the HTML file and open it locally. Select a scenario and change one input. Compare the independent check with the verdict. In the source checkout, each command below creates disposable repositories and verifies the real merge trees for three variants.
 
 ```sh
 npm run playground -- checkout
@@ -29,7 +29,7 @@ Try the $106 limit, a response without email, the $800 boundary and a rename of 
 
 ## Move from 0.3
 
-1. Record your current CLI version, archive and exit-code policy. Keep the existing install available. Use a separate prefix for the development package. Confirm its version is 0.4.0-rc.8. A registry installation of the published RC will give different commands.
+1. Record your current CLI version, archive and exit-code policy. Keep the existing install available. Use a separate prefix for the new package. Confirm its version is 0.4.0.
 2. On the same refs compare ordinary audit with `--evidence`. The default audit retains legacy verdicts. Brief output enables evidence mode. Compare `decision.legacyVerdict`, `verdict`, active signals and `decision.coverage.views`. Missing observations can change an old REVIEW into INCOMPLETE.
 3. Check how your consumer treats each outcome before making it mandatory. Plain REVIEW and PASS both return 0. A policy block returns 1, merge conflict 2, incomplete inspection or execution error 3. Read the JSON verdict and handle missing JSON as an error. Use `--block-on-review` only after examining warnings. A BLOCK may still have partial coverage.
 4. Verify a failure, safe control and unsupported case. Keep the old command and policy until all consumers handle the new outcomes. To roll back, restore the pinned prior archive and original flags, then rerun those cases. Use a fresh cache directory for comparisons.
@@ -100,7 +100,7 @@ With credit 100, raise the subtotal from 80 to 85 on main and shipping from 5 to
 
 ## Contribute
 
-Work in a clean branch. Start with a synthetic example, add a regression in tests, describe the user-visible effect, and include a repair and safe control. Document changes to limits, output or policy in both languages. From the source checkout run the following focused checks before the full local suite described in [TESTING.md](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/TESTING.md).
+Work in a clean branch. Start with a synthetic example, add a regression in tests, describe the user-visible effect, and include a repair and safe control. Document changes to limits, output or policy in both languages. From the source checkout run the following focused checks before the full local suite described in [TESTING.md](https://github.com/Moeeryani/mergeproof/blob/v0.4.0/TESTING.md).
 
 ```sh
 node --test tests/handbook.test.mjs tests/playground.test.mjs
@@ -108,4 +108,4 @@ npm run playground:verify
 npm run benchmark:verify
 ```
 
-Report platform, versions, failed and skipped tests and unresolved evidence. Keep private source, credentials and identifiable reports out of contributions. Follow the [security guide](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/SECURITY.md) for sensitive reports.
+Report platform, versions, failed and skipped tests and unresolved evidence. Keep private source, credentials and identifiable reports out of contributions. Follow the [security guide](https://github.com/Moeeryani/mergeproof/blob/v0.4.0/SECURITY.md) for sensitive reports.

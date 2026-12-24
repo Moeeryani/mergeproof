@@ -84,7 +84,7 @@ function inspect(
       right = changes(base, b),
       set = new Set(left);
     const report = {
-      version: "0.4.0-rc.8",
+      version: "0.4.0",
       source: b,
       target: a,
       base,

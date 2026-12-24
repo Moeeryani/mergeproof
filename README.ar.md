@@ -2,7 +2,7 @@
 
 **يُتمّ Git دمج الفرعين دون تعارض. يتحقّق MergeProof مما إذا كانا لا يزالان يعملان معًا.**
 
-**الإصدار المرشّح v0.4.0-rc.8 غير منشور** · التحقّق المحلي جارٍ. [ملاحظات الإصدار والفحوص المتبقية](docs/verification/v0.4.0-rc.8.md) · نزّل [المختبر التفاعلي](examples/playground/index.html) وافتحه محليًا واختر «العربية». شغّل `npm run playground -- checkout` لإعادة التجربة الأولى. يشرح [الدليل العربي](docs/handbook.ar.md) الانتقال من الإصدار السابق وبنية الأداة وتطوير الكواشف والإضافات وحل المشكلات. راجع [خطة التجربة الطوعية](docs/beta.md#العربية) للفحص المحلي.
+**الإصدار 0.4.0** · نجح التحقق المحلي على Windows x64. ما زال التحقق على Linux وmacOS وDocker والتقييم المستقل للدقة معلّقًا. [ملاحظات الإصدار والفحوص المتبقية](https://github.com/Moeeryani/mergeproof/releases/tag/v0.4.0) · نزّل [المختبر التفاعلي](examples/playground/index.html) وافتحه محليًا واختر «العربية». شغّل `npm run playground -- checkout` لإعادة التجربة الأولى. يشرح [الدليل العربي](docs/handbook.ar.md) الانتقال من الإصدار السابق وبنية الأداة وتطوير الكواشف والإضافات وحل المشكلات. راجع [خطة التجربة الطوعية](docs/beta.md#العربية) للفحص المحلي.
 
 استكشف [منهجية القياس](benchmark/mergeproof-bench/README.md) و[لوحة النتائج المحلية](benchmark/mergeproof-bench/index.html). شغّل `npm run benchmark:verify` من نسخة المستودع للتحقق من النتائج. تُعرض التغييرات البنيوية والإصلاحات التاريخية وحالات الدمج الافتراضية في مجموعات منفصلة.
 
@@ -32,7 +32,7 @@ node skills/mergeproof/scripts/cli.mjs demo --evidence --counterexamples --html 
 
 افتح التقرير محليًا لتتبّع العلاقة بين المبلغ والحد المسموح به. يتحقق المثال من الإصلاح بمحاكاة دمج ثانية.
 
-[English](README.md) · [الإصدار 0.3.1-rc.1](https://github.com/Moeeryani/mergeproof/releases/tag/v0.3.1-rc.1)
+[English](README.md) · [الإصدار 0.4.0](https://github.com/Moeeryani/mergeproof/releases/tag/v0.4.0)
 
 قد ينجح الدمج في Git ويتعطل التطبيق. تخيّل أن فرعًا رفع مبلغ الدفع إلى 106، بينما خفّض فرع آخر الحد المسموح به إلى 102 في ملف مختلف. ينجح كل فرع بمفرده وتفشل عملية الدفع بعد الدمج.
 
@@ -48,21 +48,21 @@ mergeproof audit feature main --discover --suggest candidates.json --html eviden
 
 راجع [منهجية الاكتشاف](docs/discovery.md) و[التجارب على مستودعات عامة](benchmark/PUBLIC.md). يتيح الخيار `--check` تشغيل اختبار محدد داخل Docker بعد مراجعة الشيفرة والموافقة على تنفيذها.
 
-## تثبيت الإصدار التجريبي المنشور
+## تثبيت الإصدار 0.4.0
 
 تحتاج إلى Node.js 20 أو أحدث وGit 2.38 أو أحدث.
 
 ثبّت [الأداة من npm](https://www.npmjs.com/package/@moeeryani/mergeproof).
 
 ```sh
-npm install -g @moeeryani/mergeproof@0.3.1-rc.1
+npm install -g @moeeryani/mergeproof@0.4.0
 mergeproof --version
 ```
 
 لتجربة مثال الدفع في مستودع مؤقت، نزّل الإصدار وشغّل المثال.
 
 ```sh
-git clone --branch feature/v0.4.0 https://github.com/Moeeryani/mergeproof.git
+git clone --branch v0.4.0 https://github.com/Moeeryani/mergeproof.git
 cd mergeproof
 npm run demo:discover
 ```

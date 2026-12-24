@@ -1,10 +1,10 @@
-# Voluntary developer validation · 0.4.0-rc.8
+# Voluntary developer validation · 0.4.0
 
 [العربية](#العربية) · [Handbook](handbook.md) · [Playground](../examples/playground/index.html)
 
 ## Participant session
 
-This is an unpublished release candidate. Participation is optional. The local tools send no feedback. Only use a project you have permission to inspect. Keep the source, ref names, paths and raw output on your machine.
+Participation is optional. The local tools send no feedback. Only use a project you have permission to inspect. Keep the source, ref names, paths and raw output on your machine.
 
 1. Start a timer before installation. Use the reviewed local archive or a trusted checkout. Record your OS family and Node major version. Note whether this was an upgrade or fresh installation. Run the version check and the isolated demo in the handbook. Stop if the version differs.
 2. Open the playground, predict the checkout verdict at 106, then select the 20-cent parallel example. Compare two agents and three. Can you identify which edit to revisit? These are practice tasks.
@@ -30,7 +30,7 @@ Confirm consent first. Keep contact information separate and delete raw notes on
 
 ## العربية
 
-هذه نسخة تطوير غير منشورة. المشاركة طوعية ولا ترسل الأداة أي ملاحظات تلقائيًا. استخدم مشروعًا تملك إذنًا بفحصه. احتفظ بالشفرة وأسماء الفروع والمسارات والتقارير على جهازك.
+المشاركة طوعية ولا ترسل الأداة أي ملاحظات تلقائيًا. استخدم مشروعًا تملك إذنًا بفحصه. احتفظ بالشفرة وأسماء الفروع والمسارات والتقارير على جهازك.
 
 1. ابدأ قياس الوقت قبل التثبيت. استخدم أرشيفًا محليًا راجعته أو نسخة موثوقة من المشروع. سجّل عائلة نظام التشغيل والإصدار الرئيسي من Node ونوع التثبيت. اتبع [الدليل العربي](handbook.ar.md) للتحقق من الإصدار وتجربة المثال المعزول. توقّف إذا اختلف الإصدار.
 2. افتح المختبر وتوقّع قرار الدفع عند سقف 106، ثم قارن دمج وكيلين بدمج ثلاثة عند سقف 20 سنتًا. حدّد التعديل الذي يستحق المراجعة. هذه تجارب تدريبية.

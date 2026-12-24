@@ -1,3 +1,12 @@
+# v0.4.0
+
+- Analyze SQL writes and stored procedure reads. Keep unsupported operations visible.
+- Require applicable evidence for impact checks and distinguish unresolved comparisons from verified results.
+- Reduce Git startup overhead for standard Windows installations.
+- Add reproducible behavioral evaluations and Windows editor verification.
+
+Windows x64 passed local checks on Node 20, 22, 24 and 26. Docker, native Linux and macOS, and independent production accuracy validation remain outstanding. See the [release notes](https://github.com/Moeeryani/mergeproof/releases/tag/v0.4.0).
+
 # v0.4.0-rc.8 · Local candidate
 
 - Extend SQL mutation and procedural analysis, including INSERT, UPDATE and DELETE. Surface unsupported operations for review. Optional replay and caller-supplied probes remain opt-in.
