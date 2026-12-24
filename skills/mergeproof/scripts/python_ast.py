@@ -42,6 +42,7 @@ def scoped(scope, hidden=frozenset()):
 
 def routes(tree):
     factories, routers, found = {}, {}, []
+    prefixes, roots = {}, set()
     for node in tree.body:
         if (
             isinstance(node, ast.ImportFrom)
@@ -50,7 +51,7 @@ def routes(tree):
         ):
             for item in node.names:
                 if item.name in ("Flask", "Blueprint", "FastAPI", "APIRouter"):
-                    factories[item.asname or item.name] = node.module
+                    factories[item.asname or item.name] = (node.module, item.name)
         if (
             isinstance(node, ast.Assign)
             and isinstance(node.value, ast.Call)
@@ -58,7 +59,14 @@ def routes(tree):
         ):
             for target in node.targets:
                 if isinstance(target, ast.Name) and node.value.func.id in factories:
-                    routers[target.id] = factories[node.value.func.id]
+                    framework, kind = factories[node.value.func.id]
+                    routers[target.id] = framework
+                    if kind == "FastAPI":
+                        roots.add(target.id)
+                    if kind == "APIRouter":
+                        for kw in node.value.keywords:
+                            if kw.arg == "prefix" and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+                                prefixes[target.id] = kw.value.value
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
         for dec in node.decorator_list:
@@ -109,7 +117,8 @@ def routes(tree):
                         dict(
                             router=router,
                             method=method,
-                            path=path.value,
+                            path=prefixes.get(router, "") + path.value,
+                            **({"application": True} if router in roots else {}),
                             framework=routers[router],
                             line=dec.lineno,
                         )
@@ -124,7 +133,9 @@ def impact_facts(tree):
             if not isinstance(first, ast.Constant) or not isinstance(first.value, str):
                 continue
             if node.func.attr in ("execute", "executemany"):
-                yield dict(kind="sql-query", name=first.value, line=node.lineno)
+                receiver = node.func.value
+                yield dict(kind="sql-query", name=first.value, line=node.lineno,
+                           receiver=receiver.id if isinstance(receiver, ast.Name) else None)
             elif (node.func.attr == "getenv" and isinstance(node.func.value, ast.Name)
                   and node.func.value.id == "os"):
                 yield dict(kind="env", name=first.value, line=node.lineno)

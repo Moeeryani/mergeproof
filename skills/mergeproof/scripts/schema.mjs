@@ -1,3 +1,4 @@
+import { gap as recordGap } from "./coverage.mjs";
 import { posix as path } from "node:path";
 import { parseData } from "./data.mjs";
 
@@ -6,7 +7,7 @@ export const apiFile = /(^|\/)(openapi|swagger)([.-].*)?\.(json|ya?ml)$/i;
 export function schemaReader(r, read) {
   const docs = new Map();
   const gap = (m) => {
-    if (!r.gaps.includes(m) && r.gaps.length < 100) r.gaps.push(m);
+    recordGap(r, m);
   };
   function doc(ref, file) {
     const key = ref + ":" + file;

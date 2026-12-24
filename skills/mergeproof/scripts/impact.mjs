@@ -1,3 +1,5 @@
+import { verifiedSnapshot } from "./postgres-replay.mjs";
+import { gap as recordGap } from "./coverage.mjs";
 import { posix as path } from "node:path";
 import { isDeepStrictEqual as equal } from "node:util";
 import { schemaReader } from "./schema.mjs";
@@ -21,6 +23,39 @@ const ignored =
 const typesAgree = (a, b) =>
   !a || !b || a === b || (a === "number" && b === "integer");
 
+// Interface writes contain literal categories, not TypeScript type names.
+// Only compare directly representable kinds; aliases need a type checker.
+function literalCompatible(actual, expected) {
+  if (!actual || !expected) return undefined;
+  if (expected.endsWith("[]") || /^(Readonly)?Array$/.test(expected))
+    return actual === "array";
+  if (["number", "string", "boolean", "object"].includes(expected))
+    return actual === expected || (expected === "object" && actual === "array");
+  return undefined;
+}
+const testModule = file =>
+  /(?:^|\/)(?:__tests__|__mocks__|tests?|specs?|mocks?)\/|\.(?:test|spec|mock)\.[cm]?[jt]sx?$/i.test(file);
+
+// Resolve only deterministic local CommonJS file and index paths.
+function commonJS(file, mod, paths, ref, store) {
+  if (!mod) return file;
+  const stem = path.normalize(path.join(path.dirname(file), mod)).replace(/\/$/, "");
+  if (stem === ".." || stem.startsWith("../")) return;
+  if (!mod.endsWith("/") && ![".", ".."].includes(mod)) {
+    if (paths.has(stem)) return /\.[cm]?js$/.test(stem) ? stem : undefined;
+    if (paths.has(stem + ".js")) return stem + ".js";
+    if (paths.has(stem + ".json") || paths.has(stem + ".node")) return;
+  }
+  const manifest = path.join(stem, "package.json");
+  if (paths.has(manifest)) {
+    let main;
+    try { main = JSON.parse(store.read.optional(ref,manifest)).main; }
+    catch { return; }
+    if (main && !/^(?:\.\/)?index(?:\.js)?$/.test(main)) return;
+  }
+  const index = path.join(stem,"index.js");
+  if (paths.has(index)) return index;
+}
 function moduleName(file, mod, paths) {
   if (!mod) return file;
   const stem = path.join(path.dirname(file), mod);
@@ -45,10 +80,15 @@ function index(ref, store, list, get, documents, readSchema, gap) {
     operations = [],
     tables = new Map(),
     edges = [];
+  const manualReview = [],
+    routines = new Map();
+  const limit = store.expanded
+    ? Math.min(100000, Math.max(20000, list.length * 24))
+    : 20000;
   let count = 0;
   const paths = store.files(ref);
   const budget = () => {
-    if (++count > 20000) throw Error("Contract index limit");
+    if (++count > limit) throw Error("Contract index limit");
   };
   const from =
     (file) =>
@@ -83,7 +123,7 @@ function index(ref, store, list, get, documents, readSchema, gap) {
       } else uses.push(fact);
     };
   const parse = (file, fn) => {
-    if (count > 20000) {
+    if (count > limit) {
       unavailable.add(file);
       return;
     }
@@ -104,7 +144,21 @@ function index(ref, store, list, get, documents, readSchema, gap) {
     }
   };
   store.preload(ref, documents);
-  for (const file of documents) {
+  const verified = verifiedSnapshot(store, ref, documents, gap);
+  // Evaluate each alternate against the schema just before its insertion.
+  // ALTER replaces field maps, so cloning each table isolates subsequent DDL.
+  const alternates = new Map();
+  for (const [file, step] of verified?.steps ?? []) {
+    if (step.kind !== "alternate") continue;
+    if (!alternates.has(step.before)) alternates.set(step.before, []);
+    alternates.get(step.before).push(file);
+  }
+  const ordered = verified
+    ? documents
+        .filter((f) => verified.steps.get(f)?.kind !== "alternate")
+        .flatMap((f) => [...(alternates.get(f) ?? []), f])
+    : documents;
+  for (const file of ordered) {
     if (!paths.has(file)) continue;
     parse(file, (add, warn) => {
       const text = store.read.optional(ref, file);
@@ -123,7 +177,23 @@ function index(ref, store, list, get, documents, readSchema, gap) {
         graphql(text, add, operations, warn);
       else if (/\.proto$/i.test(file)) protobuf(text, add, warn);
       else if (/\.prisma$/i.test(file)) prisma(text, add, warn);
-      else if (/\.sql$/i.test(file)) sql(text, add, tables, file, warn);
+      else if (/\.sql$/i.test(file))
+        sql(
+          text,
+          add,
+          verified?.steps.get(file)?.kind === "alternate"
+            ? new Map([...tables].map(([k, v]) => [k, { ...v }]))
+            : tables,
+          file,
+          warn,
+          undefined,
+          (item) => manualReview.push(item),
+          undefined,
+          verified?.steps.get(file)?.kind === "alternate"
+            ? new Map()
+            : routines,
+          verified?.steps.get(file),
+        );
       else {
         const doc = readSchema(ref, file);
         if (doc === null) unavailable.add(file);
@@ -144,8 +214,13 @@ function index(ref, store, list, get, documents, readSchema, gap) {
       continue;
     }
     parse(file, (add, warn) => {
-      for (const { method, path, line } of model.routes ?? [])
-        add("rest", method + " " + path, { define: true, line });
+      for (const { method, path, line, application, router } of model.routes ??
+        [])
+        add("rest", method + " " + path, {
+          define: true,
+          line,
+          ...(application && { application: file + "#" + router }),
+        });
       if (file.endsWith(".py")) {
         for (const [name, def] of Object.entries(model.defs))
           add("function", file + "#" + name, { define: true, line: def.line });
@@ -181,9 +256,58 @@ function index(ref, store, list, get, documents, readSchema, gap) {
         }
       }
       if (model.facts?.length > 5000) warn("Script fact limit");
-      for (const { kind, name, ...rest } of model.facts?.slice(0, 5000) ?? []) {
+      const facts = model.facts?.slice(0, 5000) ?? [];
+      const receivers = new Map();
+      // Python AST traversal order need not match source order. Local SQL
+      // fixtures must never replace a definition from the migration graph.
+      for (const fact of facts
+        .filter((x) => x.kind === "sql-query")
+        .sort((a, b) => a.line - b.line)) {
+        const { receiver, line, name } = fact;
+        if (receiver && !receivers.has(receiver))
+          receivers.set(receiver, new Map());
+        const local = receivers.get(receiver);
+        const scoped = (kind, table, data) =>
+          add(
+            kind,
+            local?.has(table) ? file + "#" + receiver + "." + table : table,
+            data,
+          );
+        sql(
+          name,
+          scoped,
+          tables,
+          file,
+          warn,
+          line,
+          (item) => manualReview.push(item),
+          local,
+        );
+      }
+      for (const [receiver, local] of receivers)
+        for (const [name, table] of local)
+          add("sql", file + "#" + receiver + "." + name, {
+            ...table,
+            define: true,
+          });
+      for (const { kind, name, ...rest } of facts) {
+        if (kind === "commonjs") {
+          const to = commonJS(file, rest.module, paths, ref, store);
+          if (to) add(kind, to + "#" + name, rest);
+          else if (rest.module) manualReview.push({kind:"commonjs", file, line:rest.line, name});
+          continue;
+        }
+        if (kind === "http-export") {
+          const endpoint =
+            /(?:^|\/)app(\/api(?:\/[\w.-]+)*)\/route\.[jt]s$/.exec(file);
+          if (endpoint)
+            add("rest", name + " " + endpoint[1], {
+              define: true,
+              line: rest.line,
+            });
+          continue;
+        }
         if (kind === "sql-query") {
-          sql(name, add, tables, file, warn, rest.line);
           continue;
         }
         if (["interface", "function", "ts-enum"].includes(kind)) {
@@ -206,9 +330,35 @@ function index(ref, store, list, get, documents, readSchema, gap) {
   for (const fact of uses)
     if (fact.kind === "interface")
       interfaces.set(key(fact.file, fact.name.split("#").at(-1)), fact.name);
+  // Resolve only named, unambiguous parents. An external generic or a cycle
+  // cannot establish the absence of a property.
+  function inherited(item, field, seen) {
+    if (seen.has(item) || seen.size >= 32) return undefined;
+    seen.add(item);
+    let uncertain = false;
+    for (const parent of item.bases ?? []) {
+      if (parent.omit?.includes(field)) continue;
+      const target = moduleName(item.file, parent.module, paths);
+      const matches =
+        target &&
+        parent.name &&
+        defs.get(key("interface", target + "#" + parent.name));
+      if (!matches || matches.length !== 1) {
+        uncertain = true;
+        continue;
+      }
+      const base = matches[0];
+      if (base.fields.has(field)) return true;
+      const has = inherited(base, field, seen);
+      if (has) return true;
+      if (has === undefined) uncertain = true;
+    }
+    return uncertain ? undefined : false;
+  }
   const checks = new Map();
   let work = 0;
   for (const use of uses) {
+    if (use.routine?.replaced) continue;
     let { kind, name, file, line, read = [], write } = use;
     let id = key(kind, name);
     if (http(kind) && !defs.has(id)) {
@@ -234,7 +384,13 @@ function index(ref, store, list, get, documents, readSchema, gap) {
       }
       if (matches.length) id = matches[0][0];
     }
-    const matches = defs.get(id) ?? [];
+    let matches = use.atStatement ? [use.atStatement] : (defs.get(id) ?? []);
+    if (kind === "event" && !testModule(file)) {
+      const live = matches.filter(m => !testModule(m.file));
+      if (live.length !== matches.length)
+        manualReview.push({ kind:"test-emitter", file, line, name, excluded:matches.length-live.length });
+      matches = live;
+    }
     const provider = matches[0];
     work +=
       matches.length +
@@ -264,8 +420,24 @@ function index(ref, store, list, get, documents, readSchema, gap) {
             producerLine: item.line,
           });
       if (fields) {
-        for (const field of read)
-          if (!fields.has(field)) errors.push("missing " + field);
+        for (const field of read) {
+          if (fields.has(field)) continue;
+          if (kind === "interface" && provider.bases?.length) {
+            const has = inherited(provider, field, new Set());
+            if (has) continue;
+            if (has === undefined) {
+              manualReview.push({
+                kind: "ts-inheritance",
+                file,
+                line,
+                name,
+                field,
+              });
+              continue;
+            }
+          }
+          errors.push("missing " + field);
+        }
         if (write) {
           const sent = new Map(write);
           for (const [k, v] of fields)
@@ -273,8 +445,20 @@ function index(ref, store, list, get, documents, readSchema, gap) {
           for (const [k, v] of sent) {
             if (!fields.has(k)) {
               if (provider.closed) errors.push("extra " + k);
-            } else if (!typesAgree(v.type, fields.get(k).type))
-              errors.push("type of " + k);
+            } else {
+              const compatible = (
+                kind === "interface" ? literalCompatible : typesAgree
+              )(v.type, fields.get(k).type);
+              if (compatible === false) errors.push("type of " + k);
+              else if (compatible === undefined && v.type && fields.get(k).type)
+                manualReview.push({
+                  kind: "ts-assignment",
+                  file,
+                  line,
+                  name,
+                  field: k,
+                });
+            }
           }
         }
         if (use.expected) {
@@ -309,7 +493,14 @@ function index(ref, store, list, get, documents, readSchema, gap) {
       break;
     }
   }
-  return { defs, checks, edges, unavailable };
+  return {
+    defs,
+    checks,
+    edges,
+    unavailable,
+    manualReview,
+    replay: verified?.summary,
+  };
 }
 
 function delta(a, b) {
@@ -349,7 +540,7 @@ export function impactGraph(r, store, list, get, refs) {
     for (const f of store.files(ref))
       if (dataFile(f) && !ignored.test(f)) docs.add(f);
   const gap = (message) => {
-    if (r.gaps.length < 100 && !r.gaps.includes(message)) r.gaps.push(message);
+    recordGap(r, message);
   };
   const files = [...docs]
     .sort()
@@ -373,6 +564,12 @@ export function impactGraph(r, store, list, get, refs) {
   const { target, candidate } = views;
   const impact = (r.impact = {
     documents: files.length,
+    manualReview: candidate.manualReview,
+    ...(store.postgresReplay !== undefined && {
+      postgresReplay: Object.fromEntries(
+        Object.entries(views).map(([k, v]) => [k, v.replay ?? null]),
+      ),
+    }),
     modules: list.length,
     declarations: candidate.defs.size,
     unmatched: 0,
@@ -382,22 +579,25 @@ export function impactGraph(r, store, list, get, refs) {
   });
   const statesFor = (fn) =>
     Object.fromEntries(Object.entries(views).map(([k, v]) => [k, fn(v)]));
+  const comparisonLimit = store.expanded
+    ? Math.min(30000, Math.max(5000, list.length * 4))
+    : 5000;
   function observe(rule, item, states, message, producer) {
-    if (impact.checks.length >= 5000) {
-      gap("Impact comparison limit reached.");
-      return;
-    }
     const { file, line, kind, name } = item;
-    impact.checks.push({
-      file,
-      line,
-      kind,
-      name,
-      rule,
-      states,
-      detail: message,
-      producer: producer?.file,
-    });
+    if (impact.checks.length >= comparisonLimit) {
+      impact.omittedChecks = (impact.omittedChecks ?? 0) + 1;
+      gap("Impact comparison limit reached.");
+    } else
+      impact.checks.push({
+        file,
+        line,
+        kind,
+        name,
+        rule,
+        states,
+        detail: message,
+        producer: producer?.file,
+      });
     if (states.candidate !== "fail" || states.target === "fail") return;
     const origin =
       states.source === "pass" && states.target === "pass"
@@ -428,12 +628,23 @@ export function impactGraph(r, store, list, get, refs) {
     links.set(id, e);
   }
   for (const e of [...r.edges, ...candidate.edges]) link(e);
+  // A tracked link can keep the same blob while its imported target changes.
+  for (const file of list) {
+    if (store.tree(r.tree).get(file)?.mode !== "120000") continue;
+    try {
+      link({ from:file, to:store.read.linkPath(r.tree,file), kind:"git-link" });
+    } catch (error) {
+      gap(error.message);
+    }
+  }
   for (const [id, c] of candidate.checks) {
     const lookup = (v) => v.checks.get(id);
     const producer =
       c.provider ??
       Object.values(views)
-        .map((v) => lookup(v)?.provider ?? v.defs.get(key(c.kind, c.name))?.[0])
+        .map((v) => lookup(v)?.provider ?? v.defs.get(key(c.kind, c.name))?.find(
+          item => c.kind !== "event" || testModule(c.file) || !testModule(item.file),
+        ))
         .find(Boolean);
     if (!producer) {
       // A literal HTTP request can bind either to a handler or to its API
@@ -507,10 +718,21 @@ export function impactGraph(r, store, list, get, refs) {
           symbol: current.name,
         });
     }
+    if (current.kind === "rest" && items.length === 1 && changed.has(current.file)) {
+      observe("path-collision", current, statesFor(v =>
+        (v.defs.get(id)?.length ?? 0) > 1 ? "fail" : "pass"), "unique route");
+    }
     if (["rest", "openapi"].includes(current.kind) && items.length > 1) {
-      const states = statesFor((v) =>
-        (v.defs.get(id)?.length ?? 0) > 1 ? "fail" : "pass",
-      );
+      const collision = (defs) => {
+        const group = defs.get(id) ?? [];
+        if (group.length < 2) return false;
+        return (
+          group.some((x) => !x.application) ||
+          new Set(group.map((x) => x.application)).size !== group.length
+        );
+      };
+      if (!collision(candidate.defs)) continue;
+      const states = statesFor((v) => (collision(v.defs) ? "fail" : "pass"));
       if (items[1].file !== current.file || current.kind === "openapi")
         observe(
           "path-collision",
@@ -548,6 +770,17 @@ export function impactGraph(r, store, list, get, refs) {
         return delta(old, def).some((x) => relevant.has(x)) ? "fail" : "pass";
       });
       observe("contract-drift", current, states, risks.slice(0, 10).join(", "));
+    } else {
+      // Only optional additions reached this branch. Record the real shape
+      // check rather than using an unrelated comparison as coverage.
+      observe("contract-drift", current, statesFor(v => {
+        const defs = v.defs.get(id);
+        if (defs?.length !== 1 || !defs[0].fields) return "unknown";
+        return delta(old, defs[0]).every(change => change.startsWith("extra ") &&
+          changes.includes(change) &&
+          equal(defs[0].fields.get(change.slice(6)),current.fields.get(change.slice(6))))
+          ? "pass" : "unknown";
+      }), "additive fields");
     }
   }
   // A pairing is only a rename hint when the same module loses one
@@ -589,4 +822,31 @@ export function impactGraph(r, store, list, get, refs) {
         visited.add(next);
         impact.affected.push(next);
       }
+  // Measure the incoming delta against target, not the union of changes
+  // since base. A passing target-only contract cannot certify the source.
+  const scope = new Set(r.changes);
+  for (const file of scope)
+    for (const next of reverse.get(file) ?? []) scope.add(next);
+  impact.applicable = impact.checks.filter(c =>
+    ["pass", "fail"].includes(c.states.candidate) &&
+    (scope.has(c.file) || scope.has(c.producer))).length;
+  const caller = r.discovery?.paginationConsumer;
+  const verifiedCaller = caller && (scope.has(caller.request) || scope.has(caller.provider));
+  const alternatives = [];
+  for (const check of r.discovery?.identityChecks ?? [])
+    if (check.changed.some(side => scope.has(side.file)) && !alternatives.includes(check.kind))
+      alternatives.push(check.kind);
+  if (verifiedCaller) alternatives.push("pagination-consumer");
+  if (r.semantic?.verifiedFields?.some(x => scope.has(x.file) || scope.has(x.provider)))
+    alternatives.push("return-field");
+  if (r.semantic?.rules?.some(x => x.states.candidate === "pass" && scope.has(x.file)))
+    alternatives.push("source-constraint");
+  if (r.probes?.some(x => x.states.candidate === "pass" &&
+      (scope.has(x.left?.file) || scope.has(x.right?.file))))
+    alternatives.push("explicit-contract");
+  if (alternatives.length) impact.supportedBy = alternatives;
+  if (r.changes.length && !impact.applicable && !alternatives.length) {
+    impact.insufficient = true;
+    if (!r.findings.length) gap("No applicable impact comparison for the changed scope.");
+  }
 }

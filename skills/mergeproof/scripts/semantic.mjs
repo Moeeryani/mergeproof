@@ -1,3 +1,6 @@
+import {guardCases} from "./guard-probes.mjs";
+import { getHeapStatistics } from "node:v8";
+import { moduleCoverage } from "./coverage.mjs";
 import { paginationConsumer, paginationGuard } from "./pagination.mjs";
 import { numericValue } from "./numeric.mjs";
 import { prioritize } from "./prioritize.mjs";
@@ -45,6 +48,7 @@ export function semantics(r, store, impact = false, context) {
     impacted: [],
     languages: {},
   });
+  if (store.readStats) info.readStats = store.readStats;
   const changed = new Set(
     [...r.targetChanges, ...r.sourceChanges, ...r.changes].filter(supported),
   );
@@ -69,6 +73,8 @@ export function semantics(r, store, impact = false, context) {
       for (const f of candidates) if (supported(f)) ordered.add(f);
       if (paths.length > 350) info.importerPrefilter = true;
     }
+  // Keep the fast importer shortlist first, then include indirect consumers.
+  if (!impact && store.expanded) for (const f of all) ordered.add(f);
   // Formatter suites use source-looking inputs as data. Require a real
   // harness in each relevant snapshot. Keep its executable test modules.
   const harness = new Map();
@@ -112,21 +118,27 @@ export function semantics(r, store, impact = false, context) {
     return true;
   });
   const index = context?.index;
-  // Spend the same 3,000 parser slots on the changed dependency graph
-  // first. Otherwise an unchanged barrel can sort behind the cutoff.
-  const selection = context ?? (modules.length > 3000 ? {
-    limits: { modules: 3000, indexBytes: 16e6, indexEdges: 50000, indexFiles: 20000 },
-  } : null);
-  const list = selection
-    ? prioritize(
+  // Deep audits expand to the eligible set within the same heap-to-module
+  // ratio as scan. A worker's explicit limits always take precedence.
+  const connected = new Set();
+  const capacity = Math.floor(getHeapStatistics().heap_size_limit / 1048576 * 3000 / 384);
+  const selection = context ?? {
+    limits: {
+      modules: r.mode === "deep" ? Math.min(12000, Math.max(3000, capacity)) : 3000,
+      indexBytes: 16e6, indexEdges: 50000, indexFiles: 20000,
+    },
+  };
+  const list = prioritize(
         modules,
         changed,
         store.priorityStore(selection.limits.indexBytes),
         r,
         selection,
-      )
-    : modules;
+        connected,
+      );
   info.files = list.length;
+  const schedule = r.schedule ?? info.schedule;
+  schedule.expanded = !context && list.length > 3000;
   if (modules.length > list.length)
     r.gaps.push(
       "Source analysis limited to " +
@@ -135,8 +147,9 @@ export function semantics(r, store, impact = false, context) {
     );
   function skipped(file, reason) {
     info.skipped++;
-    if (info.skippedFiles.length < 40) info.skippedFiles.push({ file, reason });
+    info.skippedFiles.push({ file, reason });
   }
+  const batchSize = context?.limits.pythonBatch ?? 400;
   const blobs = new Map(),
     python = [],
     models = new Map();
@@ -171,11 +184,11 @@ export function semantics(r, store, impact = false, context) {
       blobs.set(id, null);
       const src = store.read.optional(ref, f);
       const cap = lang === "python" ? 500000 : 4000000;
-      if (src === undefined || src.length > cap || src.includes("\0")) {
+      if (src === undefined || src.length > cap || (lang === "python" && src.includes("\0"))) {
         skipped(
           f,
           src === undefined
-            ? "unavailable"
+            ? store.read.failure(ref, f) ?? "unavailable"
             : src.length > cap
               ? "size"
               : "binary",
@@ -194,7 +207,10 @@ export function semantics(r, store, impact = false, context) {
         info.parsed++;
         continue;
       }
-      if (lang === "python") python.push([id, src, f, key]);
+      if (lang === "python") {
+        python.push([id, src, f, key]);
+        if (python.length >= batchSize) flushPython();
+      }
       else
         try {
           const model = javascript(f, src, impact);
@@ -226,15 +242,15 @@ export function semantics(r, store, impact = false, context) {
                   ? "compiler test input"
                   : "translation extraction input",
             });
-          } else skipped(f, "syntax");
+          } else skipped(f, src.includes("\0") ? "binary" : "syntax");
         }
     }
   }
   // Bound each Python process independently so one timeout cannot discard
   // unrelated modules. Limit the number of batches with the module budget.
-  const batchSize = context?.limits.pythonBatch ?? 400;
-  for (let offset = 0; offset < python.length; offset += batchSize) {
-    const batch = python.slice(offset, offset + batchSize);
+  if (python.length) flushPython();
+  function flushPython() {
+    const batch = python.splice(0);
     const p = spawnSync(
       pythonCommand(),
       [
@@ -311,6 +327,19 @@ export function semantics(r, store, impact = false, context) {
             stem.replace(/\.js$/, "") + ext,
           ]),
         ];
+    // Only pytest tests with an explicit local package root. Avoid guessing
+    // import origins from a suffix shared by unrelated monorepo packages.
+    if(py&&!mod.startsWith(".")&&f.includes("/tests/")){
+      const root=f.slice(0,f.lastIndexOf("/tests/"));
+      const config=path.join(root,"pyproject.toml");
+      if(store.tree(ref).get(config)?.mode==="100644"){
+        const section=store.read.optional(ref,config)?.split(/^\[tool\.pytest\.ini_options\]\s*$/m)[1]?.split(/^\[/m)[0];
+        if(/^pythonpath\s*=\s*\[\s*["']\.["']\s*\]\s*$/m.test(section??"")&&get(ref,path.join(root,mod.split(".")[0],"__init__.py"))){
+          const local=paths.slice(0,2).map(x=>path.join(root,x)).filter(x=>get(ref,x));
+          if(local.length)return local.length===1?local[0]:undefined;
+        }
+      }
+    }
     return paths.find((x) => get(ref, x));
   }
   function link(ref, f, name, depth = 0) {
@@ -400,8 +429,15 @@ export function semantics(r, store, impact = false, context) {
       const def = now.model.defs[now.key];
       const field = call.member !== null;
       const issue = mismatch(def, call);
-      if (field ? !def.keys || def.keys.includes(call.member) : !issue)
+      if (field ? !def.keys || def.keys.includes(call.member) : !issue) {
+        // Preserve successful literal return-field checks for the impact gate.
+        if (impact && field && def.keys?.includes(call.member) &&
+            (changed.has(f) || changed.has(now.file)))
+          (info.verifiedFields ??= []).push({
+            file: f, line: call.line, provider: now.file, field: call.member,
+          });
         continue;
+      }
       const states = statesFor((ref) => {
         const item = link(ref, f, call.name),
           c = get(ref, f);
@@ -500,7 +536,11 @@ export function semantics(r, store, impact = false, context) {
       }
       const text = left + " " + op + " " + right;
       if (info.rules.length < 200) {
-        info.rules.push({ file: f, ...rule, states });
+        const tested=Object.values(states).every(s=>s==="unknown")&&guardCases(store,refs,f,rule);
+        if(tested){
+          info.rules.push({file:f,...rule,staticStates:{...states},guardCases:tested,
+            states:statesFor(()=>"pass")});
+        }else info.rules.push({ file: f, ...rule, states });
         if (r.properties && ["<=", ">="].includes(op)) {
           const [a, b] = op === "<=" ? ["left", "right"] : ["right", "left"];
           property(
@@ -511,8 +551,8 @@ export function semantics(r, store, impact = false, context) {
             operand(r.tree, current, b),
           );
         }
-      } else if (r.schedule)
-        r.schedule.omittedRules = (r.schedule.omittedRules ?? 0) + 1;
+      } else if (schedule)
+        schedule.omittedRules = (schedule.omittedRules ?? 0) + 1;
       if (!paired && (states.target === "pass" || states.source === "pass"))
         report(
           "source-constraint",
@@ -527,12 +567,12 @@ export function semantics(r, store, impact = false, context) {
         );
     }
   }
-  if (r.schedule) {
-    r.schedule.ignoredScripts = [...store.files(r.tree)].filter(
+  if (schedule) {
+    schedule.ignoredScripts = [...store.files(r.tree)].filter(
       (f) => code.test(f) && skip.test(f),
     ).length;
-    r.schedule.omittedSkipDetails = info.skipped - info.skippedFiles.length;
-    if (r.schedule.omittedRules)
+    schedule.omittedSkipDetails = info.skipped - info.skippedFiles.length;
+    if (schedule.omittedRules)
       r.gaps.push(
         "Source rule display limited to 200. See schedule for the omitted count.",
       );
@@ -549,4 +589,8 @@ export function semantics(r, store, impact = false, context) {
   for (const [key, e] of edges)
     if (impacted.has(e.to) && !keys.has(key)) r.edges.push(e);
   if (impact) impactGraph(r, store, list, get, refs);
+  const snapshots = [...models.keys()];
+  if (store.expanded || impact) info.moduleCoverage = moduleCoverage(r, modules, changed, connected, file =>
+    snapshots.every(ref => !store.files(ref).has(file) || !!get(ref, file))
+  );
 }

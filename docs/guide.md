@@ -1,4 +1,4 @@
-# MergeProof 0.4.0-rc.7
+# MergeProof 0.4.0-rc.8
 
 [English handbook](handbook.md) · [الدليل العربي](handbook.ar.md) · [Offline playground](https://github.com/Moeeryani/mergeproof/blob/feature/v0.4.0/examples/playground/index.html)
 
@@ -394,3 +394,10 @@ Edges point from consumers to providers. Each can carry a contract symbol, sourc
 Treat `impact.unmatched` as a count of references without enough local provider evidence. External services, runtime injection, aliases, dynamic paths, generated clients and incomplete type information can leave relationships unlinked. Static matches can also connect unrelated services with identical names. Verify router mounting, event buses, type narrowing, imports, SQL dialect and migration order with the application's own tests. A scoped PASS does not certify these assumptions. Keep reports private because paths, symbols, environment names and route segments may be sensitive.
 
 Impact analysis prioritizes changed modules and documents. It uses the shared Git read budget and indexes up to 3,000 modules by default and 1,000 contract documents, with a 500,000-character document limit. Each view allows 20,000 facts, 5,000 script facts per version, 1,000 fields per fact, 100 providers per use and a 500,000-unit matching budget. GraphQL parsing allows 30,000 tokens per document and 32 nested selection levels. Check gaps for ambiguous matches, invalid inputs and truncations. Each report retains up to 10,000 unique edges, 5,000 comparisons and 50 changes per declaration. For multiple ancestors inspect each baseReports entry.
+
+
+## Interpreting impact coverage
+
+Run `audit SOURCE TARGET --deep --impact --evidence --brief` to check contracts affected by the incoming delta. The impact gate uses changed paths and their reachable consumers. A candidate with changes, no findings and no applicable evidence returns INCOMPLETE even when unrelated comparisons succeeded. Explicit contract probes, traced pagination consumers, checked return fields and source constraints can independently supply scoped evidence. See `impact.applicable`, `impact.supportedBy`, `impact.insufficient` and `impact.manualReview`. A passing check confirms only its own predicate. A documentation-only change may have no applicable contract.
+
+Event matching for runtime listeners excludes emitters in recognized test, spec and mock paths. The path convention is heuristic. It does not prove the identity of an external event source. Multiple remaining providers still require review. CommonJS checks cover local literal require paths, direct properties and destructuring against statically declared properties. Dynamic resolution, nonstandard package entry points and runtime mutation require separate checks. Discovery reports invalid removed base documents explicitly. Rebuild any persistent parser cache after updating.

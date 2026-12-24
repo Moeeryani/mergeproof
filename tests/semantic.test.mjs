@@ -1,4 +1,4 @@
-import { symlinkSync } from "node:fs";
+import { trackedLink } from "./tracked-link.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -170,11 +170,10 @@ test("large-tree import prefilter includes JavaScript and Python consumers", (ct
 });
 test(
   "unchanged symlink resolves a different constant in each Git snapshot",
-  { skip: process.platform === "win32" },
   (ctx) => {
     const t = repo();
     ctx.after(t.close);
-    symlinkSync("actual.js", join(t.cwd, "alias.js"));
+    trackedLink(t, "alias.js", "actual.js");
     t.branches(
       {
         "actual.js": "export const price=1",

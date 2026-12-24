@@ -115,7 +115,7 @@ function workspaces(store, r) {
   };
 }
 
-export function prioritize(modules, changed, store, r, context) {
+export function prioritize(modules, changed, store, r, context, connected) {
   // Large non-worker audits have the same module cap but no persistent cache.
   const { index, limits } = context;
   const workspace = workspaces(store, r);
@@ -128,6 +128,7 @@ export function prioritize(modules, changed, store, r, context) {
     unavailable: 0,
   };
   if (index) r.schedule = stats;
+  else r.semantic.schedule = stats;
   const paths = new Set(modules);
   const adjacent = new Map();
   function connect(a, b) {
@@ -210,6 +211,7 @@ export function prioritize(modules, changed, store, r, context) {
   for (const f of ranked)
     for (const next of adjacent.get(f) ?? []) ranked.add(next);
   stats.connected = ranked.size - stats.changed;
+  for (const f of ranked) if (!changed.has(f)) connected.add(f);
   for (const f of modules)
     if (workspace.touched.has(workspace.owner(f))) ranked.add(f);
   for (const f of modules) ranked.add(f);

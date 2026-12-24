@@ -1,3 +1,10 @@
+# v0.4.0-rc.8 · Local candidate
+
+- Extend SQL mutation and procedural analysis, including INSERT, UPDATE and DELETE. Surface unsupported operations for review. Optional replay and caller-supplied probes remain opt-in.
+- Add bounded checklist evidence in impact reports. Reject mismatched revisions and unfinished scenario counts. Rebuild the parser cache on upgrade.
+- Keep full reports on disk and show compact evidence first. Run local tests separately from the Docker matrix. Expand Git for Windows coverage.
+- [Readiness and rollback](docs/verification/v0.4.0-rc.8.md). Stable publication is on hold.
+
 # v0.4.0-rc.7 · Unpublished candidate
 
 - Trace an exact two-record JSON re-export to a standalone caller. Resolve matching numeric rejection guards without repeating an advisory. Keep potential conflicting reads in Python, PHP, JS and TS visible. Review the [assumptions](docs/discovery.md#rc7-pagination-checks) before relying on an exclusion.

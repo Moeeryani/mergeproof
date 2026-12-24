@@ -29,11 +29,43 @@ function shape(n) {
 export function scriptFacts(tree, walk, symbol, unwrap) {
   const facts = [],
     imports = new Map(),
-    typed = new Map();
+    rootBindings = new Map();
   const add = (node, kind, name, extra = {}) => {
     if (name && facts.length < 5001)
       facts.push({ kind, name, line: node.loc.start.line, ...extra });
   };
+  let typed = rootBindings;
+  let requires = new Map();
+  const localRequire = n => {
+    if (n?.type !== "CallExpression" || n.callee.name !== "require" ||
+        n.arguments.length !== 1) return;
+    const mod = str(n.arguments[0]);
+    if (mod && /^(?:\.{1,2})(?:\/|$)/.test(mod)) return mod;
+  };
+  // Only top-level assignments declare CommonJS properties. Do not run modules.
+  const exported = new Map();
+  let alias = true;
+  for (const s of tree.body) {
+    if (s.type !== "ExpressionStatement") continue;
+    const expr = s.expression;
+    if (expr.type !== "AssignmentExpression" || expr.operator !== "=") continue;
+    const target = symbol(expr.left);
+    const paired = target === "exports" && expr.right.type === "AssignmentExpression" &&
+      expr.right.operator === "=" && symbol(expr.right.left) === "module.exports";
+    if (target === "module.exports" || paired) {
+      exported.clear();
+      alias = paired;
+      const value = paired ? expr.right.right : expr.right;
+      if (value.type === "ObjectExpression")
+        for (const prop of value.properties) if (key(prop)) exported.set(key(prop), prop);
+    } else if (target === "exports") alias = false;
+    else if (target && (alias || target.startsWith("module."))) {
+      const match = /^(?:module\.)?exports\.([\w$]+)$/.exec(target);
+      if (match) exported.set(match[1],expr);
+    }
+  }
+  for (const [name,node] of exported)
+    add(node,"commonjs",name,{define:true});
   for (const s of tree.body) {
     if (s.type === "ImportDeclaration" && s.source.value.startsWith("."))
       for (const spec of s.specifiers)
@@ -43,6 +75,17 @@ export function scriptFacts(tree, walk, symbol, unwrap) {
             name: spec.imported.name,
           });
     const n = s.declaration ?? s;
+    if (s.type === "ExportNamedDeclaration") {
+      const ids =
+        n.type === "FunctionDeclaration"
+          ? [n.id]
+          : n.type === "VariableDeclaration"
+            ? n.declarations.map((d) => d.id)
+            : [];
+      for (const id of ids)
+        if (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/.test(id?.name))
+          add(n, "http-export", id.name);
+    }
     if (
       n.type === "TSInterfaceDeclaration" ||
       (n.type === "TSTypeAliasDeclaration" &&
@@ -50,17 +93,37 @@ export function scriptFacts(tree, walk, symbol, unwrap) {
     ) {
       const members = n.body?.body ?? n.typeAnnotation.members;
       const fields = members
-        .filter((p) => p.type === "TSPropertySignature" && key(p))
+        .filter(
+          (p) =>
+            ["TSPropertySignature", "TSMethodSignature"].includes(p.type) &&
+            key(p),
+        )
         .map((p) => [
           key(p),
           {
-            type: type(p.typeAnnotation?.typeAnnotation),
+            type:
+              p.type === "TSMethodSignature"
+                ? "method"
+                : type(p.typeAnnotation?.typeAnnotation),
             optional: !!p.optional,
           },
         ]);
       add(n, "interface", n.id.name, {
         define: true,
         fields,
+        bases: n.extends?.map((b) => {
+          const operation = b.expression.name;
+          let name = operation,
+            omit = [];
+          if (operation === "Omit") {
+            const [target, excluded] =
+              (b.typeParameters ?? b.typeArguments)?.params ?? [];
+            name = target?.typeName?.name;
+            omit = (excluded?.types ?? [excluded]).map((k) => str(k?.literal));
+            if (omit.some((k) => !k)) return {};
+          }
+          return { ...(imports.get(name) ?? { name }), omit };
+        }),
         closed: !n.extends?.length && members.length === fields.length,
       });
     }
@@ -78,14 +141,61 @@ export function scriptFacts(tree, walk, symbol, unwrap) {
     const ref = imports.get(name) ?? { name };
     add(n, "interface", ref.name, { ...ref, ...extra });
   }
+  function bind(id) {
+    if (!id) return;
+    if (id.type === "Identifier") {
+      requires.delete(id.name);
+      const t = id.typeAnnotation?.typeAnnotation;
+      if (t?.type === "TSTypeReference" && t.typeName.name)
+        typed.set(id.name, t.typeName.name);
+      else typed.delete(id.name);
+    } else if (id.type === "AssignmentPattern") bind(id.left);
+    else if (id.type === "RestElement") bind(id.argument);
+    else if (id.type === "ObjectPattern")
+      for (const p of id.properties) bind(p.value ?? p.argument);
+    else if (id.type === "ArrayPattern") for (const p of id.elements) bind(p);
+  }
   walk(tree, (n) => {
+    // An annotation on a signature is not a binding in the enclosing scope.
     if (
-      n.type === "Identifier" &&
-      n.typeAnnotation?.typeAnnotation.type === "TSTypeReference"
+      [
+        "FunctionDeclaration",
+        "FunctionExpression",
+        "ArrowFunctionExpression",
+        "ObjectMethod",
+        "ClassMethod",
+        "ClassPrivateMethod",
+        "BlockStatement",
+        "CatchClause",
+        "ForStatement",
+        "ForInStatement",
+        "ForOfStatement",
+      ].includes(n.type)
     ) {
-      const name = type(n.typeAnnotation.typeAnnotation);
-      if (name) typed.set(n.name, name);
+      const outer = requires;
+      requires = new Map(outer);
+      const parent = typed;
+      typed = new Map(parent);
+      for (const p of n.params ?? []) bind(p);
+      if (n.param) bind(n.param);
+      if (n.type === "BlockStatement")
+        for (const item of n.body)
+          if (item.type === "VariableDeclaration")
+            for (const decl of item.declarations) bind(decl.id);
+      return () => {
+        typed = parent;
+        requires = outer;
+      };
     }
+    if (n.type === "VariableDeclarator") {
+      bind(n.id);
+      const mod = localRequire(n.init);
+      if (mod && n.id.type === "Identifier") requires.set(n.id.name, mod);
+      if (mod && n.id.type === "ObjectPattern")
+        for (const p of n.id.properties)
+          if (key(p)) add(p,"commonjs",key(p),{module:mod});
+    }
+    if (n.type === "AssignmentExpression") requires.delete(n.left.name);
     if (n.type === "TSTypeReference" && n.typeName.name)
       interfaceUse(n, n.typeName.name);
     if (n.type === "VariableDeclarator" || n.type === "TSSatisfiesExpression") {
@@ -97,6 +207,8 @@ export function scriptFacts(tree, walk, symbol, unwrap) {
     if (n.type === "MemberExpression") {
       const field = n.computed ? str(n.property) : n.property.name;
       const obj = symbol(n.object);
+      const mod = requires.get(obj) ?? localRequire(n.object);
+      if (mod && field) add(n,"commonjs",field,{module:mod});
       if (obj === "process.env" || obj === "import.meta.env")
         add(n, "env", field);
       if (field && typed.has(obj))
@@ -165,7 +277,19 @@ export function scriptFacts(tree, walk, symbol, unwrap) {
         .map(key);
       add(n, "prisma", prisma[1], { read: selected });
     }
-    if (/\.(query|execute)$/.test(callee) && path) add(n, "sql-query", path);
+    const literal =
+      path ??
+      (a?.type === "TemplateLiteral" && a.expressions.length === 0
+        ? a.quasis[0].value.cooked
+        : undefined);
+    if (
+      literal &&
+      (/\.(query|execute)$/.test(callee) ||
+        (/\.exec$/.test(callee) && /^\s*create\s+table\b/i.test(literal)))
+    )
+      add(n, "sql-query", literal, {
+        receiver: callee.slice(0, callee.lastIndexOf(".")),
+      });
     if (
       /\.make(?:Unary|ClientStream|ServerStream|BidiStream)Request$/.test(
         callee,

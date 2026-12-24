@@ -1,6 +1,7 @@
+import { trackedLink } from "./tracked-link.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, symlinkSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { repo } from "../benchmark/fixtures.mjs";
@@ -346,7 +347,6 @@ test("scan reaches the last consumer in a 1600-script tree", (t) => {
 });
 test(
   "read tracked symlink targets only within the snapshot",
-  { skip: process.platform === "win32" },
   (t) => {
     const f = fixture(
       t,
@@ -355,10 +355,10 @@ test(
       {},
     );
     f.git("switch", "feature");
-    symlinkSync("../package.json", f.cwd + "/dir/package.json");
+    trackedLink(f, "dir/package.json", "../package.json");
     f.commit("link", {});
     assert.equal(f.scan().gaps.length, 0);
-    symlinkSync("../../../outside", f.cwd + "/dir/outside.json");
+    trackedLink(f, "dir/outside.json", "../../../outside");
     f.commit("unresolved", {});
     assert.ok(f.scan().gaps.some((x) => x.includes("Unresolved Git link")));
   },

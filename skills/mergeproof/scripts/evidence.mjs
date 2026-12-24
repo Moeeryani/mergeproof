@@ -200,6 +200,11 @@ export function evaluate(report, policy = {}) {
   }
   const signals = [...groups.values()];
   const active = signals.filter((s) => !s.suppressed);
+  // Suppressing an advisory must not turn an unexamined impact scope green.
+  if (!active.length) {
+    for (const [i, view] of views.entries())
+      if (view.impact?.insufficient) scope[i].complete = false;
+  }
   const complete = scope.every((item) => item.complete);
   let verdict = "PASS";
   if (!report.tree) verdict = "CONFLICT";

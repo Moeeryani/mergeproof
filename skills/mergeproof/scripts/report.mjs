@@ -1,3 +1,4 @@
+import { coverageLines } from "./coverage.mjs";
 import { signals, overview, count } from "./review.mjs";
 import { createHash } from "node:crypto";
 const script = `const search=document.querySelector('#filter')
@@ -330,6 +331,7 @@ export function summary(r, contracts) {
         x.message +
         (x.origin ? " [" + x.origin + "]" : ""),
     ),
+    ...coverageLines(r),
     ...r.gaps.map((g) => "Gap: " + g),
     reviewNote(r),
   ].join("\n");
@@ -365,7 +367,7 @@ export function html(r) {
 .graph article p{font-size:13px;margin:12px 0 6px}
 @media(max-width:850px){.graph{grid-template-columns:1fr}.graph .center{order:-1}}
 </style>
-<header><b>⑂ &nbsp; MergeProof / 0.4.0-rc.7</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
+<header><b>⑂ &nbsp; MergeProof / 0.4.0-rc.8</b><code>${esc(r.source.slice(0, 10))} → ${esc(r.target.slice(0, 10))}</code></header>
 <h1>${esc(r.verdict)} <strong>·</strong> ${count(r.findings.length, "finding")}</h1>
 <p>${esc(reviewNote(r))}</p>
 ${list(decisionNotes(r, false))}
@@ -476,7 +478,7 @@ ${
 }
 ${section(
   "Evidence",
-  list([...r.conflicts, ...r.gaps]) +
+  list([...coverageLines(r), ...(r.impact?.manualReview ?? []).map(x => `${x.file} ${x.table} ${x.operation} (${x.kind}, line ${x.line})`), ...r.conflicts, ...r.gaps]) +
     (r.findings.length
       ? table(
           ["Rule", "Location", "Evidence"],
@@ -638,8 +640,8 @@ ${
     ) + list(r.changes)
   }</details>
 <details><summary>${r.checks.length} manual checks</summary>${table(
-    ["ID", "Area", "Review"],
-    r.checks.map((c) => [c.id, c.title, c.action]),
+    ["ID", "Area", "Review", "Evidence for this scope"],
+    r.checks.map((c) => [c.id,c.title,c.action,[...(c.evidence??[]),...(c.scenarios??[]).map(s=>s.label+" · "+s.passed+" passed")].join(" | ")||"Unverified"]),
   )}</details>
 <p>Local simulation · No merge approval implied. Verify the combined behavior.</p><script type="module">${script}</script></html>`;
 }

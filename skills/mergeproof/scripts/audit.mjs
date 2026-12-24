@@ -1,4 +1,5 @@
 export { scan, scanMany } from "./scan.mjs";
+import { checklistFacts } from "./checklist.mjs";
 import { evaluate, validatePolicy } from "./evidence.mjs";
 export { evaluate, compareEnvironments } from "./evidence.mjs";
 import { customChecks } from "./custom.mjs";
@@ -42,7 +43,7 @@ export function audit(source, target, options = {}) {
       b = pin(source);
     const recorded = options.actual ? pin(options.actual) : null;
     const dirty =
-      local("rev-parse", "--is-bare-repository").trim() !== "true" &&
+      !session.bare &&
       !!local("status", "--porcelain", "--ignore-submodules=all").trim();
     return inspect(session, b, a, options, { recorded, dirty });
   });
@@ -54,6 +55,8 @@ function inspect(
   a,
   {
     [scanContext]: context,
+    postgresReplay,
+    guardEvidence,
     deep = false,
     impact = false,
     evidence = false,
@@ -81,7 +84,7 @@ function inspect(
       right = changes(base, b),
       set = new Set(left);
     const report = {
-      version: "0.4.0-rc.7",
+      version: "0.4.0-rc.8",
       source: b,
       target: a,
       base,
@@ -119,6 +122,7 @@ function inspect(
       report.resolutionDelta = report.tree ? changes(report.tree, tree) : null;
       report.tree = tree;
     }
+    let observations;
     if (report.tree) {
       report.changes = changes(a, report.tree);
       const store = snapshots(
@@ -127,7 +131,11 @@ function inspect(
         env,
         report,
         context?.limits.blobBytes,
+        new Map(),
+        deep && !context,
       );
+      if (guardEvidence !== undefined) store.guardEvidence = guardEvidence;
+      if (postgresReplay !== undefined) store.postgresReplay = postgresReplay;
       if (counterexamples) report.properties = [];
       analyze(report, store.files, store.read, policyRef);
       if (deep || discover)
@@ -142,6 +150,7 @@ function inspect(
       if (check !== undefined)
         runtime(report, store, check, { repeat, runner, image });
       report.changes = report.changes.sort();
+      if (impact) observations = checklistFacts(report, store);
     }
     report.verdict = !report.tree
       ? "CONFLICT"
@@ -158,7 +167,13 @@ function inspect(
       .split("\n")
       .map((line) => {
         const [id, title, action] = line.split("\t");
-        return { id, title, action, status: "Unverified" };
+        return {
+          id,
+          title,
+          action,
+          status: "Unverified",
+          ...(observations?.has(id) && { evidence: observations.get(id) }),
+        };
       });
     return report;
   }

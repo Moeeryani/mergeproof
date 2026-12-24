@@ -1,5 +1,7 @@
 # Benchmark plan
 
+[Prospective accuracy gate](benchmark/accuracy/v2/README.md) freezes behavior and trees before predictions. Keep the original RC.6 diagnostic visible. Neither authored replication substitutes for independent production evidence.
+
 [RC.7 caller evidence](benchmark/accuracy/rc7/README.md) improves the two rejection groups to 4/4 and 8/8 effective precision. The original 8/12 diagnostic is unchanged. [Blind pilot intake](benchmark/accuracy/rc7/INDEPENDENT.md) reserves 40 real merges for independent labeling. No production score is available.
 
 [RC.4 precision and coverage](benchmark/accuracy/rc4/README.md) reports 8 correct warnings out of 8 on the original JSON diagnostic. Four cases moved to INCOMPLETE. Counting all items needing attention gives 8/12. The two reserved application routes supply twelve separate synthetic projections. Treat those projects as seen.
@@ -8,7 +10,7 @@
 
 [RC.3 verification](benchmark/accuracy/rc3/README.md) compares twelve preselected numeric projections and repeats the development cases. The 18 additional routing and unit controls measure behavior given explicit metadata. Keep them separate from the original inferred-limit score of 8 correct warnings out of 12 and from independent production evidence.
 
-[Beta.2 results and limitations](docs/verification/v0.4.0-beta.2.md) · [Reproduction and offline dashboard](benchmark/mergeproof-bench/README.md)
+[Beta.2 results and limitations](docs/verification/v0.4.0-beta.2.md) Â· [Reproduction and offline dashboard](benchmark/mergeproof-bench/README.md)
 
 The local replay covers 18,589 historical merges from 403 projects. It also tests 256 repaired manifest discrepancies, 6,000 constructed catalog merges and 80 boundary cases. The advisory precision target was missed for inferred limits. Structural repairs and hypothetical controls do not establish production accuracy.
 
@@ -30,9 +32,9 @@ The [revised guard checks](benchmark/accuracy/guards/README.md) reproduce all fi
 | Independent historical regressions / verified repairs | 100+ / 100+ |
 | Reconstructed conflicts / negative controls | 1,000+ / 5,000+ |
 | Language ecosystems / automated tests | 5+ / 250+ |
-| Blocking / advisory precision | ≥98% / ≥85% |
-| Recall on supported labeled cases | ≥90% |
-| False blocks on independently verified safe merges | ≤0.5% |
+| Blocking / advisory precision | â‰¥98% / â‰¥85% |
+| Recall on supported labeled cases | â‰¥90% |
+| False blocks on independently verified safe merges | â‰¤0.5% |
 | Deterministic reproducibility / blocks with evidence | 100% / 100% |
 | Silent analysis failures | 0 |
 

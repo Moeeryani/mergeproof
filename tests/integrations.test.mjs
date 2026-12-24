@@ -1,8 +1,9 @@
+import { shellPath, shellOptions } from "./shell-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { resolve, join } from "node:path";
-import { readFileSync, symlinkSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { repo } from "../benchmark/fixtures.mjs";
 import { parseDocument } from "../skills/mergeproof/scripts/vendor/yaml.mjs";
 test("MCP stdio advertises static tools only and rejects execution or directory overrides", (ctx) => {
@@ -98,7 +99,7 @@ test("editor refuses untrusted workspaces and uses a fixed command on a trusted 
 });
 test(
   "pre-push reviews updates and skips deletion and creation",
-  { skip: process.platform === "win32" },
+  shellOptions,
   (ctx) => {
     const t = repo(),
       dir = repo();
@@ -113,12 +114,9 @@ test(
         cwd: t.cwd,
         input: "refs/heads/local " + l + " refs/heads/remote " + r + "\n",
         encoding: "utf8",
-        env: { ...process.env, PATH: dir.cwd + ":" + process.env.PATH },
+        env: { ...process.env, PATH: path },
       });
-    symlinkSync(
-      resolve("skills/mergeproof/scripts/cli.mjs"),
-      join(dir.cwd, "mergeproof"),
-    );
+    const path = shellPath(dir.cwd);
     assert.equal(run(b, a).status, 2);
     assert.equal(run(b, zero).status, 0);
     assert.equal(run(zero, a).status, 0);

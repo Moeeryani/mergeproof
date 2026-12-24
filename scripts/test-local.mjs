@@ -18,6 +18,13 @@ const suites = readdirSync(new URL("../tests/", import.meta.url))
   .sort()
   .map((name) => "tests/" + name);
 
-run(...suites);
+run(
+  "benchmark/accuracy/rc6/gate.test.mjs",
+  "benchmark/accuracy/rc7/intake.test.mjs",
+  "benchmark/accuracy/rc8/verify.test.mjs",
+  "benchmark/accuracy/rc8/ceiling.test.mjs",
+  "benchmark/accuracy/v2/gate.test.mjs",
+  ...suites,
+);
 console.log("Running local integrations only. Composite Action excluded.");
 run("--test-name-pattern=MCP stdio|editor |pre-push", "tests/" + integration);

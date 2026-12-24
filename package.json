@@ -1,6 +1,6 @@
 {
   "name": "@moeeryani/mergeproof",
-  "version": "0.4.0-rc.7",
+  "version": "0.4.0-rc.8",
   "description": "Review the combined behavior of two Git branches, including clean merges.",
   "license": "MIT",
   "type": "module",
@@ -27,7 +27,8 @@
     "docs/extensions.md"
   ],
   "scripts": {
-    "test": "node --test",
+    "test": "node scripts/test-local.mjs",
+    "test:docker": "node scripts/test-docker.mjs",
     "benchmark": "node benchmark/run.mjs",
     "demo": "node benchmark/demo.mjs",
     "demo:impact": "node benchmark/impact.mjs",

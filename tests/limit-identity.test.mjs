@@ -298,3 +298,37 @@ test("dimension checks work in either order and preserve ambiguous or declared c
     assert.equal(review(f).verdict, expected, x + "/" + y);
   }
 });
+
+test("target-only identity evidence cannot certify an unrelated incoming edit", (t) => {
+  const f = repo();
+  t.after(f.close);
+  const order = { sku: "part-a", quantity: 10 };
+  f.branches(
+    { "order.json": order, "stock.json": { sku: "part-b", stock: 12 } },
+    { "stock.json": { sku: "part-b", stock: 8 } },
+    { "order.json": { ...order, note: "updated" } },
+  );
+  const r = audit("feature", "main", { cwd: f.cwd, impact: true, evidence: true });
+  assert.equal(r.verdict, "INCOMPLETE");
+  assert.equal(r.discovery.identityChecks, undefined);
+});
+
+test("inventory impact needs stable equal product identity and a changed numeric operand", (t) => {
+  for (const [a, b, next, verdict] of [
+    ["Bolt-9", "Bolt-9", "Bolt-9", "PASS"],
+    ["Bolt-9", "bolt-9", "bolt-9", "INCOMPLETE"],
+    [undefined, undefined, undefined, "INCOMPLETE"],
+    ["Bolt-9", "Bolt-9", "Nut-2", "INCOMPLETE"],
+  ]) {
+    const f = repo();
+    t.after(f.close);
+    const cart = quantity => ({ "cart.json": { sku: a, quantity } });
+    const depot = (sku, stock) => ({ "depot.json": { sku, stock } });
+    f.branches({ ...cart(3), ...depot(b, 140) }, cart(17), depot(next, 22));
+    for (const [source, target] of [["feature", "main"], ["main", "feature"]]) {
+      const r = audit(source, target, { cwd: f.cwd, impact: true, evidence: true });
+      assert.equal(r.verdict, verdict);
+      if (verdict === "PASS") assert.ok(r.impact.supportedBy.includes("matched-sku"));
+    }
+  }
+});

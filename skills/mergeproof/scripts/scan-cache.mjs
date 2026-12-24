@@ -54,7 +54,7 @@ export function createIndex(options, local) {
   let prior = new Map();
   const entries = new Map();
   let used = 0;
-  const version = "mergeproof-0.4.0-rc.7-1:" + process.versions.node;
+  const version = "mergeproof-0.4.0-rc.8-2:" + process.versions.node;
   if (cacheDir) {
     validateDirectory(cacheDir, local);
     const file = join(cacheDir, "mergeproof-v1.json");
@@ -88,9 +88,9 @@ export function createIndex(options, local) {
         python = probe.status === 0 ? probe.stdout.trim() : null;
       }
       if (!python) return null;
-      return "model:" + python + ":" + id;
+      return "model:scope4:" + python + ":" + id;
     }
-    return "model:babel:" + id;
+    return "model:scope4:babel:" + id;
   }
   function remember(key, value) {
     if (!key || entries.has(key) || !cacheDir) return;

@@ -190,9 +190,10 @@ test("resolve local PRs, preserve ancestry and flag a reversed stack", (t) => {
   );
   assert.equal(task.status, 3, task.stderr);
   const r = JSON.parse(task.stdout);
-  assert.equal(r.requested.verdict, "REVIEW");
+  assert.equal(r.requested.verdict, "INCOMPLETE");
   assert.equal(r.requested.inversions.length, 3);
-  assert.deepEqual(r.combinations[0].recommended, ["pr:7", "two", "three"]);
+  assert.equal(r.combinations[0].recommended, null);
+  assert.ok(r.steps.some(step => step.gaps.some(g => g.includes("No applicable impact"))));
   assert.equal(r.untestedOrders, 4);
   assert.throws(() => stack(["pr:8"], { cwd: f.cwd }), /Fetch/);
   assert.throws(() => matrix(["one", "pr:7"], { cwd: f.cwd }), /same commit/);
@@ -263,7 +264,8 @@ test("untracked files require opt-in, respect ignores and include detached workt
   assert.deepEqual(r.worktrees[1].untracked, ["new file.txt"]);
   assert.equal(r.inputs.length, 0);
   const b = worktrees({ cwd: f.cwd, includeUntracked: true });
-  assert.equal(b.verdict, "PASS", JSON.stringify(b.gaps));
+  assert.equal(b.verdict, "INCOMPLETE", JSON.stringify(b.gaps));
+  assert.ok(b.steps.some(step => step.gaps.some(g => g.includes("No applicable impact"))));
   assert.deepEqual(b.inputs[0].changed, ["new file.txt"]);
   assert.doesNotMatch(JSON.stringify(b), /secret-key|private text/);
 });
@@ -397,7 +399,21 @@ test("equivalent edits followed by a revert can produce two different clean tree
   const r = stack(["first", "second", "revert"], { cwd: f.cwd });
   assert.equal(r.combinations[0].differentTrees, true);
   assert.equal(r.combinations[0].recommended, null);
-  assert.equal(r.verdict, "REVIEW");
+  assert.equal(r.verdict, "INCOMPLETE");
+  assert.ok(r.steps.some(step => step.gaps.some(g => g.includes("No applicable impact"))));
+});
+
+test("a covered reversed stack still recommends the verified ancestry order", (t) => {
+  const f = fixture(t);
+  f.commit("base", base);
+  branch(f, "one", { "charge.json": { n: 11 } });
+  branch(f, "two", { "limit.json": { n: 19 } }, "one");
+  branch(f, "three", { "charge.json": { n: 12 } }, "two");
+  f.git("update-ref", "refs/pull/7/head", f.git("rev-parse", "one"));
+  const r = stack(["three", "two", "pr:7"], { cwd: f.cwd, target: "main", limit: 2 });
+  assert.equal(r.requested.verdict, "REVIEW");
+  assert.equal(r.requested.inversions.length, 3);
+  assert.deepEqual(r.combinations[0].recommended, ["pr:7", "two", "three"]);
 });
 
 test("unrelated history is incomplete and no simulation is suggested", (t) => {

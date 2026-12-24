@@ -159,40 +159,38 @@ test("a missing pointer is not an equal value", (t) => {
 });
 
 import { pullRequest } from "../skills/mergeproof/scripts/pr.mjs";
-import { chmodSync } from "node:fs";
+import cp from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
 test("PR mode rejects malformed IDs before querying GitHub", () => {
   assert.throws(() => pullRequest("--web"), /numeric/);
 });
 test(
   "PR mode rejects a moving head",
-  { skip: process.platform === "win32" },
   (t) => {
     const f = scenario(domains[0], 0);
     t.after(f.close);
     const a = f.git("rev-parse", "main"),
       b = f.git("rev-parse", "feature");
-    const stub = f.cwd + "/gh";
-    writeFileSync(
-      stub,
-      `#!/bin/sh
-if [ "$1" = repo ]; then echo owner/repo; exit; fi
-if [ -f queried ]; then head=${a}; else touch queried; head=${b}; fi
-printf '{"baseRefOid":"%s","headRefOid":"%s"}' "${a}" "$head"
-`,
-    );
-    chmodSync(stub, 0o755);
-    const cwd = process.cwd(),
-      path = process.env.PATH;
+    const cwd = process.cwd();
+    const exec = cp.execFileSync;
+    let reads = 0;
     try {
       process.chdir(f.cwd);
-      process.env.PATH = f.cwd + ":" + path;
+      cp.execFileSync = (file, args, options) => {
+        if (file !== "gh") return exec(file, args, options);
+        if (args[0] === "repo") return "owner/repo";
+        assert.deepEqual(args.slice(0, 5), ["pr", "view", "42", "--repo", "owner/repo"]);
+        return JSON.stringify({ baseRefOid: a, headRefOid: reads++ ? a : b });
+      };
+      syncBuiltinESMExports();
       const pr = pullRequest("42");
       assert.equal(pr.source, b);
       assert.equal(pr.target, a);
       assert.throws(pr.verify, /changed/);
     } finally {
       process.chdir(cwd);
-      process.env.PATH = path;
+      cp.execFileSync = exec;
+      syncBuiltinESMExports();
     }
   },
 );

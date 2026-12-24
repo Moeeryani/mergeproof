@@ -2,7 +2,7 @@
 
 **Git says your branches merge cleanly. MergeProof checks whether they still work together.** Run locally as a CLI or use the agent skill for a deeper review.
 
-**v0.4.0-rc.7 · Unpublished candidate.** Features and public interfaces are frozen for local verification. [Release notes and remaining checks](docs/verification/v0.4.0-rc.7.md). Download the [offline playground](examples/playground/index.html) and open it locally. Run `npm run playground -- checkout` to reproduce the first example. The [handbook](docs/handbook.md) covers migration, architecture, detectors, trusted plugins and troubleshooting. See the [voluntary beta protocol](docs/beta.md) for local validation.
+**v0.4.0-rc.8 · Unpublished candidate.** Local verification is in progress. [Release notes and remaining checks](docs/verification/v0.4.0-rc.8.md). Download the [offline playground](examples/playground/index.html) and open it locally. Run `npm run playground -- checkout` to reproduce the first example. The [handbook](docs/handbook.md) covers migration, architecture, detectors, trusted plugins and troubleshooting. See the [voluntary beta protocol](docs/beta.md) for local validation.
 
 Explore [MergeProof Bench](benchmark/mergeproof-bench/README.md) and the [offline dashboard](benchmark/mergeproof-bench/index.html). From this checkout run `npm run benchmark:verify` to reproduce the scorecard from local observations. The results separate structural changes, upstream repairs and hypothetical merges.
 
@@ -125,4 +125,46 @@ mergeproof audit M^2 M^1 --actual M --deep --json
 
 [100 synthetic clean merges](benchmark/README.md) included 64 failures that appeared only after combining passing branches, 16 incoming regressions and 20 safe cases. These fixtures exercise known rules. Real-world detection rates remain unknown.
 
+### Coverage in large repositories
+
+Run `mergeproof audit SOURCE TARGET --deep --impact --evidence --brief --output report.json` with local Git objects. Standalone deep audits read batches again as needed and expand the 3,000-module selection up to 12,000 when heap capacity permits. Changed modules come first, followed by direct and transitive neighbors in the candidate import graph. Explicit scan worker limits still apply.
+
+Read `semantic.moduleCoverage` for eligible path counts and missing paths. A path counts as parsed only when every required snapshot containing it has a model. Import neighbors and affected modules can overlap. Parsing all modules does not verify SQL, runtime behavior or permissions. Check `gaps`, `semantic.skippedFiles`, `discovery.skippedFiles` and `impact.manualReview`. The brief shows five sample items. A missing Git object requires a separate local checkout or fetch.
+
+### SQL coverage
+
+MergeProof tracks basic column shapes across ordered SQL files. It separates named constraints from columns, checks explicit key lists against known tables and keeps schema-qualified names distinct. An unsupported action prevents partial application of a grouped ALTER. Conditional procedures cannot silently replace a table definition. The audit never executes SQL.
+
+Inspect `impact.manualReview` for constraint semantics, trigger controls, defaults, nullability, procedures, calls and row security. A verified column list does not establish that a constraint or policy works. Review unresolved references, dynamic SQL and embedded procedural queries under `gaps`. Files with unresolved statements can also leave impact checks in the `unknown` state.
+
+### Queries inside PostgreSQL routines
+
+The static audit follows a restricted subset of SELECT, EXISTS, SELECT INTO and PERFORM in dollar-quoted routines. It links explicit table reads to known providers, including simple aliases, joins, row variables and selected JSONB iterators. A recorded read points to the enclosing routine's first line. Unsupported writes, nested queries, dynamic SQL, unknown tables and ambiguous names retain coverage gaps. Reads are collected per routine and emitted only after the full supported subset is recognized. Runtime behavior, permissions, trigger row shapes and JSON contents still need independent verification.
+
+### SQL writes
+
+The impact scan checks table and column references in supported INSERT, UPDATE and DELETE statements. This includes explicit VALUES, complete positional rows with a known shape, INSERT SELECT, simple conflict clauses, UPDATE FROM, DELETE USING and selected subqueries. Literal queries in Python and JavaScript or TypeScript can use file-local schema definitions on the same named receiver. This association does not establish connection identity at runtime.
+
+Inspect `impact.manualReview` entries of kind `sql-write` for operation, destination and assigned columns. The statement count differs from the contract check count. A statement can use several tables and several statements can share one check. Column checks do not establish row counts, authorization, conflict outcomes or data integrity. Dynamic SQL and unknown bindings remain gaps. The static audit never executes SQL.
+
+### Optional PostgreSQL evidence
+
+A separate trusted test harness can call `replayPostgres(PGlite, plans)` from `skills/mergeproof/scripts/postgres-replay.mjs` before calling `audit(source, target, { impact: true, evidence: true, postgresReplay: token })` in the same process. Supply a trusted in-memory PGlite constructor and reviewed SQL only. Never load a driver, harness or configuration from an untrusted branch. The CLI does not run this step.
+
+Each plan specifies Git revision IDs in `refs`, ordered `migrations` with `file`, `text` and optional table names in `observe`, optional SQL `probes` and named `variants`. A variant can supply `setup(db)`, alternate migrations in `extra` with a `before` path, `check(db, file, results)` and `finish(db)`. Throw on failure. Return true from check only after asserting the effects of all anonymous blocks or SELECT probes in that file. Missing assertions retain those gaps. Every variant starts in its own database. File text and revision must match, and observed columns must agree across variants.
+
+Inspect `impact.postgresReplay` alongside `impact.manualReview`. Results cover the supplied scenarios only. Stored routine definitions cannot prove future calls. Runtime roles, populated production data and untested branches still require separate verification.
+
+### Source guards
+
+For Python tests below a package root, an explicit local pytest path in the package's `pyproject.toml` supports imports from that package. Separately, a trusted harness can call `probeGuards(specs)` from `scripts/guard-probes.mjs` inside the skill. Each spec supplies refs, exact source text, file, line, operands, operator, input pairs in `cases` and an `accepts` callback that exercises reviewed code outside the scanner. Pass its in-process token to `audit` as `guardEvidence`. Both accepted and rejected inputs must agree with the predicate in every revision. The report retains `staticStates` and lists `guardCases` for tested guards. A passing scenario does not establish correctness for arbitrary inputs.
+
 [Contribute a case](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [MIT](LICENSE)
+
+The 40 manual checks are a standing checklist. Count them separately from failing comparisons. Impact analysis tracks lexical bindings, interface methods, direct inheritance and literal Omit exclusions. Use the project type checker for named assignments and unresolved inherited members listed in `impact.manualReview`. Static Next.js App Router API handlers, literal FastAPI router prefixes and distinct FastAPI applications are recognized. Dynamic mounts and proxies require runtime confirmation.
+
+### Evidence for checklist items
+
+With `--impact`, inspect `checks[].evidence` in JSON or the last column of the HTML checklist. Observations cover Git overlap and removals, selected comparison counts, changed test and dependency paths, migration number collisions, in-memory replay scope and message catalogs. A changed test path never counts as an executed test. Locale checks compare sibling JSON catalogs under messages, locales or i18n. They cover simple parameter names and leaf keys, with bounded file and key counts. They do not parse full ICU grammar, assess translation quality or render the app.
+
+A trusted external harness can call `await exerciseChecklist(report, plans)` from `skills/mergeproof/scripts/checklist.mjs`. Provide a reviewed callback for each item with `{tree, id, label, run}`. The callback must run against the supplied tree, assert its own coverage and return integer counts for passed, failed and skipped. Any failed, skipped, empty or stale scenario rejects the batch. The returned copy lists successful scenarios under `checks[].scenarios`. Neither observations nor scenario counts change manual status or the verdict. Never import a callback from the audited branch.

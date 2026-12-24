@@ -120,6 +120,7 @@ export function discoverRules(r, store, history) {
     names.length = 5000;
     r.gaps.push("Discovery limited to 5000 base documents.");
   }
+  let extraFields = store.expanded && names.length > 350 ? 1000000 : 0;
   preload(r.base, names);
   const parsed = new Map(),
     seen = new Set((r.probes ?? []).map(signature));
@@ -134,8 +135,12 @@ export function discoverRules(r, store, history) {
         } catch {
           if (ref === r.base) {
             result.skipped++;
+            if (!files(r.tree).has(f))
+              r.gaps.push("Discovery skipped " + f + " in base (removed from candidate): " +
+                (raw === undefined ? "unavailable" : "invalid data"));
             const sample = (result.unreadable ??= []);
-            if (sample.length < 20) sample.push(f);
+            sample.push(f);
+            (result.skippedFiles ??= []).push({file:f, reason: raw === undefined ? "unavailable" : "invalid data"});
           } else if (raw !== undefined)
             r.gaps.push("Invalid data for inferred comparison in " + f);
         }
@@ -274,6 +279,14 @@ export function discoverRules(r, store, history) {
       identity(ref, provider, "servicePort") === Number(match[2]))) return match[1];
   }
 
+  // Only credit a comparison when its actual input changed against the target.
+  // A metadata-only edit in the same file must not inherit coverage.
+  function recordIdentityCheck(kind, left, right, destination) {
+    const changed = [left, right].filter(side => r.changes.includes(side.file) &&
+      !ops.equal(value(r.target, side), value(r.tree, side)));
+    if (changed.length) (result.identityChecks ??= []).push({ kind, left, right, destination, changed });
+  }
+
   function propose(op, left, right, reason, field) {
     if (!touched.has(left.file) && !touched.has(right.file)) return;
     left = anchor(doc(r.base, left.file), left);
@@ -332,10 +345,23 @@ export function discoverRules(r, store, history) {
         numeric &&
         stableToken(a) &&
         stableToken(b) &&
-        a.toLowerCase() !== b.toLowerCase() &&
         keys.every(([x, y]) => x === a && y === b)
-      )
-        return;
+      ) {
+        if (a.toLowerCase() !== b.toLowerCase()) {
+          recordIdentityCheck("distinct-sku", left, right);
+          return;
+        }
+        // A consistent comparison is evidence only for the exact same product.
+        // Keep the normal suggestion and mismatch path intact.
+        if (a === b && !limited && !result.skipped &&
+            !truncatedRoles.has("quantity") && !truncatedRoles.has("stock") &&
+            Object.values(states).every(state => state === "pass") &&
+            Object.values(refs).every(ref => [left, right].every(side => {
+              const n = value(ref, side);
+              return Number.isSafeInteger(n) && n >= 0;
+            })))
+          recordIdentityCheck("matched-sku", left, right);
+      }
       if (field === "service") {
         const fields = (side, key) => Object.values(refs).map((ref) => identity(ref, side, key));
         const routes = fields(left, "targetService");
@@ -373,11 +399,16 @@ export function discoverRules(r, store, history) {
             const provider = uniqueProvider(route);
             if (provider && provider.file !== left.file &&
                 ops.lte(value(r.base, left), value(r.base, provider))) {
-              if (route.toLowerCase() !== b.toLowerCase() && !hasConsumer()) return;
+              if (route.toLowerCase() !== b.toLowerCase() && !hasConsumer()) {
+                // Excluding billing is insufficient. Check the actual destination.
+                if (Object.values(refs).every(ref => ops.lte(value(ref, left), value(ref, provider))))
+                  recordIdentityCheck("verified-destination", left, right, provider);
+                return;
+              }
               if (route === b) {
-                if (!address) reason += " · explicit targetService matches provider";
-                else if (variable) reason += " · configured targetAddress matches service and port";
-                else reason += " · targetAddress matches service and port";
+                if (!address) reason += " Â· explicit targetService matches provider";
+                else if (variable) reason += " Â· configured targetAddress matches service and port";
+                else reason += " Â· targetAddress matches service and port";
               }
             }
           } else if (!present(routes) && !present(addresses) &&
@@ -388,7 +419,7 @@ export function discoverRules(r, store, history) {
             // Distinct service owners alone prove neither a hard relationship
             // nor independence. Preserve the arithmetic, withhold the rule.
             unverified = true;
-            reason += " · unverified cross-service route";
+            reason += " Â· unverified cross-service route";
           }
         }
         if (indexed && consistent &&
@@ -397,15 +428,18 @@ export function discoverRules(r, store, history) {
             (route === undefined || (stableToken(route) && route === b))) {
           consumer ??= paginationConsumer(Object.values(refs), store) ?? false;
           if (consumer.request === left.file && consumer.provider === right.file) {
+            result.paginationConsumer = {
+              request: left.file, provider: right.file, kind: consumer.kind,
+            };
             if (consumer.kind === "cap") return;
             if (consumer.kind === "same-service" && !present(routes) &&
                 !present(addresses) && !present(ports) && stableToken(a) && stableToken(b)) {
               if (a.toLowerCase() !== b.toLowerCase()) return;
-              if (a === b) reason += " · consumer checks matching service identities";
+              if (a === b) reason += " Â· consumer checks matching service identities";
             }
           }
         }
-        reason += " · check whether the provider rejects or caps oversized requests";
+        reason += " Â· check whether the provider rejects or caps oversized requests";
       }
       if (identityKey === sig && keys.some(([x, y]) => x !== undefined || y !== undefined))
         identityKey = JSON.stringify([sig, field, keys]);
@@ -440,7 +474,7 @@ export function discoverRules(r, store, history) {
         states,
         message:
           status +
-          " · " +
+          " Â· " +
           left.pointer +
           " " +
           op +
@@ -448,7 +482,7 @@ export function discoverRules(r, store, history) {
           right.file +
           "#" +
           right.pointer +
-          " · " +
+          " Â· " +
           reason,
       });
     }
@@ -534,7 +568,8 @@ export function discoverRules(r, store, history) {
       }
       for (const [k, v] of Object.entries(o)) {
         if (truncated) break;
-        if (++count > fieldLimit) {
+        if (++count > fieldLimit && (count > 131072 || extraFields-- <= 0)) {
+          (result.skippedFiles ??= []).push({file, reason:"field limit"});
           truncated = true;
           if (touched.has(file)) limited = true;
           else result.skipped++;

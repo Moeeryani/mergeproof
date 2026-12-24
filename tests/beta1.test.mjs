@@ -1,3 +1,4 @@
+import { shellPath, shellOptions } from "./shell-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -89,7 +90,6 @@ test("grouped reports retain suppressed evidence, encode paths and keep terminal
   );
   assert.equal(item.locations[0].physicalLocation.region.startLine, 2);
 });
-const unix = { skip: process.platform === "win32" };
 function github(t) {
   const f = fixture(t),
     file = join(f.dir, "writes");
@@ -119,10 +119,24 @@ if(args[3]==="repos/org/project/pulls/12"){
 } else process.exit(7);`,
     { mode: 0o700 },
   );
+  // Windows cannot exec a shebang directly. Redirect only gh in this child.
+  const preload = join(f.dir, "fake-gh.cjs");
+  if (process.platform === "win32") writeFileSync(preload, `
+    const cp = require("node:child_process");
+    const exec = cp.execFileSync;
+    cp.execFileSync = (file, args, options) => file === "gh"
+      ? exec(process.execPath, [require("node:path").join(__dirname, "gh"), ...args], options)
+      : exec(file, args, options);
+    require("node:module").syncBuiltinESMExports();
+  `);
   return {
     ...f,
     send: (args, state = "open") =>
-      run(f.cwd, args, {
+      process.platform === "win32"
+        ? spawnSync(process.execPath, ["--require", preload, cli, ...args], {
+            cwd: f.cwd, encoding: "utf8", env: { ...process.env, MOCK: state },
+          })
+        : run(f.cwd, args, {
         env: {
           ...process.env,
           PATH: f.dir + ":" + process.env.PATH,
@@ -138,7 +152,6 @@ if(args[3]==="repos/org/project/pulls/12"){
 const pr = ["pr", "12", "--repo", "org/project"];
 test(
   "GitHub preview matches both explicit writes and includes only anchored inline signals",
-  unix,
   (t) => {
     const f = github(t),
       out = join(f.dir, "preview.json");
@@ -177,7 +190,6 @@ test(
 );
 test(
   "no implicit writes, no forks, no mixed execution, no stale PR messages",
-  unix,
   (t) => {
     const f = github(t);
     for (const args of [
@@ -198,7 +210,6 @@ test(
 );
 test(
   "GitHub checks and comments each revalidate the base immediately before writing",
-  unix,
   (t) => {
     const f = github(t);
     const result = f.send([...pr, "--post-comment", "--post-check"], "late");
@@ -238,11 +249,16 @@ test("MCP evidence is opt-in, structured and restricted to the launch repository
 });
 test(
   "editor diagnostics skip target edits, symlinks and unsafe locations",
-  unix,
   async (t) => {
     const f = fixture(t);
     const report = JSON.parse(run(f.cwd, ["--evidence", "--json"]).stdout);
-    symlinkSync(join(f.dir, "outside"), join(f.cwd, "linked"));
+    try {
+      symlinkSync(join(f.dir, "outside"), join(f.cwd, "linked"));
+    } catch (error) {
+      if (process.platform === "win32" && error.code === "EPERM")
+        return t.skip("File symlink permission unavailable");
+      throw error;
+    }
     writeFileSync(join(f.dir, "outside"), "");
     for (const file of [
       "linked",
@@ -296,7 +312,7 @@ test(
 for (const provider of ["gitlab", "bitbucket"])
   test(
     provider + " template executes against a disposable local Git remote",
-    unix,
+    shellOptions,
     (t) => {
       const f = fixture(t);
       const yaml = parseDocument(
@@ -306,7 +322,7 @@ for (const provider of ["gitlab", "bitbucket"])
         provider === "gitlab"
           ? yaml.mergeproof.script
           : yaml.pipelines["pull-requests"]["**"][0].step.script;
-      symlinkSync(cli, join(f.dir, "mergeproof"));
+      const path = shellPath(f.dir);
       f.git("remote", "add", "origin", f.cwd);
       const execute = (target, source = "42") =>
         spawnSync("sh", ["-ec", script.join("\n")], {
@@ -314,7 +330,7 @@ for (const provider of ["gitlab", "bitbucket"])
           encoding: "utf8",
           env: {
             ...process.env,
-            PATH: f.dir + ":" + process.env.PATH,
+            PATH: path,
             GIT_ALLOW_PROTOCOL: "file",
             CI_COMMIT_SHA: f.git("rev-parse", "HEAD"),
             CI_MERGE_REQUEST_TARGET_BRANCH_NAME: target,

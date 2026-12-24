@@ -1,5 +1,7 @@
 # Verification
 
+Use `npm test` for the local suites and accuracy scoring tests. The launcher explicitly selects suites to avoid recursively discovering release drivers. It excludes the composite Action. Run `npm run test:docker` separately on the reviewed Linux environment. The optional property tests still require MERGEPROOF_PROPERTIES=1 and the dependencies below.
+
 Run npm test, npm run benchmark and npm run benchmark:controls from a clean checkout. Record versions and skipped suites separately. Follow [runtime instructions](docs/runtime.md) for isolated execution with reviewed images. Test generated checks on both a broken and repaired revision.
 
 Run npm pack in a disposable checkout. Install the archive in an empty prefix and verify the CLI demo, public API and existing deep imports. Compare the editor, MCP, agent skill and CI examples with the same fixture. Exercise Linux, Windows and macOS on supported Node versions. Include Node 20 compatibility while supported by this package. Document what actually ran.
@@ -280,3 +282,17 @@ Use the [offline kit](docs/verification/rc.7/README.md), [review worksheet](docs
 python3 scripts/verify-package.py "$KIT/candidate.tgz" HEAD --release
 python3 scripts/check-candidate.py "$RC7" HEAD origin/main
 ```
+## Windows local packaging
+
+Use a clean checkout and a fresh archive path. If npm on Windows writes the CLI as 0644, the following procedure restores the executable bit only after validating every blob against Git. The second verification also checks modes. Keep the original archive as evidence.
+
+```powershell
+$raw = npm.cmd pack --offline --ignore-scripts --silent
+python scripts/pack-windows.py $raw candidate.tgz HEAD
+python scripts/check-verifier.py candidate.tgz
+npm.cmd run check:native -- candidate.tgz previous.tgz
+```
+
+Provide a reviewed previous archive. Install the candidate separately into an empty prefix with offline npm and disabled lifecycle scripts. Run `node scripts/check-frameworks.mjs <prefix>` for Express, Flask and FastAPI route collisions and repairs in both merge directions. These are synthetic repositories. The independent pilot still needs external review.
+
+The performance reference uses a 1536 MiB Node heap so deep audit can select all 12000 eligible modules. The 384 MiB worker should return INCOMPLETE with 9000 omissions at that size. The expanded worker should select every module and return REVIEW before repair and PASS after it. Measure time on an idle host before interpreting target misses.

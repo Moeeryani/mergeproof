@@ -1,13 +1,46 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { removeTemp } from "./cleanup.mjs";
 
+// The standard Windows cmd shim starts a second process for every Git call.
+// Only bypass that exact shim, never a portable install or a redirected path.
+export function gitBinary(env, platform = process.platform, resolve = realpathSync.native) {
+  if (platform !== "win32") return "git";
+  const root = env.ProgramFiles;
+  const search = env.PATH ?? env.Path;
+  if (!root || !search || !/^[a-z]:[\\/]Program Files$/i.test(root)) return "git";
+  const win = path.win32;
+  const wrapper = win.join(root, "Git", "cmd", "git.exe");
+  const direct = win.join(root, "Git", "mingw64", "bin", "git.exe");
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  for (const entry of search.split(";")) {
+    const dir = entry.replace(/^"([^"]+)"$/, "$1");
+    if (!/^[a-z]:[\\/]/i.test(dir)) return "git";
+    const file = win.join(dir, "git.exe");
+    let actual;
+    try {
+      actual = resolve(file);
+    } catch (error) {
+      if (error.code === "ENOENT") continue;
+      return "git";
+    }
+    if (!same(file, wrapper) || !same(actual, wrapper)) return "git";
+    try {
+      return same(resolve(direct), direct) ? direct : "git";
+    } catch {
+      return "git";
+    }
+  }
+  return "git";
+}
+
 export function runner(cwd, env) {
+  const binary = gitBinary(env);
   const exec = (input, args) =>
     execFileSync(
-      "git",
+      binary,
       ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", ...args],
       {
         cwd,
@@ -19,6 +52,7 @@ export function runner(cwd, env) {
       },
     );
   const git = (...args) => exec(undefined, args);
+  git.binary = binary;
   git.input = (input, ...args) => exec(input, args);
   return git;
 }
@@ -43,17 +77,19 @@ export function withRepository(cwd, run) {
       ref + "^{commit}",
     ).trim();
   };
-  if (local("rev-parse", "--is-shallow-repository").trim() === "true")
+  // Keep the path last so an embedded newline is never parsed as another flag.
+  const [shallow, isBare, format, ...location] = local(
+    "rev-parse", "--is-shallow-repository", "--is-bare-repository",
+    "--show-object-format", "--path-format=absolute", "--git-path", "objects",
+  ).replace(/\n$/, "").split("\n");
+  if (shallow === "true")
     throw Error("Full history required. Fetch both branches first.");
-  const objects = local(
-    "rev-parse",
-    "--path-format=absolute",
-    "--git-path",
-    "objects",
-  ).trimEnd();
+  const objects = location.join("\n");
+  if (shallow !== "false" || !["true", "false"].includes(isBare) ||
+      !["sha1", "sha256"].includes(format) || !path.isAbsolute(objects))
+    throw Error("Unexpected Git repository metadata");
   if (objects.includes(path.delimiter))
     throw Error("Unsupported object directory separator");
-  const format = local("rev-parse", "--show-object-format").trim();
   const temp = mkdtempSync(path.join(tmpdir(), "mergeproof-"));
   try {
     const env = Object.fromEntries(
@@ -87,7 +123,7 @@ export function withRepository(cwd, run) {
         "-m",
         "MergeProof simulation",
       ).trim();
-    return run({ local, pin, env, temp, git, commit });
+    return run({ local, pin, env, temp, git, commit, bare: isBare === "true" });
   } finally {
     removeTemp(temp);
   }

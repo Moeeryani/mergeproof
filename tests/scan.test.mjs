@@ -1,3 +1,4 @@
+import { trackedLink } from "./tracked-link.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -345,10 +346,9 @@ test("moving a consumer re-resolves identical import text against its new direct
 
 test(
   "identical link text cannot cache a changed destination",
-  { skip: process.platform === "win32" },
   async (t) => {
     const f = fixture(t);
-    symlinkSync("config.txt", join(f.cwd, "settings.js"));
+    trackedLink(f, "settings.js", "config.txt");
     f.branches(
       {
         "config.txt": "export const cap=5;",
@@ -399,13 +399,18 @@ test("unchanged parser output does not carry over a previous contract policy", a
 
 test(
   "refuse a cache symlink and leave the destination untouched",
-  { skip: process.platform === "win32" },
   async (t) => {
     const f = fixture(t);
     modules(f);
     const file = join(f.dir, "target");
     writeFileSync(file, "must remain unchanged");
-    symlinkSync(file, join(f.dir, "mergeproof-v1.json"));
+    try {
+      symlinkSync(file, join(f.dir, "mergeproof-v1.json"));
+    } catch (error) {
+      if (process.platform === "win32" && error.code === "EPERM")
+        return t.skip("File symlink permission unavailable");
+      throw error;
+    }
     const r = await f.run({ cacheDir: f.dir });
     assert.equal(r.performance.status, "failed");
     assert.equal(readFileSync(file, "utf8"), "must remain unchanged");

@@ -62,7 +62,7 @@ if (process.argv[2] === "--reference") {
         const start = performance.now();
         const proc = spawnSync(
           process.execPath,
-          [fileURLToPath(import.meta.url), "--reference"],
+          ["--max-old-space-size=1536", fileURLToPath(import.meta.url), "--reference"],
           { cwd: f.cwd, encoding: "utf8" },
         );
         row.referenceMs.push(Math.round(performance.now() - start));
@@ -83,12 +83,15 @@ if (process.argv[2] === "--reference") {
       assert.equal(cold.tree, ref.tree);
       assert.ok(cold.findings.some((x) => x.rule === "return-field"));
       assert.equal(cold.schedule.omitted, Math.max(0, n - 3000));
+      row.referenceFiles = ref.files;
+      assert.equal(ref.files, n);
       if (n <= 3000) {
         assert.deepEqual(cold.findings, ref.findings);
         assert.equal(cold.verdict, ref.verdict);
       } else {
         assert.equal(cold.verdict, "INCOMPLETE");
-        assert.equal(ref.verdict, "INCOMPLETE");
+        // Deep audit expands with the heap. The bounded worker still omits 9000.
+        assert.equal(ref.verdict, "REVIEW");
         assert.deepEqual(ref.findings, cold.findings);
       }
       row.coldMs = cold.performance.elapsedMs;

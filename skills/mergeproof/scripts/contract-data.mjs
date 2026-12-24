@@ -1,3 +1,4 @@
+import { procedureReads } from "./procedure-reads.mjs";
 import { parse } from "./vendor/graphql.mjs";
 import { apiFile } from "./schema.mjs";
 
@@ -267,66 +268,464 @@ export function prisma(source, add, gap) {
     add("env", m[1], { line: envLine(m.index) });
 }
 
-// Restricted unqualified SQL. Apply CREATE and ALTER in filename order.
-// Never submit statements to a database or expose query text in a report.
-export function sql(source, add, tables, file, gap, queryLine) {
-  const text = source
-    .replace(/'(?:''|[^'])*'|--[^\n]*|\/\*[\s\S]*?\*\//g, (x) =>
-      x.replace(/[^\n]/g, " "),
-    )
-    .replace(/["`](\w+)["`]/g, "$1")
-    .toLowerCase();
-  const at = lineCounter(text);
+// Mask quoted data and comments before splitting statements. A dollar-quoted
+// procedure is opaque: never apply its conditional DDL to the top-level model.
+function maskSQL(source, gap, bodies) {
+  const token = /--[^\n]*|\/\*|'|"|\x60|\$(?:[a-zA-Z_]\w*)?\$/g;
+  let cursor = 0,
+    text = "";
+  for (let m; (m = token.exec(source)); ) {
+    const start = m.index,
+      marker = m[0];
+    let end = token.lastIndex,
+      replacement = " ";
+    if (marker === "/*") {
+      let depth = 1;
+      while (end < source.length && depth) {
+        if (source.startsWith("/*", end)) {
+          depth++;
+          end += 2;
+        } else if (source.startsWith("*/", end)) {
+          depth--;
+          end += 2;
+        } else end++;
+      }
+      if (depth) {
+        gap("Unterminated SQL comment");
+        return text;
+      }
+    } else if (marker.startsWith("$")) {
+      const close = source.indexOf(marker, end);
+      if (close < 0) {
+        gap("Unterminated SQL literal");
+        return text;
+      }
+      end = close + marker.length;
+      if (bodies)
+        bodies.set(
+          text.length + start - cursor,
+          source.slice(start + marker.length, close),
+        );
+      replacement = "?";
+    } else if (!marker.startsWith("--")) {
+      const escape =
+        marker === "'" &&
+        /[Ee]/.test(source[start - 1] ?? "") &&
+        !/\w/.test(source[start - 2] ?? "");
+      while (end < source.length) {
+        if (escape && source[end] === "\\") end += 2;
+        else if (source[end] !== marker) end++;
+        else if (source[end + 1] === marker) end += 2;
+        else break;
+      }
+      if (end >= source.length) {
+        gap("Unterminated SQL literal");
+        return text;
+      }
+      if (marker !== "'") {
+        replacement = source.slice(start + 1, end);
+        if (!/^\w+$/.test(replacement)) {
+          gap("Unsupported SQL identifier");
+          replacement = "?";
+        }
+      } else replacement = "?";
+      end++;
+    }
+    text +=
+      source.slice(cursor, start) +
+      replacement +
+      source.slice(start, end).replace(/[^\n]/g, "");
+    cursor = token.lastIndex = end;
+  }
+  return text + source.slice(cursor);
+}
+
+function partsSQL(body) {
+  const parts = [];
+  let start = 0,
+    depth = 0;
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (ch === "(" || ch === "[") depth++;
+    if ((ch === ")" || ch === "]") && --depth < 0) return;
+    if (ch === "," && !depth) {
+      parts.push(body.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  if (!depth) return [...parts, body.slice(start).trim()];
+}
+
+// Validate column references where the relation is available. Never assume
+// that the unqualified search path implies a particular PostgreSQL schema.
+function alteration(action, fields, tables, name, reads, reviews, observed) {
+  const trigger = /^(enable|disable) trigger (\w+)$/.exec(action);
+  if (trigger) {
+    reviews.push({
+      kind: "trigger",
+      operation: trigger[1],
+      trigger: trigger[2],
+    });
+    return;
+  }
+  const security = /^(enable|disable|force|no force) row level security$/.exec(
+    action,
+  );
+  if (security) {
+    reviews.push({ kind: "row-security", operation: security[1] });
+    return;
+  }
+  const constraint = /^(add|drop) constraint (?:if exists )?(\w+)(.*)$/.exec(
+    action,
+  );
+  if (constraint) {
+    const [, op, key, rest] = constraint;
+    reviews.push({ kind: "constraint", operation: op, constraint: key });
+    const body = rest.trim();
+    if (op === "drop" && /^(?:cascade|restrict)?$/.test(body)) return;
+    if (op !== "add") return "Unsupported SQL constraint";
+    if (/^check\s*\(.+\)(?: (?:not valid|no inherit))*$/.test(body)) return;
+    const keyList =
+      /^(unique|primary key|foreign key)\s*\(([\w, ]+)\)(.*)$/.exec(body);
+    if (!keyList) return "Unsupported SQL constraint";
+    const local = keyList[2].split(",").map((x) => x.trim());
+    if (local.some((x) => !fields.has(x))) return "Unknown SQL column";
+    if (keyList[1] !== "foreign key") return;
+    const fk = /^references (\w+(?:\.\w+)?)\s*\(([\w, ]+)\)/.exec(
+      keyList[3].trim(),
+    );
+    if (!fk) return "Unsupported SQL constraint";
+    const relation = observed?.find((c) => c.schema + "." + c.name === fk[1]);
+    const reference = relation && !tables.has(fk[1]) ? relation.name : fk[1];
+    const target = reference === name ? fields : tables.get(reference)?.fields;
+    const read = fk[2].split(",").map((x) => x.trim());
+    if (read.length !== local.length) return "Mismatched SQL key length";
+    if (!target) return "Unresolved SQL reference";
+    if (read.some((x) => !target.has(x))) return "Unknown SQL column";
+    reads.push({ name: reference, read });
+    return;
+  }
+  const added = /^add (?:column )?(if not exists )?(\w+) (\w+)\b/.exec(action);
+  if (added && !/^(constraint|foreign|unique|primary|check)$/.test(added[2])) {
+    if (fields.has(added[2]))
+      return added[1] ? undefined : "Duplicate SQL column";
+    fields.set(added[2], { type: added[3] });
+    return;
+  }
+  const drop =
+    /^drop (?:column )?(if exists )?(\w+)(?: cascade| restrict)?$/.exec(action);
+  if (drop) {
+    if (!fields.delete(drop[2]) && !drop[1]) return "Unknown SQL column";
+    return;
+  }
+  const change = /^(rename|alter) (?:column )?(\w+) (.+)$/.exec(action);
+  if (!change) return "Unsupported SQL alteration";
+  const [, op, key, value] = change;
+  if (!fields.has(key)) return "Unknown SQL column";
+  if (op === "rename") {
+    const to = /^to (\w+)$/.exec(value);
+    if (!to || fields.has(to[1])) return "Unsupported SQL alteration";
+    fields.set(to[1], fields.get(key));
+    fields.delete(key);
+    return;
+  }
+  const type = /^(?:set data )?type (\w+)\b/.exec(value);
+  if (type) fields.set(key, { type: type[1] });
+  else if (
+    /^(?:(?:set|drop) not null|drop default|set default .+)$/.test(value)
+  )
+    reviews.push({
+      kind: "column-policy",
+      operation: value.split(" ").slice(0, 2).join(" "),
+      column: key,
+    });
+  else return "Unsupported SQL alteration";
+}
+
+// Restricted SQL. Apply top-level statements in migration order.
+export function sql(
+  source,
+  add,
+  tables,
+  file,
+  gap,
+  queryLine,
+  review,
+  local,
+  routines = new Map(),
+  replay,
+) {
+  const bodies = new Map();
+  const text = maskSQL(source, gap, bodies).toLowerCase(),
+    at = lineCounter(text);
   for (const m of text.matchAll(/[^;]+/g)) {
     const q = m[0].trim().replace(/\s+/g, " "),
       line = queryLine ?? at(m.index + m[0].search(/\S|$/));
-    const read = /^select\s+([\w,\s*]+?)\s+from\s+(\w+)\b(?!\.)/.exec(q);
+    if (queryLine && local && /^create table\b/.test(q)) {
+      sql(q, (...args) => add(...args), local, file, gap, undefined, review);
+      continue;
+    }
+    // Immediate statements bind to the schema at this point in the migration.
+    // ALTER installs a new field map, leaving this snapshot unchanged.
+    const immediate = (kind, name, data) => {
+      const table = tables.get(name);
+      add(
+        kind,
+        name,
+        table && kind === "sql" ? { ...data, atStatement: { ...table } } : data,
+      );
+    };
+    const reviewWrite = (item) => review?.({ file, line, ...item });
+    if (/^(?:insert|update|delete)\b/.test(q)) {
+      if (
+        !procedureReads(
+          q + ";",
+          local?.size ? new Map([...tables, ...local]) : tables,
+          queryLine ? add : immediate,
+          line,
+          "",
+          reviewWrite,
+        )
+      )
+        gap("Unverified SQL write");
+      continue;
+    }
+    const call =
+      /^select (\w+(?:\.\w+)?)\((?:[\d.?, +\-]|true|false|null)*\)$/.exec(q);
+    if (call && !queryLine) {
+      review?.({
+        kind: "function-call",
+        file,
+        line,
+        table: call[1],
+        operation: "call",
+      });
+      continue;
+    }
+    const read = /^select ([\w, *]+) from (\w+(?:\.\w+)?)(?= |$)/.exec(q);
     if (read) {
-      const fields = read[1].split(",").map((x) => x.trim());
-      if (fields.every((x) => /^\w+$/.test(x) || x === "*"))
-        add("sql", read[2], { read: fields.filter((x) => x !== "*"), line });
+      const cols = read[1].split(",").map((x) => x.trim());
+      if (cols.every((x) => /^\w+$/.test(x) || x === "*"))
+        add("sql", read[2], { read: cols.filter((x) => x !== "*"), line });
+      else if (replay?.kind !== "probe" || !replay.checked)
+        gap("Unsupported SQL statement");
     }
     if (queryLine) continue;
-    const create =
-      /^create\s+table\s+(?:if not exists\s+)?(\w+)\s*\(([\s\S]*)\)$/.exec(q);
-    if (create) {
-      const fields = new Map();
-      for (const part of create[2].replace(/\([^()]*\)/g, "").split(",")) {
-        const col = /^\s*(\w+)\s+(\w+)/.exec(part);
-        if (col && !/^(primary|constraint|unique|check|foreign)$/.test(col[1]))
-          fields.set(col[1], { type: col[2] });
-      }
-      if (tables.has(create[1])) gap("Ambiguous SQL table");
-      tables.set(create[1], { fields, file, line });
-    } else if (/^alter\s+table\b/.test(q)) {
-      const a =
-        /^alter\s+table\s+(\w+)\s+(add|drop|rename|alter)\s+(?:column\s+)?(?:if (?:not )?exists\s+)?(\w+)(?:\s+(?:(?:to|type)\s+)?(\w+))?/.exec(
+    if (/^(?:do |create (?:or replace )?(?:procedure|function) )/.test(q)) {
+      // A quoted SET value or parameter default may precede the definition.
+      // Resolve only the actual dollar-quoted AS body (or anonymous DO block).
+      const marker = /^do\b/i.test(q) ? /\?/ : /\bas\s+(\?)/i;
+      const match = marker.exec(m[0]);
+      const body = match
+        ? bodies.get(m.index + match.index + match[0].length - 1)
+        : undefined;
+      const fn =
+        /^(?:create (?:or replace )?(?:procedure|function) )(\w+(?:\.\w+)?)/.exec(
           q,
         );
-      const table = a && tables.get(a[1]);
-      if (!table || q.includes(",")) {
+      review?.({
+        kind: "procedure",
+        file,
+        line,
+        table: fn?.[1] ?? "DO",
+        operation: fn ? "define" : "execute",
+      });
+      const code =
+        body === undefined
+          ? undefined
+          : maskSQL(body, gap)
+              .toLowerCase()
+              .replace(/\s+/g, " ")
+              .trim()
+              .replace(/\bis (?:not )?distinct from\b/g, "<>");
+      // Keep overloads independent. Only an explicit replacement with the
+      // same signature supersedes uses from an earlier stored routine.
+      const version = {};
+      const signature =
+        /^create (or replace )?((?:procedure|function) [\w.]+\s*\([^()]*\))/.exec(
+          q,
+        );
+      if (signature) {
+        const key = signature[2].replace(/\s*([(),])\s*/g, "$1");
+        const previous = routines.get(key);
+        if (previous && signature[1]) previous.replaced = true;
+        if (previous && !signature[1]) gap("Ambiguous SQL routine");
+        routines.set(key, version);
+      }
+      const bind = fn
+        ? (kind, name, data) => add(kind, name, { ...data, routine: version })
+        : immediate;
+      const revoke =
+        /if exists \(select (?:1 )?from pg_roles where rolname\s*=\s*\?\) then revoke all on ([\w., ]+) from \w+; end if;/g;
+      if (!fn && code) {
+        const privileges = [];
+        const rest = code.replace(revoke, (_, names) => {
+          privileges.push(...names.split(",").map((x) => x.trim()));
+          return "";
+        });
+        if (
+          /^begin\s+end;?$/.test(rest) &&
+          privileges.length &&
+          privileges.every((x) => tables.has(x))
+        ) {
+          for (const table of privileges)
+            review?.({
+              file,
+              line,
+              table,
+              kind: "privilege",
+              operation: "revoke",
+              conditional: true,
+            });
+          continue;
+        }
+      }
+      const guarded =
+        !fn &&
+        code &&
+        (/^begin alter table (\w+(?:\.\w+)?) (add constraint [^;]+); exception when duplicate_object then null; end\s*;?$/.exec(
+          code,
+        ) ??
+          /^begin if not exists \( ?select 1 from pg_constraint where conname\s*=\s*\? ?\) then alter table (\w+(?:\.\w+)?) (add constraint [^;]+); end if; end;?$/.exec(
+            code,
+          ));
+      if (guarded && tables.has(guarded[1])) {
+        const [, name, action] = guarded,
+          reads = [],
+          reviews = [];
+        const failure = alteration(
+          action,
+          tables.get(name).fields,
+          tables,
+          name,
+          reads,
+          reviews,
+          replay?.columns,
+        );
+        if (failure) gap(failure);
+        else {
+          add("migration", name, { provider: tables.get(name).file, line });
+          for (const item of reads)
+            add("sql", item.name, { read: item.read, line });
+        }
+        for (const item of reviews)
+          review?.({ file, line, table: name, conditional: true, ...item });
+        continue;
+      }
+      const executed =
+        /^do\b/.test(q) &&
+        !fn &&
+        code !== undefined &&
+        replay?.kind === "migration" &&
+        replay.checked;
+      // A static schema cannot predict dynamic commands or branch outcomes.
+      // Keep embedded queries visible when their column references are opaque.
+      if (
+        code === undefined ||
+        /\b(?:alter|drop|create|truncate|execute|rename|grant|revoke)\b/i.test(
+          code,
+        )
+      ) {
+        if (!executed) gap("Unsupported SQL procedural body");
+      } else if (
+        /\b(?:select|insert|update|delete|merge|from|join|copy|perform)\b/i.test(
+          code,
+        ) &&
+        !procedureReads(code, tables, bind, line, q, reviewWrite) &&
+        !executed
+      )
+        gap("Unverified SQL procedural queries");
+      continue;
+    }
+    const create =
+      /^create table (if not exists )?(\w+(?:\.\w+)?)\s*\((.*)\)$/.exec(q);
+    if (create) {
+      const [, guard, name, body] = create;
+      if (tables.has(name)) {
+        if (!guard) gap("Ambiguous SQL table");
+        continue;
+      }
+      const fields = new Map(),
+        parts = partsSQL(body);
+      if (!parts) {
+        gap("Unsupported SQL statement");
+        continue;
+      }
+      for (const part of parts) {
+        if (/^(?:primary|constraint|unique|check|foreign)\b/.test(part))
+          continue;
+        const col = /^(\w+) (\w+)/.exec(part);
+        if (!col || fields.has(col[1])) {
+          gap("Unsupported SQL column");
+          continue;
+        }
+        fields.set(col[1], { type: col[2] });
+      }
+      tables.set(name, { fields, file, line });
+    } else if (/^alter table\b/.test(q)) {
+      const parsed =
+        /^alter table (?:if exists )?(?:only )?(\w+(?:\.\w+)?) (.+)$/.exec(q);
+      const name = parsed?.[1],
+        table = tables.get(name),
+        actions = parsed && partsSQL(parsed[2]);
+      if (!table || !actions) {
         gap("Unresolved SQL migration");
         continue;
       }
-      const [, name, op, key, value] = a;
-      if (op !== "add" && !table.fields.has(key)) {
-        gap("Unknown SQL column");
+      const fields = new Map(table.fields),
+        reads = [],
+        reviews = [];
+      let failure;
+      for (const action of actions) {
+        failure = alteration(
+          action,
+          fields,
+          tables,
+          name,
+          reads,
+          reviews,
+          replay?.columns,
+        );
+        if (failure) break;
+      }
+      if (failure) {
+        gap(failure);
         continue;
       }
-      if (op !== "drop" && !value) {
-        gap("Unsupported SQL alteration");
-        continue;
-      }
-      if (op === "rename") table.fields.set(value, table.fields.get(key) ?? {});
-      if (op === "rename" || op === "drop") table.fields.delete(key);
-      else table.fields.set(key, { type: value });
+      for (const item of reviews)
+        review?.({ file, line, table: name, ...item });
+      for (const item of reads)
+        add("sql", item.name, { read: item.read, line });
       add("migration", name, { provider: table.file, line });
-      table.file = file;
-      table.line = line;
-    } else if (/^drop\s+table\b/.test(q)) {
-      const drop = /^drop\s+table\s+(?:if exists\s+)?(\w+)/.exec(q);
+      if (
+        fields.size !== table.fields.size ||
+        [...fields].some(([k, v]) => table.fields.get(k) !== v)
+      ) {
+        table.fields = fields;
+        table.file = file;
+        table.line = line;
+      }
+    } else if (/^drop table\b/.test(q)) {
+      const drop =
+        /^drop table (?:if exists )?(\w+(?:\.\w+)?)(?: cascade| restrict)?$/.exec(
+          q,
+        );
       if (drop) tables.delete(drop[1]);
-    } else if (/^(create\s+table|select)\b/.test(q) && !read)
+      else gap("Unsupported SQL statement");
+    } else if (
+      /^(create table|select)\b/.test(q) &&
+      !read &&
+      !(replay?.kind === "probe" && replay.checked && /^select\b/.test(q))
+    )
       gap("Unsupported SQL statement");
+  }
+  if (replay?.kind === "migration") {
+    const observed = new Map();
+    for (const { name, column_name, type } of replay.columns) {
+      if (!observed.has(name)) observed.set(name, new Map());
+      observed.get(name).set(column_name, { type });
+    }
+    for (const [name, fields] of observed)
+      if (!tables.has(name)) tables.set(name, { fields, file, line: 1 });
   }
 }

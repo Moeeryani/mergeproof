@@ -259,6 +259,7 @@ export function render(data) {
   const js = read("app.js");
   const hash = createHash("sha256").update(js).digest("base64");
   return read("template.html")
+    .replace("@@VERSION@@", JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version)
     .replace("@@HASH@@", hash)
     .replace("@@DATA@@", () => JSON.stringify(data).replaceAll("<", "\\u003c"))
     .replace("@@APP@@", () => js);

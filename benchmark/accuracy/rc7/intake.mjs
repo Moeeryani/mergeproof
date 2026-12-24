@@ -22,6 +22,12 @@ function valid(value, pattern = token) {
 }
 
 export function assess(sample, labels, outcomes) {
+  return assessPinned(sample, labels, outcomes, digest);
+}
+
+// New protocols supply their own independently pinned candidate, never a row value.
+export function assessPinned(sample, labels, outcomes, candidate) {
+  assert(valid(candidate, /^[0-9a-f]{64}$/));
   assert(sample.length > 0 && labels.length === sample.length);
   assert.equal(new Set(sample.map((r) => r.id)).size, sample.length);
   if (outcomes) assert.equal(outcomes.length, sample.length);
@@ -40,7 +46,7 @@ export function assess(sample, labels, outcomes) {
     assert.equal(result.id, id);
     assert.equal(result.tree, row.tree);
     assert.equal(result.detector, row.detector);
-    assert.equal(result.candidate, digest);
+    assert.equal(result.candidate, candidate);
     assert(["none", "review", "block"].includes(result.signal));
     assert.equal(typeof result.complete, "boolean");
     assert.equal(typeof result.matches, "boolean");

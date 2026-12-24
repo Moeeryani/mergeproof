@@ -1,3 +1,4 @@
+import { coverageLines } from "./coverage.mjs";
 import { createInterface } from "node:readline";
 import { stripVTControlCharacters } from "node:util";
 import { project } from "./project.mjs";
@@ -123,6 +124,7 @@ export function brief(r) {
       " → " +
       o.target.slice(0, 10),
     counts(o),
+    ...coverageLines(r),
     ...items
       .slice(0, 5)
       .map((x) => (x.length > 320 ? x.slice(0, 319) + "…" : x)),

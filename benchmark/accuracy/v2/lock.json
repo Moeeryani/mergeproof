@@ -1,0 +1,17 @@
+{
+  "candidate": "ecbe01c741c9168982cd0a53aa8d3757ae46b002dd05563365f78455971dd447",
+  "effective": 0.85,
+  "recall": 1,
+  "hashes": {
+    "PLAN.md": "3b40802f03e644de4748f006a22812719825a3c56255a1ed0bd8c8b10969726f",
+    "common.mjs": "dec6f1066cf84f14e99cd3f524eada80f19d2e6c83607f32e51d898a793b88a4",
+    "freeze.mjs": "08f2a3cbdbc34344f46bf841fef0283f4922a919b647693a7fbc49a3ed895c63",
+    "score.mjs": "b65189bf9fb8ef3216b8b3bf4b0872621777ed483a5790950328798a00926337",
+    "run.mjs": "cea4aca1ee5d826ef3ac2b5eccdacfd001fadea2e3e26cb8504da4ce0ad43c98",
+    "lock.mjs": "0e4441ff8860558784d2ac7fb81a4964eaab6ef317b58700b1adccee9f2ed630",
+    "cases.jsonl": "0e74bf51ff0182ef4c458aa39a6897b1db86eda9c7152eac5ff7b32110171ad8",
+    "../rc7/pilot.jsonl": "7584ec06bebd283440eaf2632b074c201d7543872b2854f6c53244dd8af12180",
+    "../../fixtures.mjs": "f831d0555f84c56d46ec3c5556292f21fa2d9d9b65916b62bebf6896f70b3fd9",
+    "../../mergeproof-bench/score.mjs": "7909103a78bf85646d94f6c8388a84c7ac559eb3ffe211956bf28819bf66edc8"
+  }
+}
